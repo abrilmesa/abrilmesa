@@ -282,7 +282,7 @@ $('record-dialog').addEventListener('close',()=>{$('record-phrase').value='';rec
 
 // Week3 Exercise 3: finding → reviewed Trello card (server path /api/fashion-trello).
 const trelloEndpoint='/api/fashion-trello';
-let trelloState={context:null,destination:null,review:null,card:null};
+let trelloState={context:null,destination:null,review:null,card:null,requestId:null};
 const trelloAuth=()=>({Authorization:`Bearer ${$('trello-phrase').value}`});
 function trelloStatus(m){$('trello-status').textContent=m;}
 async function trelloPost(body){const r=await fetch(trelloEndpoint,{method:'POST',cache:'no-store',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json',...trelloAuth()},body:JSON.stringify(body)});let b={};try{b=await r.json();}catch{}return {ok:r.ok,status:r.status,body:b};}
@@ -342,17 +342,17 @@ function reviewTrello(e){
  if(!trelloState.destination){trelloStatus('Check the destination first so you can review exactly where the card will go.');$('trello-inspect').focus();return;}
  const title=$('trello-card-title').value.trim(),desc=$('trello-card-desc').value.trim();
  if(!title||/[\r\n]/.test(title)||!desc){trelloStatus('Write a one-line title and a description.');return;}
- trelloState.review={title,desc};$('trello-form').querySelectorAll('input,textarea,button').forEach(x=>x.disabled=true);
- $('trello-review').innerHTML=`<section class="record-review" id="trello-review-box" tabindex="-1" aria-label="Review before creating"><h3>Review before creating</h3>${destinationView(trelloState.destination)}<p><strong>Title:</strong> ${esc(title)}</p><pre class="trello-desc">${esc(desc)}</pre><p>One card will be created at the top of this list. Nothing is assigned; creation does not mean the task is done.</p><div class="email-buttons"><button class="button secondary" id="trello-cancel" type="button">Cancel · no card created</button><button class="button" id="trello-confirm" type="button">Create card in “${esc(trelloState.destination.listName)}”</button></div></section>`;
+ trelloState.requestId=trelloState.requestId||`fr-task-${crypto.randomUUID()}`;trelloState.review={title,desc};$('trello-form').querySelectorAll('input,textarea,button').forEach(x=>x.disabled=true);
+ $('trello-review').innerHTML=`<section class="record-review" id="trello-review-box" tabindex="-1" aria-label="Review before creating"><h3>Review before creating</h3>${destinationView(trelloState.destination)}<p><strong>Title:</strong> ${esc(title)}</p><pre class="trello-desc">${esc(desc)}</pre><p><strong>Request marker:</strong> <code>${esc(trelloState.requestId)}</code> (added to the card; the server returns an existing card with this marker instead of creating a duplicate).</p><p>One card will be created at the top of this list. Nothing is assigned; creation does not mean the task is done.</p><div class="email-buttons"><button class="button secondary" id="trello-cancel" type="button">Cancel · no card created</button><button class="button" id="trello-confirm" type="button">Create card in “${esc(trelloState.destination.listName)}”</button></div></section>`;
  trelloStatus('Review the exact destination and content. No card has been created yet.');$('trello-review-box').focus();
 }
 function cancelTrello(){trelloState.review=null;$('trello-review').innerHTML='';$('trello-form').querySelectorAll('input,textarea,button').forEach(x=>x.disabled=false);trelloStatus('Cancelled. No card was created.');$('trello-card-title').focus();}
 async function confirmTrello(){
  const rv=trelloState.review;if(!rv||trelloState.card)return;$('trello-confirm').disabled=true;$('trello-cancel').disabled=true;trelloStatus('Creating card…');
- try{const r=await trelloPost({operation:'create_card',expected_list_id:trelloState.destination.listId,title:rv.title,description:rv.desc});
+ try{const r=await trelloPost({operation:'create_card',expected_list_id:trelloState.destination.listId,request_id:trelloState.requestId,title:rv.title,description:rv.desc});
   if(!r.ok){trelloStatus(r.body.message||`Creation failed (${r.status}). Check the board before retrying.`);$('trello-cancel').disabled=false;return;}
   trelloState.card=r.body.card;
-  $('trello-review').innerHTML=`<section class="record-card" aria-label="Created card"><h3>Card created</h3><dl class="record-fields"><div><dt>Card ID</dt><dd>${esc(r.body.card.id)}</dd></div><div><dt>Board / list</dt><dd>${esc(r.body.destination.boardName)} / ${esc(r.body.destination.listName)}</dd></div><div><dt>Created</dt><dd>${esc(r.body.createdAt)}</dd></div><div><dt>Content matches review</dt><dd>${r.body.card.name===rv.title&&r.body.card.desc.trim()===rv.desc?'Yes (title and description returned by Trello)':'No — compare in Trello'}</dd></div></dl><p><a class="button" href="${esc(r.body.card.url)}" target="_blank" rel="noopener">Open card in Trello ↗</a></p><p>${esc(r.body.message)}</p></section>`;
+  $('trello-review').innerHTML=`<section class="record-card" aria-label="Created card"><h3>${r.body.state==='already_created'?'Card already exists':'Card created'}</h3><dl class="record-fields"><div><dt>Card ID</dt><dd>${esc(r.body.card.id)}</dd></div><div><dt>Board / list</dt><dd>${esc(r.body.destination.boardName)} / ${esc(r.body.destination.listName)}</dd></div><div><dt>Created</dt><dd>${esc(r.body.createdAt)}</dd></div><div><dt>Request marker</dt><dd>${esc(r.body.requestId||trelloState.requestId)}</dd></div><div><dt>Result</dt><dd>${r.body.state==='already_created'?'Existing card returned (no duplicate)':'New card created'}</dd></div><div><dt>Content matches review</dt><dd>${r.body.card.name===rv.title&&r.body.card.desc.startsWith(rv.desc)?'Yes (title and description returned by Trello)':'No — compare in Trello'}</dd></div></dl><p><a class="button" href="${esc(r.body.card.url)}" target="_blank" rel="noopener">Open card in Trello ↗</a></p><p>${esc(r.body.message)}</p></section>`;
   trelloStatus(`Card created in ${r.body.destination.listName}. Open it in Trello to verify.`);
  }catch{trelloStatus('The request could not be completed. Check the Trello list before retrying to avoid a duplicate.');}
 }

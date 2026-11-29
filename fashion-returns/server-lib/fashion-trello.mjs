@@ -68,16 +68,22 @@ export function createTrelloService({env = process.env, fetchImpl = fetch} = {})
     async create(body, auth) {
       const g = guard(auth); if (g) return g;
       if (!listOk()) return {status: 503, body: status()};
-      const keys = ['operation', 'expected_list_id', 'title', 'description'];
+      const keys = ['operation', 'expected_list_id', 'request_id', 'title', 'description'];
       if (!body || Object.keys(body).sort().join() !== [...keys].sort().join() || body.operation !== 'create_card' ||
-        body.expected_list_id !== listId || typeof body.title !== 'string' || typeof body.description !== 'string' ||
+        body.expected_list_id !== listId || !/^fr-task-[a-f0-9-]{36}$/.test(body.request_id || '') || typeof body.title !== 'string' || typeof body.description !== 'string' ||
         !body.title.trim() || body.title.length > 200 || /[\r\n]/.test(body.title) || !body.description.trim() || body.description.length > 8000)
         return {status: 400, body: {state: 'rejected', cardCreated: false, message: 'Invalid card request or destination changed. No card was created.'}};
       try {
         const dest = await destination();
         if (dest.listClosed || dest.boardClosed) return {status: 409, body: {state: 'destination_closed', cardCreated: false, message: 'The destination list or board is archived. No card was created.'}};
-        const card = await call('/cards', {method: 'POST', body: {idList: listId, name: body.title.trim(), desc: body.description.trim(), pos: 'top'}});
-        return {status: 201, body: {state: 'card_created', cardCreated: true, card: {id: card.id, shortLink: card.shortLink, url: card.shortUrl || card.url, name: card.name, desc: card.desc, idList: card.idList}, destination: dest, createdAt: new Date().toISOString(),
+        const marker = `[request:${body.request_id}]`;
+        const desc = `${body.description.trim()}\n\n---\nCreated from the Fashion Returns dashboard · ${marker}`;
+        // Idempotency: if a card with this request marker already exists in the list, return it instead of creating a duplicate.
+        const existing = (await call(`/lists/${listId}/cards?fields=name,desc,shortUrl,shortLink,idList`)).find(c => (c.desc || '').includes(marker));
+        if (existing) return {status: 200, body: {state: 'already_created', cardCreated: false, card: {id: existing.id, shortLink: existing.shortLink, url: existing.shortUrl, name: existing.name, desc: existing.desc, idList: existing.idList}, destination: dest, requestId: body.request_id,
+          message: 'A card with this request marker already exists. Returned it instead of creating a duplicate.'}};
+        const card = await call('/cards', {method: 'POST', body: {idList: listId, name: body.title.trim(), desc, pos: 'top'}});
+        return {status: 201, body: {state: 'card_created', cardCreated: true, requestId: body.request_id, card: {id: card.id, shortLink: card.shortLink, url: card.shortUrl || card.url, name: card.name, desc: card.desc, idList: card.idList}, destination: dest, createdAt: new Date().toISOString(),
           message: 'Trello created the card. Open it to compare with the approved content. Creation does not prove assignment or resolution.'}};
       } catch (e) {
         return {status: 502, body: {state: 'provider_rejected', providerHttpStatus: e.providerStatus || null, cardCreated: false, message: 'Trello did not create the card. Check the board before retrying to avoid duplicates.'}};
