@@ -53,6 +53,22 @@ All data is synthetic (Fashion Returns foundation v1.1). No keys, tokens or the 
 - **Same source scope:** eligible original-sale cohort, Oct 2025–Sep 2026, all filters as listed. Recomputed with the deployed `model.js` against the live RPC (`verification-checkpoint4.json`, 2026-11-29 01:43 UTC): overview 22.88%, Trousers 28.27%, Cropped Trousers 33.07%, Cropped Trousers · XS 32.56%, December 2025 22.32%; all match the Checkpoint 2 predictions.
 - **Unchanged as predicted:** returned units 1,660; refunds $110,852.40; fit share 50.84%; 6,229 sales lines; Cropped Trousers XL 21 / 45 = 46.67%.
 
+## Checkpoint 5 (optional) · Stale-edit conflict test
+
+Labeled tests, 2026-11-29 01:47 UTC, calling the same guarded function the app uses (`fashion_update_units_sold_v1`). Each passes outdated expectations, so by design **none can write**:
+
+| Test (labeled "STALE-EDIT TEST" in the reason) | Expected units / revision sent | Stored units / revision | Result |
+|---|---|---|---|
+| Replay of the original decision (read when units = 3, rev 0) | 3 / 0 | 2 / 1 | `conflict` + current record returned |
+| Value matches, revision outdated (changed and changed back) | 2 / 0 | 2 / 1 | `conflict` |
+| Revision matches, value outdated | 3 / 1 | 2 / 1 | `conflict` |
+
+Afterwards: `practice_edits` still has **1** row and S006132 is still **2**. No extra write occurred.
+
+**How detection works:** the function locks the row (`SELECT … FOR UPDATE`), then compares the stored `units_sold` **and** the revision (count of `practice_edits` for that line) with what the editor read. Any mismatch returns `{state: "conflict", current: <fresh record>}` before validation or `UPDATE`. Checking both fields catches the case where a value was changed and changed back (same value, newer revision).
+
+**Recovery:** the server maps `conflict` to HTTP 409; the app replaces the stale form with the fresh record and says "Nothing was overwritten. Reconsider before proposing again." It never retries automatically, because the old reason and prediction were made against data that no longer exists. A person must reread, decide whether a change is still justified, and propose again with the new expected value and revision. The same UI flow was tested earlier against a local mock (second tab changed the record → "Conflict: S006132 changed since you read it (now units_sold = 3, revision 2). Nothing was overwritten.").
+
 ## Predicted vs actual (live)
 
 See `verification-results.json`: every prediction matched (`allPredictionsMatched: true`), and the unchanged figures (1,660 returned, $110,852.40 refunds, 50.84% fit share, 6,229 lines, Cropped Trousers XL 21/45 = 46.67%) were confirmed unchanged.
