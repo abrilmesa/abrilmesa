@@ -294,20 +294,27 @@ function trelloDraft(){
  const link=`${location.origin}/#${new URLSearchParams({view:'products',start:filters.start,end:filters.end,product:filters.product,size:filters.size})}`;
  trelloState.context={name,size:filters.size,period,sel,prod,overall,link};
  const title=`Investigate high returns: ${name} size ${filters.size} (${pct(sel.rate)} unit return rate)`;
+ const inScope=r=>r.month>=filters.start&&r.month<=filters.end&&r.product_id===filters.product;
+ const mix=rows=>{const by={};let n=0;for(const r of rows){by[r.reason_group]=(by[r.reason_group]||0)+Number(r.returned);n+=Number(r.returned);}return {by,n};};
+ const selMix=mix(data.reasons.filter(r=>inScope(r)&&r.size===filters.size)),otherMix=mix(data.reasons.filter(r=>inScope(r)&&r.size!==filters.size));
+ const share=(m,g)=>m.n?`${(100*(m.by[g]||0)/m.n).toFixed(1)}% (${m.by[g]||0}/${m.n})`:'N/A';
+ const groups=[...new Set([...Object.keys(selMix.by),...Object.keys(otherMix.by)])].sort((a,b)=>(selMix.by[b]||0)-(selMix.by[a]||0));
  const desc=`**Evidence (Fashion Returns dashboard, synthetic data, ${data.contract||'foundation-v1.1'})**
-- Selection: ${name} · size ${filters.size} · original sales ${period}
+- Scope: ${name} · size ${filters.size} · original sales ${period} · eligible deliveries with a complete 30-day return window
 - Unit return rate: ${pct(sel.rate)} (${num(sel.returned)} returned / ${num(sel.sold)} sold units, ${num(sel.sales_lines)} sales lines)
-- Same product, all sizes: ${pct(prod.rate)} (${num(prod.returned)} / ${num(prod.sold)})
-- All products: ${pct(overall.rate)} (${num(overall.returned)} / ${num(overall.sold)})
-- Fit-related share for this selection: ${pct(sel.fitShare)} (${num(sel.fit)} / ${num(sel.returned)} returned units)
-- Small group: ${num(sel.sold)} sold units, so one or two returns move the rate noticeably.
+- Same product, all sizes: ${pct(prod.rate)} (${num(prod.returned)} / ${num(prod.sold)}) · All products: ${pct(overall.rate)} (${num(overall.returned)} / ${num(overall.sold)})
+- Reported reason groups, size ${filters.size} vs other sizes of this product:
+${groups.map(g=>`  - ${g}: ${share(selMix,g)} vs ${share(otherMix,g)}`).join('\n')}
+- Small group (${num(sel.sold)} sold units): one or two returns move the rate by several points. Reported reasons are customer-selected clues, not verified causes.
 - Dashboard view: ${link}
 
-**Requested next step**
-Review the returned units for this product and size (reasons, return comments, size chart and product page) and check whether a sizing, quality or listing issue explains the gap versus the other sizes. Reported reasons are clues, not proof of causes.
+**Requested next step (bounded)**
+For ${name} size ${filters.size} only, in ${period}: review the ${num(sel.returned)} returned units' reason details and any return comments, the ${filters.size} size-chart measurements versus the other sizes, the product page description and photos, and any supplier or warehouse damage notes. Decide whether a specific issue explains the gap versus the other sizes, or whether it is within normal variation for a group this small.
 
-**Useful response**
-Reply on this card with: what you checked, the likely explanation (or "no clear cause"), and a recommended action (e.g. size-chart change, product-page note, supplier check, or no action) with an owner and date.`;
+**Suggested owner (role):** Trousers category / merchandising lead, with QA for the quality-related returns.
+
+**Useful response (reply on this card within 10 working days)**
+1. What you checked. 2. Finding: a specific issue with supporting evidence, or "no clear cause / small-sample variation". 3. Recommended action (e.g. size-chart fix, product-page note, supplier or packaging check, keep monitoring, or no action) with an owner and target date.`;
  $('trello-card-title').value=title;$('trello-card-desc').value=desc;
  $('trello-scope').textContent=`${name} · Size ${filters.size} · ${period} · ${pct(sel.rate)} (${num(sel.returned)}/${num(sel.sold)}) vs ${pct(prod.rate)} for the product and ${pct(overall.rate)} overall.`;
 }

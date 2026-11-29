@@ -29,3 +29,25 @@ All data is synthetic (Fashion Returns foundation v1.1 + 1 audited practice edit
 **Setup issue fixed:** the first `TRELLO_LIST_ID` value contained a pasted leading tab, so the format check failed. The server now trims whitespace from Trello env values (commit `7db6ff2`).
 
 Code: `api/fashion-trello.js`, `server-lib/fashion-trello.mjs` (commits `2052f06`, `7db6ff2`).
+
+## Checkpoint 2 (optional) · Refine the follow-up task
+
+**Source context** (verified in Supabase and in the app's generated draft, 2026-11-29): Cropped Trousers · XL, original sales Oct 2025–Sep 2026, eligible deliveries with a complete 30-day window: **46.67%** (21 / 45, 40 sales lines) vs 33.07% for the product (127 / 384) and 22.88% overall (1,660 / 7,256).
+
+Reported reason groups, XL vs the other sizes of the same product:
+
+| Group | XL | Other sizes |
+|---|---|---|
+| Fit | 38.1% (8/21) | 47.2% (50/106) |
+| Preference | 28.6% (6/21) | 19.8% (21/106) |
+| Quality | 28.6% (6/21) | 17.9% (19/106) |
+| Expectations | 4.8% (1/21) | 13.2% (14/106) |
+| Unknown | 0% (0/21) | 1.9% (2/106) |
+
+**Not inferred:** no cause is claimed. Reasons are customer-selected clues; 45 sold units is a small group where one or two returns move the rate by several points. The higher Quality and Preference shares only decide *what to check first*.
+
+**Bounded task:** for Cropped Trousers XL only, in this period, review the 21 returned units' reason details/comments, XL size-chart measurements vs other sizes, the product page and photos, and supplier/warehouse damage notes. Decide whether a specific issue explains the gap or it is small-sample variation.
+**Suggested owner (role):** Trousers category / merchandising lead, with QA for the quality-related returns.
+**Useful response (within 10 working days):** what was checked; finding (specific issue with evidence, or "no clear cause / small-sample variation"); recommended action with owner and target date.
+
+The app now generates this draft automatically from the selected product × size, still editable before review.
