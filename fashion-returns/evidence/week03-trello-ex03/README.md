@@ -51,3 +51,27 @@ Reported reason groups, XL vs the other sizes of the same product:
 **Useful response (within 10 working days):** what was checked; finding (specific issue with evidence, or "no clear cause / small-sample variation"); recommended action with owner and target date.
 
 The app now generates this draft automatically from the selected product × size, still editable before review.
+
+## Checkpoint 3 · Review and create the task
+
+**Prepared in context:** Products & sizes → Cropped Trousers · XL → Create follow-up task. The editable draft was generated from the selected scope (content as in Checkpoint 2), reviewed and approved unchanged.
+
+**Approved title:** Investigate high returns: Cropped Trousers size XL (46.67% unit return rate)
+**Approved description:** evidence (scope; 46.67% = 21/45 with 40 lines; 33.07% product; 22.88% overall; reason groups XL vs other sizes; small-group caveat; dashboard link), bounded next step, suggested owner role (Trousers category / merchandising lead + QA), and the response needed within 10 working days. No cause is claimed.
+
+**Review before creating** showed the exact destination (board Fashion Returns Lab → list **Investigate**, ID 6afcf64f6028d8d6aecb1d04), title, full description and the request marker. **Cancel** was tested first: "Cancelled. No card was created." (no request is sent on cancel).
+
+**Duplicate protection:** each review gets a request marker (`fr-task-<uuid>`) appended to the card description. Before `POST /cards` the server reads the list's cards and, if one already has that marker, returns it (`already_created`) instead of creating another. The server also rejects any request whose list differs from `TRELLO_LIST_ID`. Tested with a mock (commit `ad5f67b`): replaying the same request returned the existing card and created none.
+
+**Confirmed once (2026-11-29 02:27:06 UTC). Trello response shown in the app:**
+
+| Field | Value |
+|---|---|
+| Result | New card created |
+| Card ID | 6b0b8d794f52ffeaa943f004 |
+| Card URL | https://trello.com/c/3DNvpBU4 |
+| Board / list | Fashion Returns Lab / Investigate |
+| Request marker | fr-task-07d91ecf-d04f-43b0-a78b-2694a9590b81 |
+| Content matches review | Yes (title and description returned by Trello) |
+
+The description ends with the footer "Created from the Fashion Returns dashboard · [request:fr-task-07d91ecf-…]". Creation does not prove assignment or resolution; Checkpoint 4 inspects the real card.
