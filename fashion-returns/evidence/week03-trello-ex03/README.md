@@ -75,3 +75,20 @@ The app now generates this draft automatically from the selected product × size
 | Content matches review | Yes (title and description returned by Trello) |
 
 The description ends with the footer "Created from the Fashion Returns dashboard · [request:fr-task-07d91ecf-…]". Creation does not prove assignment or resolution; Checkpoint 4 inspects the real card.
+
+## Checkpoint 4 · Verify the card and its context
+
+Opened the real card **https://trello.com/c/3DNvpBU4** (ID 6b0b8d794f52ffeaa943f004) in Trello on 2026-11-29 and compared it with the approved review:
+
+| Check | Approved (app review) | Real card | Match |
+|---|---|---|---|
+| Board / list | Fashion Returns Lab / Investigate | Fashion Returns Lab / Investigate | ✅ |
+| Title | Investigate high returns: Cropped Trousers size XL (46.67% unit return rate) | same | ✅ |
+| Description | Evidence, bounded next step, owner role, response needed | same sections and figures (46.67% = 21/45; 33.07%; 22.88%; reason groups) | ✅ |
+| Request marker | fr-task-07d91ecf-d04f-43b0-a78b-2694a9590b81 | in the description footer | ✅ |
+| Duplicates | one create confirmed | one card in Investigate | ✅ |
+| Members / due date | none set | empty | ✅ (not assigned) |
+
+**Captured context vs current app data:** the card is a *snapshot* of the dashboard at creation time (2026-11-29 02:27 UTC). The app's figures still match it now (Cropped Trousers XL = 21 / 45 = 46.67%, re-read from the live RPC), but the card would not change if the data did. The app only writes to Trello on an explicit, reviewed create; there is no sync or update call. The dashboard link in the card opens the *current* view, so a reader can compare the snapshot with live data.
+
+**Lifecycle:** creating the card only records the request in the Investigate list. It has no member assigned, no due date, no reply and it has not moved list, so it is not yet accepted, assigned or resolved. Those are later human steps in Trello (assign the owner role, add a due date, reply with findings, move to Done).
