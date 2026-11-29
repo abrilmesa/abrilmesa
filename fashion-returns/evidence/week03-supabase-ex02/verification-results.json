@@ -1,0 +1,132 @@
+{
+  "checkedAt": "2026-11-29T01:33:09.560Z",
+  "source": "Live public RPC fashion_dashboard_v1 (publishable key), validated with the deployed model.js",
+  "validatePassed": true,
+  "practiceEditsReported": {
+    "label": "synthetic practice adjustment",
+    "edit_count": 1,
+    "edited_lines": 1,
+    "last_edited_at": "2026-11-29T01:31:09.823835+00:00",
+    "eligible_units_delta": -1
+  },
+  "scopes": {
+    "overview": {
+      "before": {
+        "sold": 7257,
+        "ratePct": 22.87
+      },
+      "predicted": {
+        "sold": 7256,
+        "ratePct": 22.88
+      },
+      "actual": {
+        "sold": 7256,
+        "returned": 1660,
+        "ratePct": 22.88,
+        "fitSharePct": 50.84,
+        "refundsUsd": 110852.4,
+        "salesLines": 6229
+      },
+      "match": true
+    },
+    "trousers": {
+      "before": {
+        "sold": 2435,
+        "ratePct": 28.25
+      },
+      "predicted": {
+        "sold": 2434,
+        "ratePct": 28.27
+      },
+      "actual": {
+        "sold": 2434,
+        "returned": 688,
+        "ratePct": 28.27,
+        "fitSharePct": 49.13,
+        "refundsUsd": 47844.4,
+        "salesLines": 2080
+      },
+      "match": true
+    },
+    "cropped": {
+      "before": {
+        "sold": 385,
+        "ratePct": 32.99
+      },
+      "predicted": {
+        "sold": 384,
+        "ratePct": 33.07
+      },
+      "actual": {
+        "sold": 384,
+        "returned": 127,
+        "ratePct": 33.07,
+        "fitSharePct": 45.67,
+        "refundsUsd": 8487,
+        "salesLines": 333
+      },
+      "match": true
+    },
+    "croppedXS": {
+      "before": {
+        "sold": 44,
+        "ratePct": 31.82
+      },
+      "predicted": {
+        "sold": 43,
+        "ratePct": 32.56
+      },
+      "actual": {
+        "sold": 43,
+        "returned": 14,
+        "ratePct": 32.56,
+        "fitSharePct": 42.86,
+        "refundsUsd": 931.5,
+        "salesLines": 37
+      },
+      "match": true
+    },
+    "dec2025": {
+      "before": {
+        "sold": 933,
+        "ratePct": 22.29
+      },
+      "predicted": {
+        "sold": 932,
+        "ratePct": 22.32
+      },
+      "actual": {
+        "sold": 932,
+        "returned": 208,
+        "ratePct": 22.32,
+        "fitSharePct": 50,
+        "refundsUsd": 13419.7,
+        "salesLines": 797
+      },
+      "match": true
+    }
+  },
+  "unchangedChecks": {
+    "returnedUnits": {
+      "expected": 1660,
+      "actual": 1660
+    },
+    "refundsUsd": {
+      "expected": 110852.4,
+      "actual": 110852.4
+    },
+    "fitSharePct": {
+      "expected": 50.84,
+      "actual": 50.84
+    },
+    "salesLines": {
+      "expected": 6229,
+      "actual": 6229
+    },
+    "croppedXL": {
+      "expected": "21/45 = 46.67%",
+      "actual": "21/45 = 46.67%"
+    }
+  },
+  "allPredictionsMatched": true
+}

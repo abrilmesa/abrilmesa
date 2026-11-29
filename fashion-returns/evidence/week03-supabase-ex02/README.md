@@ -1,0 +1,55 @@
+# Week 3 · Exercise 2 — Save a justified numeric change (Supabase)
+
+App: https://abrilmesa-fashion-returns.vercel.app (Vercel project `abrilmesa-fashion-returns`, root directory `fashion-returns/`).
+Entry point: Products & sizes → Cropped Trousers · XS → **Open record detail →**
+Direct view: https://abrilmesa-fashion-returns.vercel.app/#view=products&product=P012&size=XS
+
+All data is synthetic (Fashion Returns foundation v1.1). No keys, tokens or the lab phrase appear in this repository.
+
+## Checkpoint 1 · Connect and select a numeric field
+
+- **Field:** `public.sales.units_sold` (integer, `CHECK units_sold > 0`). **Record identity:** primary key `sale_line_id`.
+- **Record:** `S006132`, Cropped Trousers (P012), size XS, order O03931 line 2, sold 2025-12-20, delivered 2025-12-22, $62.10 net unit price, 1 linked return.
+- **Why it matters:** `units_sold` is the denominator of the headline KPI (unit return rate = returned ÷ sold × 100). It feeds the overview KPI, the monthly trend, the product ranking and the product × size heatmap. `sales_amount_usd = units_sold × net_unit_price_usd` held for all 6,229 lines, so the write updates both.
+- **Protected path** (migration `practice_units_sold_writeback_v1`, SQL in `../../supabase/06-practice-writeback.sql`):
+  - Audit table `practice_edits` (RLS on, no grants to `anon`/`authenticated`).
+  - `fashion_sale_lines_v1`, `fashion_sale_line_v1`, `fashion_update_units_sold_v1`: `SECURITY DEFINER`, executable **only by `service_role`**. Verified: the publishable/anon key cannot read or write through them.
+  - Browser → Vercel function `/api/fashion-record` (checks `LAB_ACCESS_KEY`, timing-safe) → Supabase REST with `SUPABASE_SECRET_KEY` (Vercel Production only). Without the phrase the endpoint returns 401 and makes no database call.
+  - The existing public aggregate RPC `fashion_dashboard_v1` stays read-only.
+- **Authorized read (live, 2026-11-17):** 37 sale lines for Cropped Trousers XS; S006132 `units_sold = 3`, revision 0.
+
+## Checkpoint 2 · Explain the change and expected effect
+
+- **Proposed:** 3 → 2.
+- **Reason — clearly labeled synthetic practice scenario, not a real correction:** "Synthetic practice adjustment: order O03931 line 2 treated as double-scanned at packing (3 recorded, 2 shipped). Not a real correction; tests audited writeback." The unusual return rate is not the justification.
+- **Validity:** new value is an integer ≥ max(1, linked returns), so returned units can't exceed sold units.
+
+| Scope | Sold before → predicted | Rate before → predicted |
+|---|---|---|
+| Overview, all products | 7,257 → 7,256 | 22.87% → 22.88% |
+| Trousers category | 2,435 → 2,434 | 28.25% → 28.27% |
+| Cropped Trousers, all sizes | 385 → 384 | 32.99% → 33.07% |
+| Cropped Trousers · XS | 44 → 43 | 31.82% → 32.56% |
+| December 2025 monthly point | 933 → 932 | 22.29% → 22.32% |
+| S006132 sales amount | $186.30 → $124.20 | – |
+
+**Predicted unchanged:** returned units 1,660 · refunds $110,852.40 · fit share 50.84% · reason mix · 6,229 sales lines · all other products, sizes and months.
+
+## Checkpoint 3 · Review and save
+
+- Reviewed in the app before confirming: record `public.sales · S006132`, field `units_sold` (+ derived `sales_amount_usd`), 3 → 2, expected revision 0, reason, predicted-effect table. Cancel was available; **one** write was confirmed.
+- **Validation:** integer from max(1, linked returns) to 20, must differ from current value; reason 10–500 characters.
+- **Stale-edit guard:** the database function locks the row (`FOR UPDATE`) and saves only if `units_sold` is still the value read **and** the revision (count of logged edits) is unchanged. Otherwise it returns `conflict` with the latest record; nothing is overwritten and the app does not retry. Conflict and invalid paths were tested without writing (2026-11-17).
+- **Saved result:** "Saved and dashboard re-read from Supabase. S006132: units_sold 3 → 2, revision 1."
+  - `practice_edits.edit_id = 1`, old 3, new 2, label `synthetic practice adjustment`, `edited_at = 2026-11-29 01:31:09 UTC` (2026-11-28 20:31 New York).
+  - `sales.S006132`: 2 units, `sales_amount_usd` $124.20.
+- **Reconciliation:** `fashion_dashboard_v1` now also returns `practice_edits {edit_count, eligible_units_delta, …}`. `model.js validate()` still rejects any drift from foundation v1.1 **except** sold units equal to 7,257 + the audited delta (here −1, with `edit_count = 1`). Without this, the dashboard would have refused to load after the save.
+
+## Predicted vs actual (live)
+
+See `verification-results.json`: every prediction matched (`allPredictionsMatched: true`), and the unchanged figures (1,660 returned, $110,852.40 refunds, 50.84% fit share, 6,229 lines, Cropped Trousers XL 21/45 = 46.67%) were confirmed unchanged.
+
+## Notes
+
+- The Supabase free tier pauses after ~7 days without activity. It was paused on 2026-11-28 and restored before the save; while paused, the live app cannot load data.
+- Code: commits `dc2a9a1` (record path) and `2052f06` (reconciliation with audited edits).

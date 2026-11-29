@@ -19,3 +19,7 @@ No secret has been requested, obtained or used by the assistant. No key is store
 At implementation time, provider credentials are pending user entry. Do not submit this as a successful configured connection until the redacted deployed result has been checked. Later checkpoints will add an editable email and exact preview/cancel/confirm using verified Fashion Returns source context; real sends require explicit user approval and actual inbox verification.
 
 Sources: https://ie-apps-action-lab.vercel.app/start-here ; https://github.com/josncmar/ie-apps-action-lab ; https://resend.com/docs/dashboard/api-keys/introduction ; https://resend.com/docs/api-reference/domains/list-domains .
+
+## Correction (2026-11-28)
+
+The deployment details above are out of date. Fashion Returns is deployed by the separate Vercel project **`abrilmesa-fashion-returns`** (root directory `fashion-returns/`) at https://abrilmesa-fashion-returns.vercel.app — not `hello-world` (that project is QuakeScope). The email route only worked once `api/` and `server-lib/` were placed inside `fashion-returns/` (commit a21196d); `RESEND_API_KEY`, `LAB_EMAIL_TO` and `LAB_ACCESS_KEY` are set in `abrilmesa-fashion-returns` Production. Verified live: settings `configured`, then the read-only check returned `connection_verified` (2026-11-18 00:11:13 UTC); Resend API keys page showed the key as recently used. No email was sent at Checkpoint 1.
