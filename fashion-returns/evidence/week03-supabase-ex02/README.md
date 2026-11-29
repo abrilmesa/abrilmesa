@@ -69,6 +69,35 @@ Afterwards: `practice_edits` still has **1** row and S006132 is still **2**. No 
 
 **Recovery:** the server maps `conflict` to HTTP 409; the app replaces the stale form with the fresh record and says "Nothing was overwritten. Reconsider before proposing again." It never retries automatically, because the old reason and prediction were made against data that no longer exists. A person must reread, decide whether a change is still justified, and propose again with the new expected value and revision. The same UI flow was tested earlier against a local mock (second tab changed the record → "Conflict: S006132 changed since you read it (now units_sold = 3, revision 2). Nothing was overwritten.").
 
+## Checkpoint 6 (optional) · Numeric edge cases
+
+**Boundary:** `units_sold` must stay a whole number ≥ max(1, linked returns) and ≤ 20 (practice ceiling). Below the linked returns, returned > sold (rate > 100%); at 0, the denominator vanishes.
+
+**A. Database guard: labeled test, transaction always rolled back (2026-11-29).** Called the real function with *correct* current expectations, so only validation could stop a write. The block ends with `RAISE EXCEPTION`, so everything is rolled back regardless:
+
+| Labeled input | Result |
+|---|---|
+| S006132 new = 0 | `invalid`: "New units must be an integer from 1 to 20 and differ from 2." |
+| S006132 new = −1 | `invalid` |
+| S006132 new = 21 | `invalid` |
+| S006132 new = 2 (same as current) | `invalid` (no-op edits are not logged) |
+| S006132 reason "short" | `invalid` (reason 10–500 chars) |
+| S004889 (3 sold, **2 linked returns**) new = 1 | `invalid`: "…integer from **2** to 20…" (prevents returned > sold) |
+| Direct `UPDATE sales SET units_sold = 0` (bypassing the function) | rejected by table constraint `sales_check1` (`units_sold > 0`) |
+
+After rollback: `practice_edits` = 1 row, S006132 = 2, S004889 = 3. Live data unchanged.
+
+**B. App calculation and validation: local test** (`../../tests/edge-cases.local.mjs`; reads the public aggregate once, edits an in-memory copy only):
+
+1. Zero denominator → `rate = null`, displayed **"N/A"** (not 0% or Infinity).
+2. Cohort with returned > sold → load rejected ("Inconsistent cohort counts.").
+3. Negative sold → rejected. 4. Fractional units → rejected.
+5. Sold changed without an audited edit → rejected ("Data does not reconcile to frozen foundation v1.1…").
+6. Audited delta reported with `edit_count = 0` → rejected.
+7. Live data (1 audited edit, −1 sold) → accepted, 1,660 / 7,256 = 22.88%.
+
+**Decision:** keep the three layers (UI hint/min, database function, table CHECK). The minimum follows each line's linked returns, so the dashboard can never show a rate above 100% from an edit, and a zero denominator renders N/A.
+
 ## Predicted vs actual (live)
 
 See `verification-results.json`: every prediction matched (`allPredictionsMatched: true`), and the unchanged figures (1,660 returned, $110,852.40 refunds, 50.84% fit share, 6,229 lines, Cropped Trousers XL 21/45 = 46.67%) were confirmed unchanged.
