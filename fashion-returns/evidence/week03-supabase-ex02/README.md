@@ -45,6 +45,14 @@ All data is synthetic (Fashion Returns foundation v1.1). No keys, tokens or the 
   - `sales.S006132`: 2 units, `sales_amount_usd` $124.20.
 - **Reconciliation:** `fashion_dashboard_v1` now also returns `practice_edits {edit_count, eligible_units_delta, …}`. `model.js validate()` still rejects any drift from foundation v1.1 **except** sold units equal to 7,257 + the audited delta (here −1, with `edit_count = 1`). Without this, the dashboard would have refused to load after the save.
 
+## Checkpoint 4 · Verify persistence and affected calculations (no new write)
+
+- **Fresh app read (after reload):** record dialog shows S006132 `units_sold = 2`, revision 1, "Last saved change: 3 → 2 … synthetic practice adjustment". The data-status line shows "Includes 1 logged synthetic practice edit: -1 sold units vs foundation v1.1". Heatmap Cropped Trousers · XS = 32.56% (14 / 43); overview KPI = 22.88% (1,660 / 7,256).
+- **Independent read (Supabase SQL Editor, read-only, 2026-11-29 01:36 UTC):** `public.sales` S006132 → `units_sold = 2`, `sales_amount_usd = 124.20`; joined `practice_edits` → `edit_id 1`, old 3, new 2, label `synthetic practice adjustment`, `edited_at 2026-11-29 01:31:09.823835+00`. Total edits in the table: **1** (no repeated write). Eligible sold units: 7,256.
+- **App and database match** on value (2), version (revision 1 = one logged edit) and time (01:31:09 UTC).
+- **Same source scope:** eligible original-sale cohort, Oct 2025–Sep 2026, all filters as listed. Recomputed with the deployed `model.js` against the live RPC (`verification-checkpoint4.json`, 2026-11-29 01:43 UTC): overview 22.88%, Trousers 28.27%, Cropped Trousers 33.07%, Cropped Trousers · XS 32.56%, December 2025 22.32%; all match the Checkpoint 2 predictions.
+- **Unchanged as predicted:** returned units 1,660; refunds $110,852.40; fit share 50.84%; 6,229 sales lines; Cropped Trousers XL 21 / 45 = 46.67%.
+
 ## Predicted vs actual (live)
 
 See `verification-results.json`: every prediction matched (`allPredictionsMatched: true`), and the unchanged figures (1,660 returned, $110,852.40 refunds, 50.84% fit share, 6,229 lines, Cropped Trousers XL 21/45 = 46.67%) were confirmed unchanged.
