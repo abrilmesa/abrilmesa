@@ -7,7 +7,9 @@ const API = 'https://api.trello.com/1';
 const keyPattern = /^[a-f0-9]{32}$/i, tokenPattern = /^[A-Za-z0-9]{32,128}$/, idPattern = /^[a-f0-9]{24}$/i;
 
 export function createTrelloService({env = process.env, fetchImpl = fetch} = {}) {
-  const key = env.TRELLO_API_KEY, token = env.TRELLO_TOKEN, listId = env.TRELLO_LIST_ID, phrase = env.LAB_ACCESS_KEY;
+  // Trim pasted whitespace (tabs/newlines) from IDs and credentials; the lab phrase is compared exactly.
+  const clean = v => typeof v === 'string' ? v.trim() : v;
+  const key = clean(env.TRELLO_API_KEY), token = clean(env.TRELLO_TOKEN), listId = clean(env.TRELLO_LIST_ID), phrase = env.LAB_ACCESS_KEY;
   const credsOk = () => keyPattern.test(key || '') && tokenPattern.test(token || '') &&
     typeof phrase === 'string' && phrase.length >= 32 && phrase.length <= 256;
   const listOk = () => idPattern.test(listId || '');
