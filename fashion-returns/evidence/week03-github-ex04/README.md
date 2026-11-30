@@ -92,3 +92,32 @@ No issue was opened in this checkpoint; GitHub still has 0 issues.
 **Checked on GitHub with the API (read-only) right after:** the repository has exactly **1** issue (#1). Its title and all 7 sections match, the marker is in the body, it was opened by `abrilmesa` with 0 assignees and 0 labels, and there are 0 pull requests. No branch or commit was created by this action (`main` unchanged at `3265da8`).
 
 The validation gap itself is **not** fixed in this checkpoint, on purpose: the issue requests the investigation. Any fix will be a separate change that references #1.
+
+## Checkpoint 4 · Verify the issue and explain the workflow
+
+**Independent retrieval (GitHub REST API, read-only, 2026-11-30)** of https://github.com/abrilmesa/abrilmesa/issues/1, compared with the approved request. I regenerated the draft from the **live** app (same view, current data) and compared it character by character:
+
+| Check | Approved (app review) | Real issue #1 | Match |
+|---|---|---|---|
+| Repository | abrilmesa/abrilmesa | abrilmesa/abrilmesa | ✅ |
+| Title | Validation: dashboard reconciliation checks only portfolio totals, so offsetting unaudited unit changes would load | identical | ✅ |
+| Body | 7 sections, 3,501 characters | starts with the exact approved 3,501 characters (no differences); the server added a 177-character footer with the marker | ✅ |
+| Request marker | fr-issue-e8ddab07-b45d-442d-897a-e7caac9f16df | in the footer and as an HTML comment | ✅ |
+| Source context | Cropped Trousers · XL · 46.67% (21/45); 1 audited edit, delta −1 | the live app still shows the same values, so the issue context is current | ✅ |
+| Duplicates | one confirmed create | 1 issue in the repository, 0 PRs | ✅ |
+| State | — | open · 0 comments · 0 assignees · 0 labels · not closed | — |
+
+Timeline: one `referenced` event, from evidence commit `dcc2e92` ("Refs #1"). It links the documentation to the issue and does not change code or close it.
+
+**What creating the issue proves:** the server-side token can write to the intended repository only through the reviewed path; the concern is recorded once with its context, evidence and request; and it is visible to a technical reviewer. **What it does not prove:** that anyone has triaged, accepted, investigated or fixed it. Still open: answering the three investigation steps (who can write `public.sales` outside the audited function; compare per-cohort options; recommend one with tests), then a separate reviewed fix referencing #1, and closing the issue only after that fix is verified.
+
+### Four actions in this project (independently checked outcomes)
+
+| Action | Where in the app | What was done | Checked on the real destination | Why it is useful |
+|---|---|---|---|---|
+| 1 · Email (Resend) | KPI → Share finding | **Connection only.** Server-side Resend key; read-only inspect returned `connection_verified` (2026-11-18 00:11 UTC). **No email was sent:** the editable form, confirmed send and inbox check were not built (class moved on). | Resend dashboard: API key "last used" after the inspect; Logs empty, consistent with no send. | Shares a finding with a stakeholder without exposing the key in the browser. |
+| 2 · Saved numeric change (Supabase) | Products & sizes → Cropped Trousers XS → Open record detail | S006132 `units_sold` 3 → 2, reviewed with a predicted effect and stale-edit guard; saved once (edit 1, 2026-11-29 01:31 UTC). | SQL Editor: value 2, audit row, 1 edit. Effect: overall 22.87% → 22.88%, XS 31.82% → 32.56%; returns, refunds and fit unchanged. | Corrects a source record with an audit trail; the dashboard recalculates from the database. |
+| 3 · Trello task | Products & sizes → Cropped Trousers XL → Create follow-up task | One card with evidence, bounded next step, owner role, response format (2026-11-29 02:27 UTC). | https://trello.com/c/3DNvpBU4 opened in Trello: list, title, description, marker match; 1 card. | Turns a business finding into owned, trackable work. |
+| 4 · GitHub issue | Same view → Report technical issue | Issue #1 about the validation gap left by action 2 (2026-11-30 23:54 UTC). | GitHub API: 1 issue, exact content match, 0 PRs. | Hands a technical question to a developer, separate from the business task. |
+
+The actions connect: the saved change (2) needed a validation exception, which revealed the technical question (4); the high XL rate became a business task (3). All four use the same pattern: server-held credentials, a lab phrase, a read-only check first, a review/cancel step, one confirmed action, and verification at the destination.
