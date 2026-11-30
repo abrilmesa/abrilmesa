@@ -99,7 +99,7 @@ function products(a){
  <p class="chart-summary">Counts remain visible for small groups; no group is excluded by sample size. Zero sales = N/A; sales with no returns = 0%. Unreported return reasons remain in all returned-unit totals. Select a cell to prepare its evidence context.</p>
  <div class="table-scroll heatmap-scroll" tabindex="0" role="region" aria-label="Product by size rates; scroll horizontally if needed"><table class="heatmap"><caption>Product × size · original sales cohort · keyboard-operable cells</caption><thead><tr><th scope="col">PRODUCT</th>${d.sizes.map(z=>`<th scope="col">${z}</th>`).join('')}</tr></thead><tbody>${d.products.map(p=>`<tr><th scope="row">${esc(p.product_name)}</th>${d.sizes.map(z=>{const c=d.cells.find(c=>c.product_id===p.product_id&&c.size===z);return `<td><button data-product-select="${esc(p.product_id)}" data-size-select="${z}" style="background:hsl(276 24% ${c.rate===null?97:97-c.rate*.42}%)" aria-label="Select ${esc(p.product_name)} size ${z}: ${pct(c.rate)}, ${c.returned} returned of ${c.sold} sold"><strong>${pct(c.rate)}</strong><small>${c.returned} / ${c.sold}</small></button></td>`;}).join('')}</tr>`).join('')}</tbody></table></div></section>
  <section class="card diagnostic-section"><h2>Reconciliation to the selected overview cohort</h2><p class="chart-sub">Product and size groups are disjoint. Recompute percentages from their totals.</p><dl class="reconcile"><div><dt>Sold units</dt><dd>${num(d.products.reduce((n,p)=>n+p.sold,0))} / ${num(t.sold)} overview</dd></div><div><dt>Returned units</dt><dd>${num(d.products.reduce((n,p)=>n+p.returned,0))} / ${num(t.returned)} overview</dd></div><div><dt>Recomputed rate</dt><dd>${pct(t.rate)} = ${num(t.returned)} / ${num(t.sold)}</dd></div></dl></section>`}
- <section class="card diagnostic-section evidence-selection" aria-label="Selection for future record detail"><h2>${selected?'Evidence selection prepared':'Choose a product or size to investigate'}</h2><p>${selected?`${esc(selected.product_name)} · ${filters.size?'Size '+esc(filters.size):'All sizes'} · ${monthName(filters.start)}–${monthName(filters.end)} · ${num(t.sales_lines)} sales lines, ${num(t.sold)} sold units and ${num(t.returned)} returned units.`:'Use a product bar or heatmap cell. The shared filter summary and URL will retain the selected product and size.'}</p><p>Record-detail handoff: eligible original sales lines, including lines without returns, then sale_line_id → linked returns. Choose one product and one size, then open record detail to read and correct individual sale lines through the protected server path.</p>${selected?'<button class="button" data-download-selection>Download selection context</button>':''}${selected&&filters.size?' <button class="button" data-open-records>Open record detail →</button> <button class="button" data-open-trello>Create follow-up task →</button>':''} <button class="button secondary" data-view="reasons">Explore reported reasons →</button></section>`;
+ <section class="card diagnostic-section evidence-selection" aria-label="Selection for future record detail"><h2>${selected?'Evidence selection prepared':'Choose a product or size to investigate'}</h2><p>${selected?`${esc(selected.product_name)} · ${filters.size?'Size '+esc(filters.size):'All sizes'} · ${monthName(filters.start)}–${monthName(filters.end)} · ${num(t.sales_lines)} sales lines, ${num(t.sold)} sold units and ${num(t.returned)} returned units.`:'Use a product bar or heatmap cell. The shared filter summary and URL will retain the selected product and size.'}</p><p>Record-detail handoff: eligible original sales lines, including lines without returns, then sale_line_id → linked returns. Choose one product and one size, then open record detail to read and correct individual sale lines through the protected server path.</p>${selected?'<button class="button" data-download-selection>Download selection context</button>':''}${selected&&filters.size?' <button class="button" data-open-records>Open record detail →</button> <button class="button" data-open-trello>Create follow-up task →</button><button class="button secondary" type="button" data-open-github>Report technical issue →</button>':''} <button class="button secondary" data-view="reasons">Explore reported reasons →</button></section>`;
 }
 const reasonColors={Fit:'#665078',Quality:'#a9775b',Preference:'#466e73',Expectations:'#596a39',Unknown:'#77717b'};
 const signed=value=>`${value>0?'+':''}${value.toFixed(2)} pp`;
@@ -364,3 +364,87 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{if(e.target.id==='trello-form'){reviewTrello(e);}});
 $('trello-inspect').onclick=inspectTrello;
 $('trello-dialog').addEventListener('close',()=>{$('trello-phrase').value='';});
+
+// Week3 Exercise 4: technical concern → reviewed GitHub issue (server path /api/fashion-github).
+const githubEndpoint='/api/fashion-github';
+let githubState={destination:null,review:null,issue:null,requestId:null};
+function githubStatus(m){$('github-status').textContent=m;}
+async function githubPost(body){const r=await fetch(githubEndpoint,{method:'POST',cache:'no-store',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json',Authorization:`Bearer ${$('github-phrase').value}`},body:JSON.stringify(body)});return {ok:r.ok,status:r.status,body:await r.json().catch(()=>({}))};}
+function githubDraft(){
+ const all={start:filters.start,end:filters.end,category:'',product:'',size:''};
+ const sel=analyze(data,filters).totals,overall=analyze(data,all).totals;
+ const name=data.cohorts.find(r=>r.product_id===filters.product)?.product_name||filters.product;
+ const period=`${monthName(filters.start)}–${monthName(filters.end)}`;
+ const link=`${location.origin}/#${new URLSearchParams({view:'products',start:filters.start,end:filters.end,product:filters.product,size:filters.size})}`;
+ const pe=data.practice_edits||{edit_count:0,eligible_units_delta:0};
+ const title='Validation: dashboard reconciliation checks only portfolio totals, so offsetting unaudited unit changes would load';
+ const body=`## Context
+- Dashboard view: Products & sizes · ${name} · size ${filters.size} · original sales ${period} · ${pct(sel.rate)} (${num(sel.returned)} returned / ${num(sel.sold)} sold)
+- Link: ${link}
+- Source: Supabase RPC \`fashion_dashboard_v1\`, contract \`${data.contract}\`, synthetic data. All products in this period: ${pct(overall.rate)} (${num(overall.returned)} / ${num(overall.sold)}).
+- Current state: ${num(pe.edit_count)} logged synthetic practice edit(s), audited sold-unit delta ${pe.eligible_units_delta>0?'+':''}${pe.eligible_units_delta} vs foundation v1.1${pe.last_edited_at?` (last ${pe.last_edited_at})`:''}.
+
+## Observed behavior
+\`validate()\` in \`fashion-returns/model.js\` accepts a response when the **portfolio totals** match frozen foundation v1.1 (6,229 lines, 1,660 returned, refunds, fit) and sold units equal 7,257 + the audited delta. It does not check where that delta sits.
+In a local, in-memory test on the live RPC response (no database write), moving 1 sold unit from Cropped Trousers · XL (Oct 2025) to another product × size (P001 · L, Oct 2025) with **no audit entry** was **accepted**: the overall rate stayed 22.88%, but Cropped Trousers · XL changed from 46.67% (21/45) to 47.73% (21/44).
+
+## Expected behavior
+A change in a cohort's sold units should load only if an audited edit explains it **for that same cohort** (month × product × size). Otherwise the dashboard should keep the last validated screen, as it does for any other drift.
+
+## Supporting evidence
+- Code: \`fashion-returns/model.js\` → \`validate()\` (practice-edit summary and frozen-total check).
+- Earlier numeric change: Exercise 2 saved S006132 \`units_sold\` 3 → 2 (edit 1). To keep the dashboard loading, validation was changed to allow the audited **aggregate** delta. That fixed the symptom (load rejected after a legitimate edit). The remaining question is whether an aggregate-level check is enough.
+- Live data currently reconciles and no unaudited change is known. This issue reports a validation gap found by test, **not** an observed data error.
+
+## Requested investigation
+1. Confirm whether offsetting unaudited changes can reach the RPC (which roles or tools can update \`public.sales\` outside \`fashion_update_units_sold_v1\`).
+2. Compare options, for example: the RPC returns audited deltas per cohort and \`validate()\` checks each cohort; a per-cohort checksum against the v1.1 snapshot; or a database-side check.
+3. Reply with: whether the gap is real, the recommended option and its trade-offs, and the tests to add. Please don't change code in this issue; a fix would be a separate, reviewed PR.`;
+ $('github-issue-title').value=title;$('github-issue-body').value=body;
+ $('github-scope').textContent=`${name} · Size ${filters.size} · ${period} · ${pct(sel.rate)} · ${num(pe.edit_count)} audited edit(s), delta ${pe.eligible_units_delta}.`;
+}
+function githubDestView(d){return `<dl class="record-fields trello-dest"><div><dt>Repository</dt><dd><strong>${esc(d.repository)}</strong> (${d.private?'private':'public'})</dd></div><div><dt>Issues enabled</dt><dd>${d.hasIssues?'Yes':'No'}</dd></div><div><dt>Open issues</dt><dd>${esc(d.openIssues)}</dd></div><div><dt>Token expires</dt><dd>${esc(d.tokenExpires)}</dd></div></dl>`;}
+function openGithub(){
+ if(!data||!filters.product||!filters.size)return;
+ githubState={destination:null,review:null,issue:null,requestId:null};$('github-destination').innerHTML='';$('github-review').innerHTML='';
+ $('github-form').querySelectorAll('input,textarea,button').forEach(x=>x.disabled=false);
+ githubDraft();githubStatus('Checking server settings…');$('github-dialog').showModal();
+ fetch(githubEndpoint,{cache:'no-store'}).then(r=>r.json()).then(s=>githubStatus(s.message)).catch(()=>githubStatus('The GitHub endpoint is unavailable. Check the deployed Vercel project.'));
+}
+async function inspectGithub(){
+ $('github-inspect').disabled=true;githubStatus('Inspecting repository (read-only)…');
+ try{const r=await githubPost({operation:'inspect'});
+  if(!r.ok){githubStatus(r.body.message||`Check failed (${r.status}). No issue was created.`);return;}
+  githubState.destination=r.body.destination;
+  githubStatus(`${r.body.message} Checked ${r.body.checkedAt}. Accepted permission for reading issues: ${r.body.issuesReadPermission}.`);$('github-destination').innerHTML=githubDestView(r.body.destination);
+ }catch{githubStatus('The repository check could not be completed. No issue was created.');}
+ finally{$('github-inspect').disabled=false;}
+}
+function reviewGithub(e){
+ e.preventDefault();
+ if(githubState.issue){githubStatus('An issue was already opened from this dialog. Open it instead of creating a duplicate.');return;}
+ if(!githubState.destination){githubStatus('Check the repository first so you can review exactly where the issue will go.');$('github-inspect').focus();return;}
+ const title=$('github-issue-title').value.trim(),body=$('github-issue-body').value.trim();
+ if(!title||/[\r\n]/.test(title)||!body){githubStatus('Write a one-line title and a description.');return;}
+ githubState.requestId=githubState.requestId||`fr-issue-${crypto.randomUUID()}`;githubState.review={title,body};$('github-form').querySelectorAll('input,textarea,button').forEach(x=>x.disabled=true);
+ $('github-review').innerHTML=`<section class="record-review" id="github-review-box" tabindex="-1" aria-label="Review before opening"><h3>Review before opening</h3>${githubDestView(githubState.destination)}<p><strong>Title:</strong> ${esc(title)}</p><pre class="trello-desc">${esc(body)}</pre><p><strong>Request marker:</strong> <code>${esc(githubState.requestId)}</code> (added to the issue; the server returns an existing issue with this marker instead of opening a duplicate).</p><p>One issue will be opened. No labels, assignees, branches or pull requests; no code changes.</p><div class="email-buttons"><button class="button secondary" id="github-cancel" type="button">Cancel · no issue opened</button><button class="button" id="github-confirm" type="button">Open issue in ${esc(githubState.destination.repository)}</button></div></section>`;
+ githubStatus('Review the exact repository and content. No issue has been opened yet.');$('github-review-box').focus();
+}
+function cancelGithub(){githubState.review=null;$('github-review').innerHTML='';$('github-form').querySelectorAll('input,textarea,button').forEach(x=>x.disabled=false);githubStatus('Cancelled. No issue was opened.');}
+async function confirmGithub(){
+ const rv=githubState.review;if(!rv||githubState.issue)return;$('github-confirm').disabled=true;$('github-cancel').disabled=true;githubStatus('Opening issue…');
+ try{const r=await githubPost({operation:'create_issue',expected_repo:githubState.destination.repository,request_id:githubState.requestId,title:rv.title,body:rv.body});
+  if(!r.ok){githubStatus(r.body.message||`Creation failed (${r.status}). Check the repository before retrying.`);$('github-cancel').disabled=false;return;}
+  githubState.issue=r.body.issue;const i=r.body.issue;
+  $('github-review').innerHTML=`<section class="record-card" aria-label="Opened issue"><h3>${r.body.state==='already_created'?'Issue already exists':'Issue opened'}</h3><dl class="record-fields"><div><dt>Issue</dt><dd>#${esc(i.number)} · ${esc(i.state)}</dd></div><div><dt>Repository</dt><dd>${esc(r.body.destination.repository)}</dd></div><div><dt>Created</dt><dd>${esc(i.createdAt)}</dd></div><div><dt>Request marker</dt><dd>${esc(r.body.requestId)}</dd></div><div><dt>Result</dt><dd>${r.body.state==='already_created'?'Existing issue returned (no duplicate)':'New issue opened'}</dd></div><div><dt>Content matches review</dt><dd>${i.title===rv.title&&(i.body||'').startsWith(rv.body)?'Yes (title and body returned by GitHub)':'No — compare on GitHub'}</dd></div></dl><p><a class="button" href="${esc(i.url)}" target="_blank" rel="noopener">Open issue on GitHub ↗</a></p><p>${esc(r.body.message)}</p></section>`;
+  githubStatus(`Issue #${i.number} opened. Open it on GitHub to verify.`);
+ }catch{githubStatus('The request could not be completed. Check the repository issues before retrying to avoid a duplicate.');}
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-open-github]')){openGithub();return;}
+ if(e.target.closest('#github-cancel')){cancelGithub();return;}
+ if(e.target.closest('#github-confirm')){confirmGithub();return;}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='github-form'){reviewGithub(e);}});
+$('github-inspect').onclick=inspectGithub;
+$('github-dialog').addEventListener('close',()=>{$('github-phrase').value='';});
