@@ -66,3 +66,29 @@ Code: `api/fashion-github.js`, `server-lib/fashion-github.mjs` (commit `5ddb13d`
 | Not claimed | That any current figure is wrong. |
 
 No issue was opened in this checkpoint; GitHub still has 0 issues.
+
+## Checkpoint 3 · Review and create the issue
+
+**Prepared in context:** Products & sizes → Cropped Trousers · XL → Report technical issue. Repository checked read-only first (abrilmesa/abrilmesa, Issues enabled, 0 open issues). The draft from Checkpoint 2 was reviewed and approved unchanged.
+
+**Approved title:** Validation: dashboard reconciliation checks only portfolio totals, so offsetting unaudited unit changes would load
+**Approved body sections:** Context · Corrected state vs remaining question · Observed behavior · Expected behavior · Supporting evidence · Hypotheses (not verified) · Requested investigation. It asks for an assessment and explicitly no code change in the issue.
+
+**Review before opening** showed the exact repository, the full title and body and the request marker. **Cancel** was tested first ("Cancelled. No issue was opened."); cancel sends no request.
+
+**Duplicate protection:** the marker `fr-issue-<uuid>` is kept across cancel/review in the same dialog and appended to the body as an HTML comment. Before `POST /repos/{repo}/issues` the server reads recent issues and returns any issue that already has the marker (`already_created`). It also rejects a request whose `expected_repo` differs from `GITHUB_REPO`.
+
+**Confirmed once. Result shown in the app:**
+
+| Field | Value |
+|---|---|
+| Result | New issue opened |
+| Issue | **#1** · open · https://github.com/abrilmesa/abrilmesa/issues/1 |
+| Repository | abrilmesa/abrilmesa |
+| Created | 2026-11-30 23:54:21 UTC |
+| Request marker | fr-issue-e8ddab07-b45d-442d-897a-e7caac9f16df |
+| Content matches review | Yes (title and body returned by GitHub) |
+
+**Checked on GitHub with the API (read-only) right after:** the repository has exactly **1** issue (#1). Its title and all 7 sections match, the marker is in the body, it was opened by `abrilmesa` with 0 assignees and 0 labels, and there are 0 pull requests. No branch or commit was created by this action (`main` unchanged at `3265da8`).
+
+The validation gap itself is **not** fixed in this checkpoint, on purpose: the issue requests the investigation. Any fix will be a separate change that references #1.
