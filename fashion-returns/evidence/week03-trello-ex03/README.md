@@ -92,3 +92,39 @@ Opened the real card **https://trello.com/c/3DNvpBU4** (ID 6b0b8d794f52ffeaa943f
 **Captured context vs current app data:** the card is a *snapshot* of the dashboard at creation time (2026-11-29 02:27 UTC). The app's figures still match it now (Cropped Trousers XL = 21 / 45 = 46.67%, re-read from the live RPC), but the card would not change if the data did. The app only writes to Trello on an explicit, reviewed create; there is no sync or update call. The dashboard link in the card opens the *current* view, so a reader can compare the snapshot with live data.
 
 **Lifecycle:** creating the card only records the request in the Investigate list. It has no member assigned, no due date, no reply and it has not moved list, so it is not yet accepted, assigned or resolved. Those are later human steps in Trello (assign the owner role, add a due date, reply with findings, move to Done).
+
+## Checkpoint 5 (optional) · Make the task easier to answer (preview only)
+
+**AI request:** "Improve this investigation request without adding unsupported claims. Show the wording change and explain what a responder should return." **Preview only:** the existing card https://trello.com/c/3DNvpBU4 was not edited and no second card was created.
+
+**Record reference verified (Supabase, read-only, 2026-11-30):** the 21 returned units for Cropped Trousers (P012) · XL, sales Oct 2025–Sep 2026, by reason code. They add up exactly to the card's reason groups (Fit 8 = LARGE 6 + SMALL 2; Quality 6 = DAMAGED 3 + QUALITY 3; Preference 6 = MIND; Expectations 1 = EXPECT).
+
+| Reason code | Units | Return IDs |
+|---|---|---|
+| LARGE (too large) | 6 | R000531, R001067, R001130, R001318, R001621, R001642 |
+| MIND (changed mind) | 6 | R000310, R000594, R000747, R001078, R001082, R001330 |
+| DAMAGED | 3 | R000157, R000270, R001270 |
+| QUALITY | 3 | R000618, R001438, R001603 |
+| SMALL (too small) | 2 | R000617, R001643 |
+| EXPECT (not as expected) | 1 | R000079 |
+
+**Before (opening of the next-step section on the card):**
+> For Cropped Trousers size XL only, in Oct 2025–Sep 2026: review the 21 returned units' reason details and any return comments, the XL size-chart measurements versus the other sizes, the product page description and photos, and any supplier or warehouse damage notes. Decide whether a specific issue explains the gap versus the other sizes, or whether it is within normal variation for a group this small.
+>
+> Useful response: 1. What you checked. 2. Finding… 3. Recommended action… with an owner and target date.
+
+**After (improved wording, same facts and scope):**
+> **Question to answer:** Is there a specific, checkable reason why Cropped Trousers XL had 46.67% of units returned (21 / 45) vs 33.07% for the product overall (all sizes, 127 / 384), or is the gap within normal variation for 45 units?
+>
+> **Records to start from (21 returns):** 6 "too large" (R000531, R001067, R001130, R001318, R001621, R001642) · 6 "changed mind" (R000310, R000594, R000747, R001078, R001082, R001330) · 3 "damaged" (R000157, R000270, R001270) · 3 "quality" (R000618, R001438, R001603) · 2 "too small" (R000617, R001643) · 1 "not as expected" (R000079). Dashboard: https://abrilmesa-fashion-returns.vercel.app/#view=products&product=P012&size=XL
+>
+> **Check, in this order:** (1) XL size-chart measurements vs L and the spec sheet (6 "too large"); (2) supplier/warehouse notes for the 6 damaged/quality returns: same batch, defect or carrier?; (3) product page and photos for the XL fit description.
+>
+> **Reply on this card (within 10 working days) with:**
+> 1. Checked: which of (1)–(3) you checked and what you looked at.
+> 2. Answer: **Specific issue** (name it, with the record IDs or document that show it) / **No clear cause** (consistent with small-sample variation) / **Can't tell yet** (what data is missing).
+> 3. Action: the proposed change or "keep monitoring", with an owner and target date, or "no action".
+
+**Why it is easier to answer:** the card now opens with one yes/no-style question instead of a list of activities; the responder gets the exact 21 return IDs instead of having to rebuild the filter; the checks are ordered by how many returns each could explain; and the reply has three fixed answers, so a closed card can be read without a meeting.
+
+**What was preserved / not added:** same scope (P012 · XL · Oct 2025–Sep 2026), same figures (46.67% = 21/45, 33.07%, reason counts), same owner role and 10-working-day window. "Too large" and "damaged" are customer-selected reasons, so the wording asks whether they point to a cause and does not claim that XL runs large or that a batch was defective. I checked that every figure and ID in the new text matches the card and the database; 33.07% is labelled as the product total (it includes XL), not "other sizes".
