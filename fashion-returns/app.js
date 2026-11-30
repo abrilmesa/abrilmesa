@@ -384,22 +384,32 @@ function githubDraft(){
 - Source: Supabase RPC \`fashion_dashboard_v1\`, contract \`${data.contract}\`, synthetic data. All products in this period: ${pct(overall.rate)} (${num(overall.returned)} / ${num(overall.sold)}).
 - Current state: ${num(pe.edit_count)} logged synthetic practice edit(s), audited sold-unit delta ${pe.eligible_units_delta>0?'+':''}${pe.eligible_units_delta} vs foundation v1.1${pe.last_edited_at?` (last ${pe.last_edited_at})`:''}.
 
+## Corrected state vs remaining question
+- **Done (Exercise 2):** S006132 \`units_sold\` 3 → 2 was saved through the guarded function and logged as practice edit 1. \`validate()\` was then changed to accept sold units = 7,257 + the audited delta, so the dashboard loads again. Live data reconciles today.
+- **Still open:** that exception is checked only at portfolio level. This issue is about that remaining validation question, not about the S006132 edit.
+
 ## Observed behavior
 \`validate()\` in \`fashion-returns/model.js\` accepts a response when the **portfolio totals** match frozen foundation v1.1 (6,229 lines, 1,660 returned, refunds, fit) and sold units equal 7,257 + the audited delta. It does not check where that delta sits.
-In a local, in-memory test on the live RPC response (no database write), moving 1 sold unit from Cropped Trousers · XL (Oct 2025) to another product × size (P001 · L, Oct 2025) with **no audit entry** was **accepted**: the overall rate stayed 22.88%, but Cropped Trousers · XL changed from 46.67% (21/45) to 47.73% (21/44).
+Reproduced twice (2026-11-30) in a local, in-memory test on the live RPC response (no database write): moving 1 sold unit from Cropped Trousers · XL (Oct 2025) to P001 · L (Oct 2025) with **no audit entry** was **accepted**. The overall rate stayed 22.88%, but Cropped Trousers · XL changed from 46.67% (21/45) to 47.73% (21/44).
 
 ## Expected behavior
-A change in a cohort's sold units should load only if an audited edit explains it **for that same cohort** (month × product × size). Otherwise the dashboard should keep the last validated screen, as it does for any other drift.
+A change in a cohort's sold units should load only if an audited edit explains it **for that same cohort** (month × product × size). Otherwise the dashboard should keep the last validated screen, as it already does for any change in the totals.
 
 ## Supporting evidence
+- View: Products & sizes · Cropped Trousers · XL (link above). Status line: "Includes 1 logged synthetic practice edit: -1 sold units vs foundation v1.1".
 - Code: \`fashion-returns/model.js\` → \`validate()\` (practice-edit summary and frozen-total check).
-- Earlier numeric change: Exercise 2 saved S006132 \`units_sold\` 3 → 2 (edit 1). To keep the dashboard loading, validation was changed to allow the audited **aggregate** delta. That fixed the symptom (load rejected after a legitimate edit). The remaining question is whether an aggregate-level check is enough.
-- Live data currently reconciles and no unaudited change is known. This issue reports a validation gap found by test, **not** an observed data error.
+- Write access today (read-only check of table grants): only \`postgres\` (SQL Editor / migrations) can \`UPDATE public.sales\`; \`service_role\` writes only through \`fashion_update_units_sold_v1\`, which logs every edit; \`anon\`/\`authenticated\` have no grants.
+- Data checks on all 1,660 returns found no inconsistencies (0 returns before delivery or after 30 days, 0 refund mismatches, 0 missing reasons).
+
+## Hypotheses (not verified)
+- H1: the gap only matters for manual SQL or a future migration/import, because the app's own write path is audited. Unconfirmed: other tools or roles were not reviewed.
+- H2: returning audited deltas per cohort from \`fashion_dashboard_v1\` would close the gap without changing the frozen totals. Untested.
+- Not claimed: that any current figure is wrong.
 
 ## Requested investigation
-1. Confirm whether offsetting unaudited changes can reach the RPC (which roles or tools can update \`public.sales\` outside \`fashion_update_units_sold_v1\`).
-2. Compare options, for example: the RPC returns audited deltas per cohort and \`validate()\` checks each cohort; a per-cohort checksum against the v1.1 snapshot; or a database-side check.
-3. Reply with: whether the gap is real, the recommended option and its trade-offs, and the tests to add. Please don't change code in this issue; a fix would be a separate, reviewed PR.`;
+1. Confirm whether offsetting unaudited changes can reach the RPC (which roles, tools or import scripts can update \`public.sales\` outside \`fashion_update_units_sold_v1\`).
+2. Compare options, for example per-cohort audited deltas checked in \`validate()\`, a per-cohort checksum against the v1.1 snapshot, or a database-side check.
+3. Reply with: whether the gap is real for this project, the recommended option and its trade-offs, and the tests to add. Please don't change code in this issue; a fix would be a separate, reviewed PR.`;
  $('github-issue-title').value=title;$('github-issue-body').value=body;
  $('github-scope').textContent=`${name} · Size ${filters.size} · ${period} · ${pct(sel.rate)} · ${num(pe.edit_count)} audited edit(s), delta ${pe.eligible_units_delta}.`;
 }

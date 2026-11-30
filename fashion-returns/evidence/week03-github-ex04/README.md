@@ -43,3 +43,26 @@ Data checks run first (read-only SQL, 1,660 returns): 0 returns before delivery,
 **Draft prepared in the app (not opened):** title "Validation: dashboard reconciliation checks only portfolio totals, so offsetting unaudited unit changes would load", with sections Context, Observed behavior, Expected behavior, Supporting evidence, Requested investigation.
 
 Code: `api/fashion-github.js`, `server-lib/fashion-github.mjs` (commit `5ddb13d`). Mock test: wrong phrase 401 with no call; inspect makes no POST; wrong repository rejected; replay of the same request returns the existing issue (one POST only).
+
+## Checkpoint 2 (optional) · Refine the technical question
+
+**AI request:** "Help formulate a technical investigation request from this actual project context. Include observed/expected behavior and useful evidence, label hypotheses and distinguish any completed correction from unresolved work."
+
+**Selected current context:** Products & sizes · Cropped Trousers · XL · Oct 2025–Sep 2026 · 46.67% (21/45); 1 audited practice edit, delta −1.
+
+**Technical question:** Should the dashboard's reconciliation check audited sold-unit changes per cohort (month × product × size) instead of only portfolio totals, so that an unaudited change that nets to zero is rejected?
+
+**Re-verified before refining (2026-11-30):**
+- Offsetting test reproduced a second time: accepted; Cropped Trousers XL 46.67% → 47.73%, overall unchanged at 22.88%.
+- Table grants on `public.sales` (read-only query): only `postgres` has `UPDATE`; `service_role` has only REFERENCES/TRIGGER/TRUNCATE and writes through the audited function; `anon`/`authenticated` have none. So the realistic path is manual SQL or a future migration/import, not the app.
+
+**Refined draft structure (app, commit below):** Context → **Corrected state vs remaining question** → Observed → Expected → Supporting evidence (view, code, grants, data checks) → **Hypotheses (not verified)** → Requested investigation.
+
+| Part | Content |
+|---|---|
+| Completed correction | S006132 3 → 2 saved and logged (edit 1); `validate()` accepts the audited aggregate delta; live data reconciles. |
+| Remaining question | The exception is checked only at portfolio level. |
+| Hypotheses (labelled) | H1: matters only for manual SQL / future imports (other tools not reviewed). H2: per-cohort deltas from the RPC would close it (untested). |
+| Not claimed | That any current figure is wrong. |
+
+No issue was opened in this checkpoint; GitHub still has 0 issues.
