@@ -128,3 +128,35 @@ Opened the real card **https://trello.com/c/3DNvpBU4** (ID 6b0b8d794f52ffeaa943f
 **Why it is easier to answer:** the card now opens with one yes/no-style question instead of a list of activities; the responder gets the exact 21 return IDs instead of having to rebuild the filter; the checks are ordered by how many returns each could explain; and the reply has three fixed answers, so a closed card can be read without a meeting.
 
 **What was preserved / not added:** same scope (P012 · XL · Oct 2025–Sep 2026), same figures (46.67% = 21/45, 33.07%, reason counts), same owner role and 10-working-day window. "Too large" and "damaged" are customer-selected reasons, so the wording asks whether they point to a cause and does not claim that XL runs large or that a batch was defective. I checked that every figure and ID in the new text matches the card and the database; 33.07% is labelled as the product total (it includes XL), not "other sizes".
+
+## Checkpoint 6 (optional) · Compare two task scopes (previews only, no extra card)
+
+**AI request:** "Compare these two project selections and the task context each should carry. Explain how to avoid mixing their evidence or scope." No second card was created; B is a preview.
+
+**Verified (2026-11-30):** both selections recomputed with the deployed `model.js` against the live `fashion_dashboard_v1` RPC (validation passed), and reason codes / return IDs read from `public.returns` (read-only SQL; totals match the RPC). Same period and cohort for both: original sales Oct 2025–Sep 2026, eligible deliveries with a complete 30-day window.
+
+| | **A · Cropped Trousers (P012) · XL** (existing card) | **B · Linen Trousers (P016) · XS** (preview) |
+|---|---|---|
+| Unit return rate | **46.67%** (21 / 45, 40 lines) | **38.10%** (16 / 42, 34 lines) |
+| Same product, other sizes | 31.27% (106 / 339) | 29.53% (75 / 254) |
+| Product, all sizes | 33.07% (127 / 384) | 30.74% (91 / 296) |
+| Gap vs other sizes | +15.4 pts | +8.6 pts |
+| Fit (too large + too small) | 38.1% (8: 6 large, 2 small) vs 47.2% other sizes | 56.3% (9: **6 small**, 3 large) vs 53.3% other sizes |
+| Quality (damaged + quality) | **28.6%** (6) vs 17.9% | 6.3% (1) vs 13.3% |
+| Preference (changed mind) | **28.6%** (6) vs 19.8% | 6.3% (1) vs 14.7% |
+| Expectations / Unknown | 4.8% / 0% | 18.8% (3) / 12.5% (2) |
+| What stands out | reason mix **differs** from the product's other sizes (more quality and preference, less fit) | reason mix is **similar** to the other sizes: fit-led, like the whole product |
+
+**A · task context (as on the card):**
+> **Question:** Is there a specific, checkable reason why Cropped Trousers XL had 46.67% of units returned (21 / 45) vs 33.07% for the product overall, or is it normal variation for 45 units? **Start from:** 21 returns (6 too large, 6 changed mind, 3 damaged, 3 quality, 2 too small, 1 not as expected). **Check:** XL size chart vs L; supplier/warehouse notes for the 6 damaged/quality returns; product page for XL. **Owner role:** Trousers category / merchandising lead + QA.
+
+**B · task context (preview):**
+> **Question:** Linen Trousers XS had 38.10% of units returned (16 / 42) vs 29.53% for the product's other sizes, with a similar fit-led reason mix (56% fit, mostly "too small"). Is XS cut smaller than its size chart says, or does XS show the same product-wide fit pattern in a small group? **Start from:** 16 returns: 6 too small (R000185, R000955, R001140, R001256, R001482, R001509), 3 too large (R000192, R001429, R001484), 3 not as expected (R000548, R001255, R001657), 2 unknown (R000954, R001503), 1 damaged (R001176), 1 changed mind (R001599). **Check:** XS garment measurements vs the size chart and vs S; size guidance on the product page. Quality checks are not the priority (1 return). **Owner role:** sizing / technical design (pattern & grading), with the product page owner. Dashboard: https://abrilmesa-fashion-returns.vercel.app/#view=products&product=P016&size=XS
+
+**Why the contexts must differ:** in A the *mix* is unusual for the product (quality and preference shares above the other sizes), so the question is "what is different about XL?" and QA is involved. In B the mix looks like the rest of Linen Trousers, so the question is about sizing (does XS fit as labelled, or is this the product's general fit issue in 42 units?). It goes to a different owner and needs different evidence. Both are small groups, so both must say "or normal variation" and neither claims a cause.
+
+**How to avoid mixing evidence or scope:**
+1. One card = one product × size × period. Each card carries its own numerator/denominator, comparison base (that product's other sizes, not a category or another product) and its own return IDs; the IDs above don't overlap.
+2. Don't merge them into a "Trousers small/large sizes" card: they are different products with different reason patterns, and a merged rate would hide both.
+3. Each card's dashboard link carries `product`, `size`, `start`, `end`, so the responder reopens exactly that selection; the request marker is per card.
+4. If someone later wants a category-level task (Trousers 28.27%, 688 / 2,434), that is a third, separate scope with its own question, not an edit of A or B.
