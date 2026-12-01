@@ -98,3 +98,15 @@ No external object is updated automatically (no sync/update calls exist). If dat
 | Hardening | revoke `TRUNCATE` from `service_role` on `sales`/`practice_edits`; per-user rate limits; credential rotation owned by admin |
 
 Current protections stay until each replacement is tested; nothing was changed.
+
+---
+
+# Challenge 6: bounded future automation (DESIGN ONLY, not active)
+
+Diagram: `screenshots/5-automation-design.png`. Based on the verified Trello action (Exercise 3).
+
+- **Trigger:** after a successful, validated data read (at most once a day). Per product × size, Oct 2025–Sep 2026: ≥30 sold, rate ≥40%, and ≥1.3× the product's rate.
+- **Repeats/conflicts:** dedupe key `product:size:period`; if a card with that key exists → skip. A rate change ≥5 pp → propose a comment, not a new card. A dismissed signal is not re-proposed for 30 days. Max 3 drafts/day.
+- **Human approval:** the automation only prepares an editable draft; a person must review and confirm. The create step uses the existing path (fixed list, request marker, already_created, unknown → check before retry).
+- **Observable result:** card URL + request ID in a run log and a daily summary (found / skipped / drafted / approved / dismissed).
+- **Dry run (read-only, 2026-12-01):** 120 cohorts checked → 2 match: Cropped Trousers XL 46.67% (21/45) → skipped (card 3DNvpBU4 exists); Relaxed Trousers XS 55.88% (19/34, product 32.28%) → would be 1 draft. Nothing was scheduled or created.
