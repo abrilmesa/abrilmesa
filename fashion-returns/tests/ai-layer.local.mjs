@@ -40,7 +40,7 @@ t('9. checkNumbers: 1,660 = 1660; -0.23 = 0.23', checkNumbers('1660 fell 0.23', 
 { const m = mock('In May 2026 the unit return rate was 25.78% (141 returned of 547 sold).');
   const msgs = [{role: 'user', content: 'Return rate in April 2026?'}, {role: 'assistant', content: 'It was 20.33%.'}, {role: 'user', content: 'and in May?'}];
   const r = await m.svc.chat({operation: 'chat', messages: msgs}, 'c1'); const sent = m.calls[0].messages;
-  t('10. Chat: system has context + KPI table + instructions', sent[0].content.includes('May 2026 | 547 | 141 | 25.78%') && sent[0].content.includes(CHAT_INSTRUCTIONS), 'ok');
+  t('10. Chat: system has context + KPI table + instructions', sent[0].content.includes('May 2026|547|141|25.78%') && sent[0].content.includes(CHAT_INSTRUCTIONS), 'ok');
   t('    Chat: previous messages sent for follow-ups', sent.length === 4 && sent[3].content === 'and in May?', `${sent.length} messages`);
   t('    Chat: answer numbers match the table', r.body.check.allMatch && !r.body.refused, `${r.body.check.numbersUsed} numbers`); }
 { const r = await mock('I can only answer questions about the Fashion Returns KPIs: sold units, returned units, unit return rate, refunded amount and fit-related share, by month or category from October 2025 to September 2026.').svc.chat({operation: 'chat', messages: [{role: 'user', content: 'Weather tomorrow?'}]}, 'c2');

@@ -87,20 +87,22 @@ There are no targets or benchmarks in the data: never call a value good, bad, hi
 If a question is about anything else (other data, the future, forecasts, weather, advice), reply exactly: "${CHAT_REFUSAL}"
 Answer in at most two sentences, in plain text without tables.`;
 export function buildKpiTable(m, data) {
-  const head = 'scope | sold units | returned units | unit return rate | change vs previous month | refunded amount | fit-related returned units | fit-related share';
-  const row = (name, t, chg = '–') => `${name} | ${num(t.sold)} | ${num(t.returned)} | ${pct(t.rate)} | ${chg} | ${usd(t.refunds)} | ${num(t.fit)} | ${pct(t.fitShare)}`;
-  const pp = (x, prev) => prev && x.rate !== null && prev.rate !== null ? `${x.rate - prev.rate > 0 ? '+' : ''}${(x.rate - prev.rate).toFixed(2)} pp` : '–';
   const all = {start: m.MONTHS[0], end: m.MONTHS.at(-1), category: '', product: '', size: ''};
-  const a = m.analyze(data, all);
-  const lines = [`TABLE 1 · KPIs`, head, row('All data (October 2025–September 2026)', a.totals)];
-  a.monthly.forEach((x, i) => lines.push(row(`Month ${monthName(x.month)}`, x, pp(x, a.monthly[i - 1]))));
-  for (const c of a.categories) lines.push(row(`Category ${c.name} (whole period)`, c));
-  for (const c of a.categories) { const mm = m.analyze(data, {...all, category: c.name}).monthly; mm.forEach((x, i) => lines.push(row(`Category ${c.name} · ${monthName(x.month)}`, x, pp(x, mm[i - 1])))); }
-  for (const p of a.products) lines.push(row(`Product ${p.product_name} (category ${p.category}, whole period)`, p));
-  for (const z of ['XS', 'S', 'M', 'L', 'XL']) lines.push(row(`Size ${z}, all products (whole period)`, m.analyze(data, {...all, size: z}).totals));
-  lines.push('', 'TABLE 2 · Return reasons (whole period, all products)', 'reason | reason group | returned units | share of all returned units');
-  for (const r of a.reasons) lines.push(`${r.name} | ${r.group} | ${num(r.returned)} | ${pct(100 * r.returned / a.totals.returned)}`);
-  return lines.join('\n');
+  const a = m.analyze(data, all), mon = x => monthName(x).replace(/ (\d{4})$/, ' $1');
+  const pp = (x, prev) => prev && x.rate !== null && prev.rate !== null ? `${x.rate - prev.rate > 0 ? '+' : ''}${(x.rate - prev.rate).toFixed(2)} pp` : '–';
+  const full = (n, t, c = '–') => `${n}|${num(t.sold)}|${num(t.returned)}|${pct(t.rate)}|${c}|${usd(t.refunds)}|${num(t.fit)}|${pct(t.fitShare)}`;
+  const L = ['T1 KPIs: scope|sold units|returned units|unit return rate|change vs previous month|refunded amount|fit-related returned units|fit-related share',
+    full('All data Oct 2025–Sep 2026', a.totals)];
+  a.monthly.forEach((x, i) => L.push(full(mon(x.month), x, pp(x, a.monthly[i - 1]))));
+  for (const c of a.categories) L.push(full(`${c.name} (category, whole period)`, c));
+  for (const z of ['XS', 'S', 'M', 'L', 'XL']) L.push(full(`Size ${z} (all products, whole period)`, m.analyze(data, {...all, size: z}).totals));
+  L.push('', 'T2 Category by month: category|month|sold|returned|unit return rate|change vs previous month');
+  for (const c of a.categories) { const mm = m.analyze(data, {...all, category: c.name}).monthly; mm.forEach((x, i) => L.push(`${c.name}|${mon(x.month)}|${num(x.sold)}|${num(x.returned)}|${pct(x.rate)}|${pp(x, mm[i - 1])}`)); }
+  L.push('', 'T3 Products (whole period): product|category|sold|returned|unit return rate|refunded amount|fit-related share');
+  for (const p of a.products) L.push(`${p.product_name}|${p.category}|${num(p.sold)}|${num(p.returned)}|${pct(p.rate)}|${usd(p.refunds)}|${pct(p.fitShare)}`);
+  L.push('', 'T4 Return reasons (whole period): reason|group|returned units|share of all returned units');
+  for (const r of a.reasons) L.push(`${r.name}|${r.group}|${num(r.returned)}|${pct(100 * r.returned / a.totals.returned)}`);
+  return L.join('\n');
 }
 
 export function createAiService({env = process.env, fetchImpl = fetch, runClaude, loadModel = () => import('../model.js')} = {}) {
@@ -154,7 +156,7 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
         const check = checkNumbers(out.text, [{label: 'table', value: table}, {label: 'context', value: CHAT_CONTEXT}]);
         return {status: 200, body: {state: 'answered', provider, model: out.model, text: out.text.slice(0, 1500), check, refused: out.text.startsWith('I can only answer') || out.text.startsWith('That level is not in my data'), generatedAt: new Date().toISOString()}};
       } catch (e) {
-        return {status: 502, body: {state: e.stage === 'ai' ? 'provider_failed' : 'data_failed', message: e.stage === 'ai' ? `The AI did not answer${e.providerStatus ? ` (HTTP ${e.providerStatus})` : ''}. Try again in a moment.` : 'Could not read the dashboard data. No AI request was made.'}};
+        return {status: 502, body: {state: e.stage === 'ai' ? 'provider_failed' : 'data_failed', message: e.stage === 'ai' ? (e.providerStatus === 429 ? 'The free Groq plan allows only a few questions per minute. Wait about 30 seconds and ask again.' : `The AI did not answer${e.providerStatus ? ` (HTTP ${e.providerStatus})` : ''}. Try again in a moment.`) : 'Could not read the dashboard data. No AI request was made.'}};
       }
     },
     async explain(body, ip = 'anon') {
