@@ -121,3 +121,12 @@ Timeline: one `referenced` event, from evidence commit `dcc2e92` ("Refs #1"). It
 | 4 · GitHub issue | Same view → Report technical issue | Issue #1 about the validation gap left by action 2 (2026-11-30 23:54 UTC). | GitHub API: 1 issue, exact content match, 0 PRs. | Hands a technical question to a developer, separate from the business task. |
 
 The actions connect: the saved change (2) needed a validation exception, which revealed the technical question (4); the high XL rate became a business task (3). All four use the same pattern: server-held credentials, a lab phrase, a read-only check first, a review/cancel step, one confirmed action, and verification at the destination.
+
+## Checkpoint 5 (optional) · Improve issue reproducibility
+
+No new issue was opened and issue #1 was not edited; this is a local revised draft.
+
+- **Added a committed reproducer:** `../../tests/offsetting-change.local.mjs` (reads the public RPC once, edits an in-memory copy, never writes). Run 2026-12-01: live response accepted; unaudited −1 on 2025-10 P012 XL / +1 on 2025-10 P001 L → **ACCEPTED**; overall 22.88% → 22.88%; Cropped Trousers XL 46.67% (21/45) → 47.73% (21/44).
+- **Before:** "Reproduced twice (2026-11-30) in a local, in-memory test on the live RPC response…" (no script, command or exact cohort months).
+- **After:** numbered steps (clone, `cd fashion-returns`, `node tests/offsetting-change.local.mjs`, Node 22), exact cohorts (2025-10 P012 XL and 2025-10 P001 L), expected vs actual output, and a pass condition for a fix (step 2 prints "rejected").
+- Facts, evidence and the H1/H2 hypothesis labels were kept unchanged; no keys, phrase or personal data added (the publishable key is public by design).
