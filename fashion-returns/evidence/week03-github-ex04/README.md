@@ -130,3 +130,14 @@ No new issue was opened and issue #1 was not edited; this is a local revised dra
 - **Before:** "Reproduced twice (2026-11-30) in a local, in-memory test on the live RPC response…" (no script, command or exact cohort months).
 - **After:** numbered steps (clone, `cd fashion-returns`, `node tests/offsetting-change.local.mjs`, Node 22), exact cohorts (2025-10 P012 XL and 2025-10 P001 L), expected vs actual output, and a pass condition for a fix (step 2 prints "rejected").
 - Facts, evidence and the H1/H2 hypothesis labels were kept unchanged; no keys, phrase or personal data added (the publishable key is public by design).
+
+## Checkpoint 6 (optional) · Later change-review step (future workflow, nothing created)
+
+Checked 2026-12-01: 1 issue (#1, open), **0 pull requests**. Diagram: `screenshots/4-future-workflow.png`.
+
+1. ✅ **Today (done):** issue #1 opened once and verified; reproducer committed (CP5). No code changed.
+2. Investigate: answer the three questions in #1.
+3. Decision gate: if the gap is not worth fixing, close #1 with reasoning and no PR.
+4. Branch + PR "Fixes #1": per-cohort audited deltas from the RPC (new migration) + per-cohort check in `validate()`; the reproducer must print "rejected" and `edge-cases.local.mjs` must still pass.
+5. Review by another person: diff, migration SQL, grants unchanged (service_role only), frozen totals unchanged, no secrets.
+6. Verify on the Vercel preview (live data still loads: 22.88%, XL 46.67%), merge, re-check production, then close #1. Rollback = revert the PR.
