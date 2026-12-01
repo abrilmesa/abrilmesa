@@ -50,3 +50,15 @@ App: https://abrilmesa-fashion-returns.vercel.app → Overview → KPI **Unit re
 **Bug found and fixed during verification:** the first in-dialog readback said "did not confirm". Cause: Resend returns `cc: null` / `bcc: null` when none are set, and the helper accepted only an empty array, so a correct email was reported as a mismatch. Fixed in `fb88620` (null and [] both mean no extra recipients; line endings normalized) and added a read-only lookup by email ID that shows each check. Nothing was re-sent.
 
 **What this proves / does not prove:** the finding reached the intended inbox with the reviewed content and a traceable request ID. It does not prove the reader acted on it; the email requests no action.
+
+## Checkpoint 5 (optional) · Compare two message contexts (preview only, nothing sent)
+
+Both previews were generated on 2026-12-01 from live data with the app's draft template (`screenshots/cp5-two-previews.png`).
+
+| | A · Overview, all products (sent) | B · Cropped Trousers · XL (preview) |
+|---|---|---|
+| Rate | 22.88% (1,660 / 7,256) | 46.67% (21 / 45) |
+| Refunds / fit share | $110,852.40 / 50.84% | $1,421.40 / 38.10% |
+| Link / source record | `…:all:all:all` | `…&product=P012&size=XL` / `…:all:P012:XL` |
+
+**Found in B (not fixed):** (1) the scope says "All categories · Cropped Trousers"; it should say "Trousers". (2) "includes 1 logged synthetic practice edit" is shown for every scope, but the edit (S006132) is in XS, so it is misleading for XL. Proposed fix: name the product's category, and show the edit note only when the edited cohort is inside the selection.
