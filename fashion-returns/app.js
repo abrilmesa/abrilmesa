@@ -174,13 +174,13 @@ let findingSnapshot=null;
 const emailEndpoint='/api/fashion-email';
 function showFinding(key){
  const t=analyze(data,filters).totals;const values={rate:pct(t.rate),returned:num(t.returned),refunds:usd(t.refunds),fit:pct(t.fitShare)};
- findingSnapshot={metric:definitions[key][0],value:values[key],filters:{...filters},context:$('context').textContent,totals:t};
+ findingSnapshot={key,metric:definitions[key][0],value:values[key],filters:{...filters},context:$('context').textContent,totals:t};
  $('finding-title').textContent=findingSnapshot.metric; $('finding-scope').textContent=`${findingSnapshot.value} · ${findingSnapshot.context}`;$('finding-menu').showModal();
 }
 function showConnectionStatus(result){
  $('email-status').textContent=result.message;$('email-checked').textContent=result.checkedAt?`Read-only check: ${result.checkedAt}`:'Provider authentication has not been verified.';
  $('lab-phrase-wrap').hidden=!result.configured&&result.state!=='connection_verified';
- if(result.state==='connection_verified'){$('lab-phrase-wrap').hidden=false;$('email-recipient').textContent=`Permitted test recipient: ${result.permittedRecipient}`;}
+ if(result.state==='connection_verified'){$('lab-phrase-wrap').hidden=false;$('email-recipient').textContent=`Recipient (fixed on the server): ${result.permittedRecipient} · Sender: ${result.sender}`;emailState.recipient=result.permittedRecipient;emailState.verified=true;$('email-form').hidden=false;}
 }
 async function readEmailSettings(){
  $('email-status').textContent='Reading server configuration…';$('email-recipient').textContent='The permitted test recipient is configured privately as LAB_EMAIL_TO.';
@@ -191,12 +191,74 @@ async function inspectEmail(){
  $('email-check').disabled=true;
  try{const response=await fetch(emailEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${$('lab-phrase').value}`},body:JSON.stringify({operation:'inspect'}),signal:AbortSignal.timeout(15000)});const result=await response.json();showConnectionStatus(result);}
  catch{$('email-status').textContent='The read-only connection check could not be completed. No email has been sent.';}
- finally{$('email-check').disabled=false;$('lab-phrase').value='';}
+ finally{$('email-check').disabled=false;}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-finding]');if(b&&data&&view==='overview')showFinding(b.dataset.finding);});
-$('share-finding').onclick=()=>{$('finding-menu').close();$('email-context').textContent=`${findingSnapshot.metric}: ${findingSnapshot.value}. ${findingSnapshot.context}. Synthetic data · foundation v1.1.`;$('email-connection').showModal();readEmailSettings();};
+$('share-finding').onclick=()=>{$('finding-menu').close();$('email-context').textContent=`${findingSnapshot.metric}: ${findingSnapshot.value}. ${findingSnapshot.context}. Synthetic data · foundation v1.1.`;resetEmail();emailDraft();$('email-connection').showModal();readEmailSettings();};
 $('email-check').onclick=inspectEmail;$('email-refresh-status').onclick=readEmailSettings;
 $('email-connection').addEventListener('close',()=>{$('lab-phrase').value='';});
+
+// Week3 Email checkpoints 2–4: editable email, review/cancel, one confirmed send, provider readback.
+let emailState={verified:false,recipient:null,review:null,result:null,requestId:null};
+function emailMsg(m){$('email-status').textContent=m;}
+async function emailPost(body){const r=await fetch(emailEndpoint,{method:'POST',cache:'no-store',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json',Authorization:`Bearer ${$('lab-phrase').value}`},body:JSON.stringify(body)});return {ok:r.ok,status:r.status,body:await r.json().catch(()=>({}))};}
+function resetEmail(){emailState={verified:false,recipient:null,review:null,result:null,requestId:null};$('email-form').hidden=true;$('email-review').innerHTML='';$('email-form').querySelectorAll('input,textarea,button').forEach(x=>x.disabled=false);}
+function emailRecordId(){const f=findingSnapshot.filters,c=v=>(v||'all').replace(/[^A-Za-z0-9_.-]/g,'-');return `fashion-returns:${findingSnapshot.key}:${f.start}_${f.end}:${c(f.category)}:${c(f.product)}:${c(f.size)}`;}
+function emailDraft(){
+ const f=findingSnapshot.filters,t=findingSnapshot.totals,period=`${monthName(f.start)}–${monthName(f.end)}`;
+ const scope=[f.category||'All categories',f.product?(data.cohorts.find(r=>r.product_id===f.product)?.product_name||f.product):'all products',f.size?`size ${f.size}`:'all sizes'].join(' · ');
+ const link=`${location.origin}/#${new URLSearchParams({view:'overview',start:f.start,end:f.end,...(f.category?{category:f.category}:{}),...(f.product?{product:f.product}:{}),...(f.size?{size:f.size}:{})})}`;
+ const pe=data.practice_edits||{edit_count:0};
+ $('email-subject').value=`Fashion Returns finding: ${findingSnapshot.metric} ${findingSnapshot.value} (${period}, ${scope})`;
+ $('email-body').value=`Hello,
+
+Sharing one finding from the Fashion Returns dashboard (synthetic training data, ${data.contract}).
+
+Finding: ${findingSnapshot.metric} = ${findingSnapshot.value}
+Scope: original sales ${period} · ${scope} · eligible deliveries with a complete 30-day return window
+Figures: ${num(t.returned)} returned of ${num(t.sold)} sold units (${pct(t.rate)}) · refunds ${usd(t.refunds)} · fit-related share ${pct(t.fitShare)}
+Data note: includes ${num(pe.edit_count)} logged synthetic practice edit(s) on sold units.
+
+Open the same view: ${link}
+
+Reported return reasons are customer-selected clues, not proven causes. No action is requested by this email; it is for information.`;
+}
+function reviewEmail(e){
+ e.preventDefault();
+ if(emailState.result){emailMsg('An email was already sent from this dialog. Check it instead of sending again.');return;}
+ if(!emailState.verified){emailMsg('Check the connection first so you can see the fixed recipient.');return;}
+ const title=$('email-subject').value.trim(),body=$('email-body').value.trim();
+ if(!title||/[\r\n]/.test(title)||!body){emailMsg('Write a one-line subject and a message.');return;}
+ emailState.requestId=emailState.requestId||`fr-email-${crypto.randomUUID()}`;emailState.review={title,body,recordId:emailRecordId()};
+ $('email-form').querySelectorAll('input,textarea,button').forEach(x=>x.disabled=true);
+ $('email-review').innerHTML=`<section class="record-review" id="email-review-box" tabindex="-1" aria-label="Review before sending"><h3>Review before sending</h3><dl class="record-fields"><div><dt>From</dt><dd>onboarding@resend.dev</dd></div><div><dt>To (only recipient)</dt><dd><strong>${esc(emailState.recipient)}</strong></dd></div><div><dt>Source record</dt><dd><code>${esc(emailState.review.recordId)}</code></dd></div><div><dt>Request ID</dt><dd><code>${esc(emailState.requestId)}</code></dd></div></dl><p><strong>Subject:</strong> ${esc(title)}</p><pre class="trello-desc">${esc(body)}</pre><p>The server appends the source record and request ID. One email will be sent; the request ID is also the Resend idempotency key, so the same request cannot send twice.</p><div class="email-buttons"><button class="button secondary" id="email-cancel" type="button">Cancel · no email sent</button><button class="button" id="email-confirm" type="button">Send one email to ${esc(emailState.recipient)}</button></div></section>`;
+ emailMsg('Review the exact recipient and content. No email has been sent yet.');$('email-review-box').focus();
+}
+function cancelEmail(){emailState.review=null;$('email-review').innerHTML='';$('email-form').querySelectorAll('input,textarea,button').forEach(x=>x.disabled=false);emailMsg('Cancelled. No email was sent.');}
+const emailPayload=op=>({operation:op,request_id:emailState.requestId,record_id:emailState.review.recordId,title:emailState.review.title,body:emailState.review.body});
+async function confirmEmail(){
+ if(!emailState.review||emailState.result)return;$('email-confirm').disabled=true;$('email-cancel').disabled=true;emailMsg('Sending…');
+ try{const r=await emailPost(emailPayload('send'));
+  if(r.body.state!=='accepted'){emailMsg(r.body.message||`Send failed (${r.status}).`);if(r.body.state==='rejected'||r.body.state==='invalid')$('email-cancel').disabled=false;return;}
+  emailState.result=r.body;
+  $('email-review').innerHTML=`<section class="record-card" aria-label="Sent email"><h3>Email accepted by Resend</h3><dl class="record-fields"><div><dt>Email ID</dt><dd><code>${esc(r.body.emailId)}</code></dd></div><div><dt>To</dt><dd>${esc(r.body.recipient)}</dd></div><div><dt>Sent</dt><dd>${esc(r.body.sentAt)}</dd></div><div><dt>Request ID</dt><dd><code>${esc(r.body.requestId)}</code></dd></div><div><dt>Source record</dt><dd><code>${esc(r.body.recordId)}</code></dd></div></dl><p>${esc(r.body.message)}</p><div class="email-buttons"><button class="button secondary" id="email-verify" type="button">Check with Resend (readback)</button></div><div id="email-verify-result"></div></section>`;
+  emailMsg('Resend accepted one email. Now run the readback and check your inbox.');
+ }catch{emailMsg('The result is uncertain. Check Resend Logs and your inbox before trying again.');}
+}
+async function verifyEmail(){
+ $('email-verify').disabled=true;$('email-verify-result').textContent='Reading the email back from Resend…';
+ try{const r=await emailPost({...emailPayload('verify'),email_id:emailState.result.emailId});
+  $('email-verify-result').innerHTML=r.body.state==='matched'?`<dl class="record-fields"><div><dt>Readback</dt><dd>Matched: sender, single recipient, subject, body</dd></div><div><dt>Provider status</dt><dd>${esc(r.body.deliveryState)}</dd></div><div><dt>Checked</dt><dd>${esc(r.body.checkedAt)}</dd></div></dl><p>${esc(r.body.message)}</p>`:`<p>${esc(r.body.message||'Readback failed.')}</p>`;
+ }catch{$('email-verify-result').textContent='Readback could not be completed. Check Resend Logs.';}
+ finally{$('email-verify').disabled=false;}
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('#email-cancel')){cancelEmail();return;}
+ if(e.target.closest('#email-confirm')){confirmEmail();return;}
+ if(e.target.closest('#email-verify')){verifyEmail();return;}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='email-form')reviewEmail(e);});
+
 
 // Week3 Exercise 2: protected record read and justified units_sold writeback (server path /api/fashion-record).
 const recordEndpoint='/api/fashion-record';
