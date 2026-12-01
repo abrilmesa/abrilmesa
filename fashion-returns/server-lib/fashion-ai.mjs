@@ -120,7 +120,7 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
     const user = `Figures:\n${facts.map(x => `- ${x.label}: ${x.value}`).join('\n')}`;
     if (provider === 'claude-cli') return {model: 'Claude Code CLI (local)', text: (await runClaude(`${system}\n\n${user}`)).trim()};
     const r = await fetchImpl(GROQ, {method: 'POST', signal: AbortSignal.timeout(30000), headers: {Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json'},
-      body: JSON.stringify({model, temperature: 0.2, max_completion_tokens: 600, messages: [{role: 'system', content: system}, {role: 'user', content: user}]})});
+      body: JSON.stringify({model, temperature: 0.2, max_completion_tokens: 2000, reasoning_effort: 'low', messages: [{role: 'system', content: system}, {role: 'user', content: user}]})});
     if (!r.ok) throw Object.assign(Error('groq'), {stage: 'ai', providerStatus: r.status});
     const j = await r.json();
     return {model: j.model || model, text: j.choices?.[0]?.message?.content?.trim() || ''};
@@ -144,7 +144,7 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
         if (provider === 'claude-cli') out = {model: 'Claude Code CLI (local)', text: (await runClaude(`${system}\n\nCONVERSATION:\n${history.map(x => `${x.role}: ${x.content}`).join('\n')}\nassistant:`)).trim()};
         else {
           const r = await fetchImpl(GROQ, {method: 'POST', signal: AbortSignal.timeout(30000), headers: {Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json'},
-            body: JSON.stringify({model, temperature: 0.1, max_completion_tokens: 600, messages: [{role: 'system', content: system}, ...history]})});
+            body: JSON.stringify({model, temperature: 0.1, max_completion_tokens: 2000, reasoning_effort: 'low', messages: [{role: 'system', content: system}, ...history]})});
           if (!r.ok) throw Object.assign(Error('groq'), {stage: 'ai', providerStatus: r.status});
           const j = await r.json(); out = {model: j.model || model, text: j.choices?.[0]?.message?.content?.trim() || ''};
         }
