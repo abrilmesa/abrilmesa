@@ -248,6 +248,7 @@ async function confirmEmail(){
 async function verifyEmail(){
  $('email-verify').disabled=true;$('email-verify-result').textContent='Reading the email back from Resend…';
  try{const r=await emailPost({...emailPayload('verify'),email_id:emailState.result.emailId});
+  $('email-lookup-id').value=emailState.result.emailId;$('email-lookup-req').value=emailState.requestId;
   $('email-verify-result').innerHTML=r.body.state==='matched'?`<dl class="record-fields"><div><dt>Readback</dt><dd>Matched: sender, single recipient, subject, body</dd></div><div><dt>Provider status</dt><dd>${esc(r.body.deliveryState)}</dd></div><div><dt>Checked</dt><dd>${esc(r.body.checkedAt)}</dd></div></dl><p>${esc(r.body.message)}</p>`:`<p>${esc(r.body.message||'Readback failed.')}</p>`;
  }catch{$('email-verify-result').textContent='Readback could not be completed. Check Resend Logs.';}
  finally{$('email-verify').disabled=false;}
@@ -258,6 +259,14 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#email-verify')){verifyEmail();return;}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='email-form')reviewEmail(e);});
+async function lookupEmail(){
+ const out=$('email-lookup-result');$('email-lookup').disabled=true;out.textContent='Looking up in Resend (read-only)…';
+ try{const r=await emailPost({operation:'lookup',email_id:$('email-lookup-id').value.trim(),request_id:$('email-lookup-req').value.trim()});
+  const c=r.body.checks;out.innerHTML=`<p>${esc(r.body.message||'')}</p>`+(c?`<dl class="record-fields"><div><dt>Subject</dt><dd>${esc(r.body.subject)}</dd></div><div><dt>Created</dt><dd>${esc(r.body.createdAt)}</dd></div><div><dt>Provider status</dt><dd>${esc(r.body.lastEvent)}</dd></div>${Object.entries(c).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${v?'Yes':'No'}</dd></div>`).join('')}<div><dt>Checked</dt><dd>${esc(r.body.checkedAt)}</dd></div></dl>`:'');
+ }catch{out.textContent='The lookup could not be completed.';}
+ finally{$('email-lookup').disabled=false;}
+}
+$('email-lookup').onclick=lookupEmail;
 
 
 // Week3 Exercise 2: protected record read and justified units_sold writeback (server path /api/fashion-record).

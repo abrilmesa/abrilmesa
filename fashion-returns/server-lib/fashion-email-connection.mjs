@@ -34,11 +34,25 @@ export function createConnectionService({env=process.env,fetchImpl=fetch}={}){
    return {status:code,body:{...r,sender:'onboarding@resend.dev',recipient:config.to,sentAt:r.state==='accepted'?new Date().toISOString():null,
     message:r.state==='accepted'?'Resend accepted the email. Acceptance is not inbox delivery: check the provider readback and your inbox.':r.state==='unknown'?'The result is uncertain. Check Resend Logs and your inbox before trying again; do not resend blindly.':'Resend rejected the request. No email was sent.'}};
   },
+  // Read-only lookup by email ID (works after a page reload): field-by-field comparison, no content is re-sent.
+  async lookup(body,authorization){
+   const g=guard(authorization);if(g)return g;
+   if(!body||Object.keys(body).sort().join()!=='email_id,operation,request_id'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(body.email_id||'')||!requestPattern.test(body.request_id||''))return {status:400,body:{state:'rejected',message:'Enter a valid email ID and request ID.'}};
+   try{
+    const r=await fetchImpl(`https://api.resend.com/emails/${body.email_id}`,{method:'GET',headers:{Authorization:`Bearer ${config.apiKey}`,Accept:'application/json'},signal:AbortSignal.timeout(10000),redirect:'error'});
+    if(!r.ok)return {status:502,body:{state:'not_found',providerHttpStatus:r.status,message:`Resend did not return this email (HTTP ${r.status}).`}};
+    const e=await r.json(),none=v=>v==null||(Array.isArray(v)&&!v.length);
+    const checks={idMatches:e.id===body.email_id,senderIsLabSender:e.from==='onboarding@resend.dev',singleRecipientIsLabEmailTo:Array.isArray(e.to)&&e.to.length===1&&String(e.to[0]).toLowerCase()===config.to.toLowerCase(),noCcOrBcc:none(e.cc)&&none(e.bcc),requestMarkerInBody:typeof e.text==='string'&&e.text.includes(`[ie-lab-action:${body.request_id}]`)};
+    const all=Object.values(checks).every(Boolean);
+    return {status:200,body:{state:all?'matched':'mismatch',checks,subject:e.subject,createdAt:e.created_at,lastEvent:e.last_event,ccType:e.cc===null?'null':Array.isArray(e.cc)?'array':typeof e.cc,checkedAt:new Date().toISOString(),
+     message:all?`Resend returned this email: sender, single recipient (LAB_EMAIL_TO), no cc/bcc and the request marker all match. Provider status: ${e.last_event}.`:'Some checks did not match; see the fields below.'}};
+   }catch{return {status:502,body:{state:'unavailable',message:'The lookup could not be completed.'}};}
+  },
   async verify(body,authorization){
    const g=guard(authorization);if(g)return g;
    const a=action(body);if(!a||body.operation!=='verify')return {status:400,body:{state:'rejected',message:'Invalid readback request.'}};
    const r=await verifyResendEmail(config,a,body.email_id,{fetchImpl});
    return {status:r.state==='matched'?200:r.state==='invalid'?400:502,body:{...r,checkedAt:new Date().toISOString(),
-    message:r.state==='matched'?`Resend returned the same sender, single recipient, subject and body. Provider status: ${r.deliveryState}. Inbox receipt still needs a manual check.`:'Readback did not confirm the email. Check Resend Logs before doing anything else.'}};
+    code:r.code||null,message:r.state==='matched'?`Resend returned the same sender, single recipient, subject and body. Provider status: ${r.deliveryState}. Inbox receipt still needs a manual check.`:`Readback did not confirm the email (${r.code||r.state}${r.httpStatus?`, HTTP ${r.httpStatus}`:''}). Do not resend; use “Check a sent email by ID”.`}};
   }};
 }

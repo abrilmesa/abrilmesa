@@ -93,6 +93,10 @@ export async function createResendEmail(config, action, options = {}) {
   }
 }
 
+// Resend returns null (not []) for cc/bcc when none were set; both mean no extra recipients.
+const noExtraRecipients = v => v === undefined || v === null || (Array.isArray(v) && v.length === 0);
+const normalizeText = v => typeof v === 'string' ? v.replace(/\r\n/g, '\n').trimEnd() : v;
+
 const deliveryStates = new Map([
   ["sent", "accepted"], ["delivered", "delivered"], ["bounced", "bounced"],
   ["complained", "complained"], ["delivery_delayed", "delayed"], ["failed", "failed"],
@@ -124,9 +128,8 @@ export async function verifyResendEmail(config, action, emailId, options = {}) {
     const recipientMatches = Array.isArray(email.to) && email.to.length === 1 &&
       typeof email.to[0] === "string" && email.to[0].toLowerCase() === config.to.toLowerCase();
     if (email.id !== emailId || email.from !== from || !recipientMatches ||
-      email.subject !== payload.subject || email.text !== payload.text ||
-      (email.cc !== undefined && (!Array.isArray(email.cc) || email.cc.length)) ||
-      (email.bcc !== undefined && (!Array.isArray(email.bcc) || email.bcc.length))) {
+      email.subject !== payload.subject || normalizeText(email.text) !== normalizeText(payload.text) ||
+      !noExtraRecipients(email.cc) || !noExtraRecipients(email.bcc)) {
       return { ...linkage, state: "mismatch", code: "EMAIL_CONTENT_MISMATCH", emailId, httpStatus: 200 };
     }
     return {
