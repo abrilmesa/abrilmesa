@@ -69,25 +69,38 @@ export function buildFacts(m, data, task, f, key) {
 }
 
 // ---- Ask your data (chat) ----
-export const CHAT_KPIS = 'sold units, returned units, unit return rate, refunded amount, fit-related returned units and fit-related share';
-export const CHAT_CONTEXT = `Fashion Returns is an analytics dashboard for one fictional online fashion brand (synthetic training data, foundation v1.1). It tracks returns of original sales made from October 2025 to September 2026. Only deliveries with a complete 30-day return window are counted, and the observation cutoff is 9 November 2026.
+export const CHAT_KPIS = 'sold units, returned units, unit return rate, refunded amount, fit-related returned units, fit-related share and return reasons';
+export const CHAT_REFUSAL = 'I can only answer questions about the Fashion Returns KPIs (sold units, returned units, unit return rate, refunded amount, fit-related share and return reasons) for October 2025–September 2026, by month, category, category and month, product or size.';
+export const CHAT_CONTEXT = `Fashion Returns is an analytics dashboard for one fictional online fashion brand (synthetic training data, foundation v1.1). It tracks returns of original sales made from October 2025 to September 2026. Only deliveries with a complete 30-day return window are counted, and the observation cutoff is 9 November 2026. There are 3 categories (Trousers, Dresses, Tops), products within them, and 5 sizes (XS, S, M, L, XL).
 KPIs you can answer about:
 - Sold units: units sold in the original sales cohort.
 - Returned units: units returned within 30 days of delivery, linked to the original sale.
 - Unit return rate: returned units ÷ sold units × 100 (%).
+- Change vs previous month: this month's unit return rate minus the previous month's, in percentage points (pp).
 - Refunded amount: product-price refunds in USD (not profit, tax or shipping).
-- Fit-related returned units: returned units whose reason was "Too small" or "Too large".
-- Fit-related share: fit-related returned units ÷ returned units × 100 (%). Reasons are customer-selected clues, not proven causes.
-The table below gives these KPIs by sale month and by category for the whole period.`;
-export const CHAT_INSTRUCTIONS = `Answer only questions about these KPIs (${CHAT_KPIS}), by month (October 2025–September 2026) or by category, using only the numbers in the table. Never invent, estimate, forecast or calculate numbers that are not in the table, and keep their units. Use the previous messages to understand follow-up questions such as "and last month?". If a question is about anything else (other data, the future, weather, advice), reply exactly: "I can only answer questions about the Fashion Returns KPIs: sold units, returned units, unit return rate, refunded amount and fit-related share, by month or category from October 2025 to September 2026." Answer in at most two sentences, in plain text without tables.`;
+- Fit-related returned units and fit-related share: returns whose reason was "Too small" or "Too large", and their share of all returned units (%).
+- Return reasons: returned units by customer-selected reason, and their share of all returned units. Reasons are clues, not proven causes.
+The tables below give these KPIs for: all data, each month, each category, each category in each month, each product, each size (whole period), and each return reason (whole period). Product × size and size × month are NOT in the tables.`;
+export const CHAT_INSTRUCTIONS = `Answer only questions about these KPIs (${CHAT_KPIS}), using only the numbers in the tables. Never invent, estimate, forecast or calculate numbers that are not in the tables, and keep their units. Use the previous messages to understand follow-up questions such as "and last month?".
+Answer at the exact level asked: a product is not a category and a category is not a product. If the tables do not have that level (for example product × size, or size by month), say "That level is not in my data" and name the closest level you do have, without giving its numbers unless asked.
+There are no targets or benchmarks in the data: never call a value good, bad, high or low in absolute terms; you may compare it with other rows of the tables.
+If a question is about anything else (other data, the future, forecasts, weather, advice), reply exactly: "${CHAT_REFUSAL}"
+Answer in at most two sentences, in plain text without tables.`;
 export function buildKpiTable(m, data) {
-  const head = 'scope | sold units | returned units | unit return rate | refunded amount | fit-related returned units | fit-related share';
-  const row = (name, t) => `${name} | ${num(t.sold)} | ${num(t.returned)} | ${pct(t.rate)} | ${usd(t.refunds)} | ${num(t.fit)} | ${pct(t.fitShare)}`;
+  const head = 'scope | sold units | returned units | unit return rate | change vs previous month | refunded amount | fit-related returned units | fit-related share';
+  const row = (name, t, chg = '–') => `${name} | ${num(t.sold)} | ${num(t.returned)} | ${pct(t.rate)} | ${chg} | ${usd(t.refunds)} | ${num(t.fit)} | ${pct(t.fitShare)}`;
+  const pp = (x, prev) => prev && x.rate !== null && prev.rate !== null ? `${x.rate - prev.rate > 0 ? '+' : ''}${(x.rate - prev.rate).toFixed(2)} pp` : '–';
   const all = {start: m.MONTHS[0], end: m.MONTHS.at(-1), category: '', product: '', size: ''};
   const a = m.analyze(data, all);
-  const months = a.monthly.map(x => row(monthName(x.month), x));
-  const cats = a.categories.map(c => row(`Category ${c.name} (whole period)`, c));
-  return [head, row('All months, all categories (October 2025–September 2026)', a.totals), ...months, ...cats].join('\n');
+  const lines = [`TABLE 1 · KPIs`, head, row('All data (October 2025–September 2026)', a.totals)];
+  a.monthly.forEach((x, i) => lines.push(row(`Month ${monthName(x.month)}`, x, pp(x, a.monthly[i - 1]))));
+  for (const c of a.categories) lines.push(row(`Category ${c.name} (whole period)`, c));
+  for (const c of a.categories) { const mm = m.analyze(data, {...all, category: c.name}).monthly; mm.forEach((x, i) => lines.push(row(`Category ${c.name} · ${monthName(x.month)}`, x, pp(x, mm[i - 1])))); }
+  for (const p of a.products) lines.push(row(`Product ${p.product_name} (category ${p.category}, whole period)`, p));
+  for (const z of ['XS', 'S', 'M', 'L', 'XL']) lines.push(row(`Size ${z}, all products (whole period)`, m.analyze(data, {...all, size: z}).totals));
+  lines.push('', 'TABLE 2 · Return reasons (whole period, all products)', 'reason | reason group | returned units | share of all returned units');
+  for (const r of a.reasons) lines.push(`${r.name} | ${r.group} | ${num(r.returned)} | ${pct(100 * r.returned / a.totals.returned)}`);
+  return lines.join('\n');
 }
 
 export function createAiService({env = process.env, fetchImpl = fetch, runClaude, loadModel = () => import('../model.js')} = {}) {
@@ -137,7 +150,7 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
         }
         if (!out.text) return {status: 502, body: {state: 'empty', message: 'The AI returned no answer. Try rephrasing.'}};
         const check = checkNumbers(out.text, [{label: 'table', value: table}, {label: 'context', value: CHAT_CONTEXT}]);
-        return {status: 200, body: {state: 'answered', provider, model: out.model, text: out.text.slice(0, 1500), check, refused: out.text.startsWith('I can only answer'), generatedAt: new Date().toISOString()}};
+        return {status: 200, body: {state: 'answered', provider, model: out.model, text: out.text.slice(0, 1500), check, refused: out.text.startsWith('I can only answer') || out.text.startsWith('That level is not in my data'), generatedAt: new Date().toISOString()}};
       } catch (e) {
         return {status: 502, body: {state: e.stage === 'ai' ? 'provider_failed' : 'data_failed', message: e.stage === 'ai' ? `The AI did not answer${e.providerStatus ? ` (HTTP ${e.providerStatus})` : ''}. Try again in a moment.` : 'Could not read the dashboard data. No AI request was made.'}};
       }
