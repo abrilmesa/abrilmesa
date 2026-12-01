@@ -32,3 +32,31 @@ Unchanged: the same handlers, dialogs, editable drafts, review step, confirmatio
 | Reconciliation | `validate()` would need an audited refund delta (like the sold-units delta) |
 
 **Status:** design only. No table, function, endpoint, UI or write was created. The existing four actions and the data are unchanged.
+
+---
+
+# Challenge 3: context consistency (trace of the saved change S006132 3 → 2)
+
+Live re-read 2026-12-01 (deployed `model.js` + public RPC; 1 audited edit, delta −1):
+
+| Display (should update) | Before edit | Now (live) |
+|---|---|---|
+| Overview KPI | 22.87% (1,660 / 7,257) | 22.88% (1,660 / 7,256) |
+| Cropped Trousers · XS (heatmap) | 31.82% (14 / 44) | 32.56% (14 / 43) |
+| Cropped Trousers, all sizes | 32.99% (127 / 385) | 33.07% (127 / 384) |
+| December 2025 trend point | 22.29% | 22.32% (208 / 932) |
+| Data status line | – | "Includes 1 logged synthetic practice edit: −1 sold units" |
+| Cropped Trousers · XL (not touched) | 46.67% (21 / 45) | 46.67% (21 / 45) |
+
+New action previews (email / Trello / GitHub drafts) are built from the current data when opened, so they show 22.88% and 33.07%.
+
+| Historical snapshot (must NOT change) | Created | Figures it holds | Matches live? |
+|---|---|---|---|
+| Ex2 Checkpoint 2 prediction | before edit | 22.87% → 22.88% predicted | historical by design |
+| Trello card 3DNvpBU4 | 2026-11-29 02:27 UTC (after edit) | 46.67%, 33.07%, 22.88% | yes |
+| GitHub issue #1 | 2026-11-30 (after edit) | 22.88%, 46.67%, 1 edit | yes |
+| Email (Resend) | 2026-12-01 00:04 UTC (after edit) | 22.88% (1,660 / 7,256) | yes |
+
+No external object is updated automatically (no sync/update calls exist). If data changes later, each snapshot keeps its date and a link to the live view; a correction would be a new, reviewed message/comment.
+
+**Stale-context risk found (not fixed):** the email draft uses the snapshot taken when the KPI menu opened. If "Refresh data" changes the figures while the dialog is open, the draft would keep the old figures. Mitigation today: the review screen shows the exact figures before confirming; proposed fix: compare the snapshot with the current data at review and ask to regenerate.
