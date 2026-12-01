@@ -68,6 +68,28 @@ export function buildFacts(m, data, task, f, key) {
     dataDate];
 }
 
+// ---- Ask your data (chat) ----
+export const CHAT_KPIS = 'sold units, returned units, unit return rate, refunded amount, fit-related returned units and fit-related share';
+export const CHAT_CONTEXT = `Fashion Returns is an analytics dashboard for one fictional online fashion brand (synthetic training data, foundation v1.1). It tracks returns of original sales made from October 2025 to September 2026. Only deliveries with a complete 30-day return window are counted, and the observation cutoff is 9 November 2026.
+KPIs you can answer about:
+- Sold units: units sold in the original sales cohort.
+- Returned units: units returned within 30 days of delivery, linked to the original sale.
+- Unit return rate: returned units ÷ sold units × 100 (%).
+- Refunded amount: product-price refunds in USD (not profit, tax or shipping).
+- Fit-related returned units: returned units whose reason was "Too small" or "Too large".
+- Fit-related share: fit-related returned units ÷ returned units × 100 (%). Reasons are customer-selected clues, not proven causes.
+The table below gives these KPIs by sale month and by category for the whole period.`;
+export const CHAT_INSTRUCTIONS = `Answer only questions about these KPIs (${CHAT_KPIS}), by month (October 2025–September 2026) or by category, using only the numbers in the table. Never invent, estimate, forecast or calculate numbers that are not in the table, and keep their units. Use the previous messages to understand follow-up questions such as "and last month?". If a question is about anything else (other data, the future, weather, advice), reply exactly: "I can only answer questions about the Fashion Returns KPIs: sold units, returned units, unit return rate, refunded amount and fit-related share, by month or category from October 2025 to September 2026." Answer in at most two sentences, in plain text without tables.`;
+export function buildKpiTable(m, data) {
+  const head = 'scope | sold units | returned units | unit return rate | refunded amount | fit-related returned units | fit-related share';
+  const row = (name, t) => `${name} | ${num(t.sold)} | ${num(t.returned)} | ${pct(t.rate)} | ${usd(t.refunds)} | ${num(t.fit)} | ${pct(t.fitShare)}`;
+  const all = {start: m.MONTHS[0], end: m.MONTHS.at(-1), category: '', product: '', size: ''};
+  const a = m.analyze(data, all);
+  const months = a.monthly.map(x => row(monthName(x.month), x));
+  const cats = a.categories.map(c => row(`Category ${c.name} (whole period)`, c));
+  return [head, row('All months, all categories (October 2025–September 2026)', a.totals), ...months, ...cats].join('\n');
+}
+
 export function createAiService({env = process.env, fetchImpl = fetch, runClaude, loadModel = () => import('../model.js')} = {}) {
   const clean = v => typeof v === 'string' ? v.trim() : v;
   const groqKey = clean(env.GROQ_API_KEY), model = clean(env.GROQ_MODEL) || 'openai/gpt-oss-20b';
@@ -92,6 +114,34 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
   }
   return {
     status,
+    async chat(body, ip = 'anon') {
+      if (provider === 'none') return {status: 503, body: {...status(), state: 'not_configured'}};
+      const now = Date.now(), h = (hits.get(ip) || []).filter(x => now - x < 60000);
+      if (h.length >= 10) return {status: 429, body: {state: 'rate_limited', message: 'Too many questions. Wait a minute and try again.'}};
+      hits.set(ip, [...h, now]);
+      const msgs = body?.messages;
+      const ok = body && Object.keys(body).sort().join() === 'messages,operation' && body.operation === 'chat' && Array.isArray(msgs) && msgs.length >= 1 && msgs.length <= 4 &&
+        msgs.every(x => x && Object.keys(x).sort().join() === 'content,role' && ['user', 'assistant'].includes(x.role) && typeof x.content === 'string' && x.content.trim() && x.content.length <= 600) && msgs.at(-1).role === 'user';
+      if (!ok) return {status: 400, body: {state: 'rejected', message: 'Invalid question. No AI request was made.'}};
+      try {
+        const m = await loadModel(), d = await data(m), table = buildKpiTable(m, d);
+        const system = `${CHAT_CONTEXT}\n\nKPI TABLE (computed by the dashboard; the only source of numbers):\n${table}\n\nINSTRUCTIONS:\n${CHAT_INSTRUCTIONS}`;
+        const history = msgs.map(x => ({role: x.role, content: x.content.trim()}));
+        let out;
+        if (provider === 'claude-cli') out = {model: 'Claude Code CLI (local)', text: (await runClaude(`${system}\n\nCONVERSATION:\n${history.map(x => `${x.role}: ${x.content}`).join('\n')}\nassistant:`)).trim()};
+        else {
+          const r = await fetchImpl(GROQ, {method: 'POST', signal: AbortSignal.timeout(30000), headers: {Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json'},
+            body: JSON.stringify({model, temperature: 0.1, max_completion_tokens: 600, messages: [{role: 'system', content: system}, ...history]})});
+          if (!r.ok) throw Object.assign(Error('groq'), {stage: 'ai', providerStatus: r.status});
+          const j = await r.json(); out = {model: j.model || model, text: j.choices?.[0]?.message?.content?.trim() || ''};
+        }
+        if (!out.text) return {status: 502, body: {state: 'empty', message: 'The AI returned no answer. Try rephrasing.'}};
+        const check = checkNumbers(out.text, [{label: 'table', value: table}, {label: 'context', value: CHAT_CONTEXT}]);
+        return {status: 200, body: {state: 'answered', provider, model: out.model, text: out.text.slice(0, 1500), check, refused: out.text.startsWith('I can only answer'), generatedAt: new Date().toISOString()}};
+      } catch (e) {
+        return {status: 502, body: {state: e.stage === 'ai' ? 'provider_failed' : 'data_failed', message: e.stage === 'ai' ? `The AI did not answer${e.providerStatus ? ` (HTTP ${e.providerStatus})` : ''}. Try again in a moment.` : 'Could not read the dashboard data. No AI request was made.'}};
+      }
+    },
     async explain(body, ip = 'anon') {
       if (provider === 'none') return {status: 503, body: {...status(), state: 'not_configured'}};
       const now = Date.now(), h = (hits.get(ip) || []).filter(x => now - x < 60000);

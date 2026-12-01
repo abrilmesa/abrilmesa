@@ -578,3 +578,23 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-ai-insight]')){openAi('insight');return;}
  if(e.target.closest('[data-ai-change]')){explainChange();return;}
 });
+
+// Week 4 · Ask your data. The browser sends only the question and the last three messages; the server adds the context,
+// the instructions and the KPI table (computed with model.js) and asks Groq. The key never reaches the browser.
+const askHistory=[];
+function askAdd(role,html){const p=document.createElement('div');p.className=`ask-msg ${role}`;p.innerHTML=html;$('ask-log').append(p);$('ask-log').scrollTop=$('ask-log').scrollHeight;return p;}
+$('ask-open').onclick=()=>{$('ask-panel').hidden=false;$('ask-open').setAttribute('aria-expanded','true');$('ask-input').focus();};
+$('ask-close').onclick=()=>{$('ask-panel').hidden=true;$('ask-open').setAttribute('aria-expanded','false');$('ask-open').focus();};
+$('ask-form').addEventListener('submit',async e=>{
+ e.preventDefault();const q=$('ask-input').value.trim();if(!q)return;$('ask-input').value='';
+ askAdd('user',esc(q));const wait=askAdd('assistant','<span class="ask-wait">Thinking…</span>');
+ const messages=[...askHistory.slice(-3),{role:'user',content:q}];
+ try{
+  const r=await fetch(aiEndpoint,{method:'POST',cache:'no-store',signal:AbortSignal.timeout(60000),headers:{'Content-Type':'application/json'},body:JSON.stringify({operation:'chat',messages})});
+  const b=await r.json().catch(()=>({}));
+  if(!r.ok){wait.innerHTML=`<span class="ai-warn">${esc(b.message||`The chat failed (${r.status}).`)}</span>`;return;}
+  const c=b.check;
+  wait.innerHTML=`${esc(b.text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}<small class="${b.refused?'ask-refused':c.allMatch?'ai-ok':'ai-warn'}">${b.refused?'Out of scope · refused as instructed':c.allMatch?`✓ ${c.numbersUsed} number(s) match the KPI table`:`⚠ ${c.unknown.map(esc).join(', ')} not in the KPI table`} · ${esc(b.model)}</small>`;
+  askHistory.push({role:'user',content:q},{role:'assistant',content:b.text.slice(0,600)});
+ }catch{wait.innerHTML='<span class="ai-warn">No answer in time. Try again.</span>';}
+});
