@@ -73,3 +73,28 @@ No external object is updated automatically (no sync/update calls exist). If dat
 - App: on `unknown` (or a browser timeout) it shows the request ID, the four states, and "Check Trello for this request · creates nothing". Only after `verified_not_created` does it enable "Retry with the same request ID". There is no automatic retry; the server's marker check still prevents a duplicate.
 
 **Labeled local test** `../../tests/trello-uncertain.local.mjs` (mock fetch, fake credentials, no real Trello call): 10/10 PASS. Screenshots `3-uncertain-test.png`, `4-uncertain-ui.png` (local UI preview). The real card 3DNvpBU4 was not touched and no extra card was created.
+
+---
+
+# Challenge 5: multi-user ownership (DESIGN; current model verified, nothing changed)
+
+**Implemented today (verified read-only, 2026-12-01):**
+- Identity: one shared lab phrase (`LAB_ACCESS_KEY`), checked timing-safe in each Vercel function. No per-user identity.
+- Records: `sales` and `practice_edits` have RLS on, no grants to `anon`/`authenticated`. `fashion_sale_line(s)_v1` and `fashion_update_units_sold_v1` are executable only by `service_role`; `fashion_dashboard_v1` (aggregates only) by `anon`/`authenticated`.
+- Destinations fixed on the server: email only to `LAB_EMAIL_TO`; Trello only `TRELLO_LIST_ID`; GitHub only `GITHUB_REPO` (token limited to Issues on one repo).
+- Action history: `practice_edits` (edit_id, sale_line_id, field, old/new, reason, label, edited_at) has **no user column**; email/card/issue are traced by request ID only.
+- Finding: `service_role` still has `TRUNCATE` on `sales` and `practice_edits` (unused by the app).
+
+**Proposed (not implemented):**
+
+| Control | Proposal |
+|---|---|
+| Identity | Supabase Auth (SSO/email); the Vercel function verifies the user's JWT instead of a shared phrase |
+| Roles | viewer (dashboard), analyst (draft email/Trello), editor (numeric changes for assigned categories), developer (GitHub issues), admin (grants, destinations) |
+| Record permissions | `editor_scopes(user_id, category)` table; the update function checks the caller's scope and keeps the existing stale-edit guard |
+| Destinations | server-side allow-list per role (recipients, Trello lists, repos); the browser still never chooses a free destination |
+| Action history | add `actor_user_id` + `actor_role` to `practice_edits`, and a new `action_log` (request_id, type, destination, actor, created_at, external_id) for email/card/issue; append-only, no UPDATE/DELETE grants |
+| Ownership | the creator owns the draft; a second editor approves numeric changes above a threshold; history is never edited, corrections are new rows |
+| Hardening | revoke `TRUNCATE` from `service_role` on `sales`/`practice_edits`; per-user rate limits; credential rotation owned by admin |
+
+Current protections stay until each replacement is tested; nothing was changed.
