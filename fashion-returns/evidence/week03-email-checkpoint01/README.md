@@ -62,3 +62,7 @@ Both previews were generated on 2026-12-01 from live data with the app's draft t
 | Link / source record | `…:all:all:all` | `…&product=P012&size=XL` / `…:all:P012:XL` |
 
 **Found in B (not fixed):** (1) the scope says "All categories · Cropped Trousers"; it should say "Trousers". (2) "includes 1 logged synthetic practice edit" is shown for every scope, but the edit (S006132) is in XS, so it is misleading for XL. Proposed fix: name the product's category, and show the edit note only when the edited cohort is inside the selection.
+
+## Checkpoint 6 (optional) · Improve the message for its reader (wording only, nothing sent)
+
+Reader: Head of Merchandising. Before/after in `screenshots/cp6-before-after.png`. The new draft separates **observed facts** (22.88% = 1,660 / 7,256; $110,852.40; fit share 50.84%; Relaxed Trousers XS 55.88% = 19/34 and Cropped Trousers XL 46.67% = 21/45), **what is not known** (fit reasons are customer-selected; small groups are volatile), **one question** (focus on sizing or all reasons first?) and **one next step** (reply by Friday). Same scope and figures as the sent email; all figures re-checked against live data on 2026-12-01.
