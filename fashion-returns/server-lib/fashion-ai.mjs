@@ -8,8 +8,8 @@ const GROQ = 'https://api.groq.com/openai/v1/chat/completions';
 const RPC = 'https://ssrrxhwxgjrpminymyvs.supabase.co/rest/v1/rpc/fashion_dashboard_v1';
 const PUBLISHABLE = 'sb_publishable_FDezMvcf32vE4d5qP3-cow_rQkbv-c3'; // public read-only key (same as config.js)
 export const CHANGE_INSTRUCTION = 'You explain dashboard figures to a business reader. Use only the figures provided and keep their units. In up to three sentences, describe what changed and suggest one possible reason, clearly labelled as a hypothesis. End with one thing the reader could check.';
-const VALUE_INSTRUCTION = 'You explain one dashboard value to a business reader. Use only the figures provided and keep their units; copy numbers exactly. In up to three sentences, say what the value means in this scope, add one piece of context from the figures, and end with one caution (reported return reasons are customer-selected clues, not causes; small groups move a lot).';
-const INSIGHT_INSIGHT = 'You give one insight to a business reader from a ranked list. Use only the figures provided and keep their units; copy numbers exactly. In up to three sentences, say which group deserves attention and why, give one possible reason clearly labelled as a hypothesis, and end with one thing the reader could check.';
+const VALUE_INSTRUCTION = 'You explain one dashboard value to a business reader. Use only the figures provided and keep their units; copy numbers exactly. In up to three sentences, say what the value means in this scope, add one piece of context from the figures, and end with one caution (reported return reasons are customer-selected clues, not causes; small groups move a lot). The data has no targets, benchmarks or industry averages: never mention any, and never call a value high, low, good or bad. Do not round, convert or calculate numbers.';
+const INSIGHT_INSIGHT = 'You give one insight to a business reader from a ranked list. Use only the figures provided and keep their units; copy numbers exactly. In up to three sentences, say which group deserves attention and why, give one possible reason clearly labelled as a hypothesis, and end with one thing the reader could check. The data has no targets, benchmarks or industry averages: never mention any, and never call a value high, low, good or bad. Do not round, convert or calculate numbers.';
 
 const pct = v => v === null ? 'N/A' : `${v.toFixed(2)}%`;
 const num = v => Number(v).toLocaleString('en-US');
@@ -125,6 +125,8 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
     const j = await r.json();
     return {model: j.model || model, text: j.choices?.[0]?.message?.content?.trim() || ''};
   }
+  // gpt-oss-20b sometimes spends its budget reasoning and returns no text: retry once (same figures, no other effect).
+  async function askOnce(system, facts) { const first = await ask(system, facts); return first.text ? first : ask(system, facts); }
   return {
     status,
     async chat(body, ip = 'anon') {
@@ -142,7 +144,7 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
         const history = msgs.map(x => ({role: x.role, content: x.content.trim()}));
         let out;
         if (provider === 'claude-cli') out = {model: 'Claude Code CLI (local)', text: (await runClaude(`${system}\n\nCONVERSATION:\n${history.map(x => `${x.role}: ${x.content}`).join('\n')}\nassistant:`)).trim()};
-        else {
+        else for (let attempt = 0; attempt < 2 && !out?.text; attempt++) {
           const r = await fetchImpl(GROQ, {method: 'POST', signal: AbortSignal.timeout(30000), headers: {Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json'},
             body: JSON.stringify({model, temperature: 0.1, max_completion_tokens: 2000, reasoning_effort: 'low', messages: [{role: 'system', content: system}, ...history]})});
           if (!r.ok) throw Object.assign(Error('groq'), {stage: 'ai', providerStatus: r.status});
@@ -172,7 +174,7 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
           return {status: 400, body: {state: 'rejected', message: 'Unknown filter value. No AI request was made.'}};
         const facts = buildFacts(m, d, body.task, filters, body.key);
         if (!facts) return {status: 422, body: {state: 'no_comparison', message: 'No previous month to compare in this selection, so there is nothing to explain.'}};
-        const out = await ask(body.task === 'change' ? CHANGE_INSTRUCTION : body.task === 'value' ? VALUE_INSTRUCTION : INSIGHT_INSIGHT, facts);
+        const out = await askOnce(body.task === 'change' ? CHANGE_INSTRUCTION : body.task === 'value' ? VALUE_INSTRUCTION : INSIGHT_INSIGHT, facts);
         if (!out.text) return {status: 502, body: {state: 'empty', facts, message: 'The AI returned no text. The figures above are still correct.'}};
         return {status: 200, body: {state: 'explained', provider, model: out.model, facts, text: out.text.slice(0, 2000), check: checkNumbers(out.text, facts), generatedAt: new Date().toISOString()}};
       } catch (e) {
