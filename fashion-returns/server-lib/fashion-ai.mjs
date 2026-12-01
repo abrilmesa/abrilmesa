@@ -1,0 +1,121 @@
+// Week 4 · "Explain with AI". Server-only. The SERVER recomputes the figures for the requested filters with the same
+// deterministic model.js the dashboard uses, then asks Groq (GROQ_API_KEY, model openai/gpt-oss-20b) to explain only those
+// figures. Every number in the answer is checked against the figures. Local development can use the Claude Code CLI instead
+// (AI_PROVIDER=claude-cli). No key ever reaches the browser.
+if (typeof window !== 'undefined') throw new Error('Server only.');
+
+const GROQ = 'https://api.groq.com/openai/v1/chat/completions';
+const RPC = 'https://ssrrxhwxgjrpminymyvs.supabase.co/rest/v1/rpc/fashion_dashboard_v1';
+const PUBLISHABLE = 'sb_publishable_FDezMvcf32vE4d5qP3-cow_rQkbv-c3'; // public read-only key (same as config.js)
+export const CHANGE_INSTRUCTION = 'You explain dashboard figures to a business reader. Use only the figures provided and keep their units. In up to three sentences, describe what changed and suggest one possible reason, clearly labelled as a hypothesis. End with one thing the reader could check.';
+const VALUE_INSTRUCTION = 'You explain one dashboard value to a business reader. Use only the figures provided and keep their units; copy numbers exactly. In up to three sentences, say what the value means in this scope, add one piece of context from the figures, and end with one caution (reported return reasons are customer-selected clues, not causes; small groups move a lot).';
+const INSIGHT_INSIGHT = 'You give one insight to a business reader from a ranked list. Use only the figures provided and keep their units; copy numbers exactly. In up to three sentences, say which group deserves attention and why, give one possible reason clearly labelled as a hypothesis, and end with one thing the reader could check.';
+
+const pct = v => v === null ? 'N/A' : `${v.toFixed(2)}%`;
+const num = v => Number(v).toLocaleString('en-US');
+const usd = v => `$${Number(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+const monthName = m => new Date(`${m}-01T00:00:00Z`).toLocaleString('en-US', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+const longDate = iso => new Date(iso).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+
+export function numbersIn(text) {
+  return [...String(text).matchAll(/-?\d[\d,]*(?:\.\d+)?/g)].map(m => String(Math.abs(Number(m[0].replace(/,/g, ''))))).filter(n => n !== 'NaN');
+}
+export function checkNumbers(aiText, facts) {
+  const allowed = new Set(facts.flatMap(f => numbersIn(`${f.label} ${f.value}`)));
+  for (const safe of ['1', '2', '3']) allowed.add(safe);
+  const used = numbersIn(aiText), unknown = [...new Set(used.filter(n => !allowed.has(n)))];
+  return {numbersUsed: used.length, unknown, allMatch: unknown.length === 0};
+}
+
+// Deterministic figures, computed with the dashboard's own model.js.
+export function buildFacts(m, data, task, f, key) {
+  const scope = `original sales ${monthName(f.start)}–${monthName(f.end)} · ${f.category || 'All categories'} · ${f.product ? (data.cohorts.find(r => r.product_id === f.product)?.product_name) : 'All products'} · ${f.size ? `size ${f.size}` : 'all sizes'}`;
+  const dataDate = {label: 'Data date', value: `observation cutoff ${longDate(data.business_as_of)}; synthetic training data`};
+  const a = m.analyze(data, f), t = a.totals;
+  if (task === 'change') {
+    const c = a.current, p = a.previous;
+    if (!p || c.rate === null || p.rate === null) return null;
+    const d = c.rate - p.rate;
+    return [{label: 'Metric', value: 'unit return rate (returned units ÷ sold units)'}, {label: 'Scope', value: scope},
+      {label: 'This month', value: `${monthName(c.month)}: ${pct(c.rate)} (${num(c.returned)} returned / ${num(c.sold)} sold)`},
+      {label: 'Previous month', value: `${monthName(p.month)}: ${pct(p.rate)} (${num(p.returned)} returned / ${num(p.sold)} sold)`},
+      {label: 'Change', value: `${d > 0 ? '+' : ''}${d.toFixed(2)} percentage points`}, dataDate];
+  }
+  if (task === 'value') {
+    const v = {rate: [`Unit return rate`, pct(t.rate), `${num(t.returned)} returned units ÷ ${num(t.sold)} sold units`],
+      returned: ['Returned units', num(t.returned), `${num(t.returned)} returned out of ${num(t.sold)} sold units`],
+      refunds: ['Refunded amount', usd(t.refunds), `${usd(t.refunds)} for ${num(t.returned)} returned units (product price only)`],
+      fit: ['Fit-related share', pct(t.fitShare), `${num(t.fit)} fit-related returned units ÷ ${num(t.returned)} returned units`]}[key];
+    const all = m.analyze(data, {...f, category: '', product: '', size: ''}).totals;
+    const allV = {rate: pct(all.rate), returned: num(all.returned), refunds: usd(all.refunds), fit: pct(all.fitShare)}[key];
+    return [{label: 'Metric', value: v[0]}, {label: 'Value', value: v[1]}, {label: 'Calculation', value: v[2]}, {label: 'Scope', value: scope},
+      ...(f.category || f.product || f.size ? [{label: 'Same metric, all products and sizes, same period', value: allV}] : []), dataDate];
+  }
+  // insight: product × size groups with at least 30 sold units, ranked by rate
+  const rows = data.cohorts.filter(r => r.month >= f.start && r.month <= f.end && (!f.category || r.category === f.category));
+  const g = new Map(), prod = new Map();
+  for (const r of rows) {
+    const k = `${r.product_id}|${r.size}`, x = g.get(k) || {name: `${r.product_name} ${r.size}`, pid: r.product_id, sold: 0, returned: 0};
+    x.sold += Number(r.sold); x.returned += Number(r.returned); g.set(k, x);
+    const y = prod.get(r.product_id) || {sold: 0, returned: 0}; y.sold += Number(r.sold); y.returned += Number(r.returned); prod.set(r.product_id, y);
+  }
+  const top = [...g.values()].filter(x => x.sold >= 30).map(x => ({...x, rate: 100 * x.returned / x.sold})).sort((a, b) => b.rate - a.rate).slice(0, 5);
+  const all = m.analyze(data, {...f, product: '', size: ''}).totals;
+  return [{label: 'Scope', value: `original sales ${monthName(f.start)}–${monthName(f.end)} · ${f.category || 'All categories'}`},
+    {label: 'Overall unit return rate', value: `${pct(all.rate)} (${num(all.returned)} / ${num(all.sold)})`},
+    {label: 'Ranking rule', value: 'product × size groups with at least 30 sold units, ranked by unit return rate'},
+    ...top.map((x, i) => { const p = prod.get(x.pid); return {label: `Rank ${i + 1}: ${x.name}`, value: `${pct(x.rate)} (${num(x.returned)} returned / ${num(x.sold)} sold); same product, all sizes ${pct(100 * p.returned / p.sold)}`}; }),
+    dataDate];
+}
+
+export function createAiService({env = process.env, fetchImpl = fetch, runClaude, loadModel = () => import('../model.js')} = {}) {
+  const clean = v => typeof v === 'string' ? v.trim() : v;
+  const groqKey = clean(env.GROQ_API_KEY), model = clean(env.GROQ_MODEL) || 'openai/gpt-oss-20b';
+  const provider = clean(env.AI_PROVIDER) || (groqKey ? 'groq' : 'none');
+  const status = () => ({provider, configured: provider !== 'none', model: provider === 'groq' ? model : provider === 'claude-cli' ? 'Claude Code CLI (local)' : null,
+    message: provider === 'none' ? 'Explain with AI is not configured yet (GROQ_API_KEY missing on the server).' : `AI provider: ${provider}.`});
+  let cache = null; const hits = new Map();
+  async function data(m) {
+    if (cache && Date.now() - cache.at < 60000) return cache.data;
+    const r = await fetchImpl(RPC, {method: 'POST', headers: {apikey: PUBLISHABLE, 'Content-Type': 'application/json'}, body: '{}', signal: AbortSignal.timeout(15000)});
+    if (!r.ok) throw Object.assign(Error('data'), {stage: 'data', providerStatus: r.status});
+    const d = m.validate(await r.json()); cache = {at: Date.now(), data: d}; return d;
+  }
+  async function ask(system, facts) {
+    const user = `Figures:\n${facts.map(x => `- ${x.label}: ${x.value}`).join('\n')}`;
+    if (provider === 'claude-cli') return {model: 'Claude Code CLI (local)', text: (await runClaude(`${system}\n\n${user}`)).trim()};
+    const r = await fetchImpl(GROQ, {method: 'POST', signal: AbortSignal.timeout(30000), headers: {Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json'},
+      body: JSON.stringify({model, temperature: 0.2, max_completion_tokens: 600, messages: [{role: 'system', content: system}, {role: 'user', content: user}]})});
+    if (!r.ok) throw Object.assign(Error('groq'), {stage: 'ai', providerStatus: r.status});
+    const j = await r.json();
+    return {model: j.model || model, text: j.choices?.[0]?.message?.content?.trim() || ''};
+  }
+  return {
+    status,
+    async explain(body, ip = 'anon') {
+      if (provider === 'none') return {status: 503, body: {...status(), state: 'not_configured'}};
+      const now = Date.now(), h = (hits.get(ip) || []).filter(x => now - x < 60000);
+      if (h.length >= 10) return {status: 429, body: {state: 'rate_limited', message: 'Too many AI requests. Wait a minute and try again.'}};
+      hits.set(ip, [...h, now]);
+      const m = await loadModel(), f = body?.filters || {};
+      const keys = ['start', 'end', 'category', 'product', 'size'];
+      const ok = body && Object.keys(body).every(k => ['operation', 'task', 'filters', 'key'].includes(k)) && body.operation === 'explain' &&
+        ['change', 'value', 'insight'].includes(body.task) && Object.keys(f).every(k => keys.includes(k)) && keys.every(k => typeof (f[k] ?? '') === 'string') &&
+        m.MONTHS.includes(f.start) && m.MONTHS.includes(f.end) && f.start <= f.end && (body.task !== 'value' || ['rate', 'returned', 'refunds', 'fit'].includes(body.key));
+      if (!ok) return {status: 400, body: {state: 'rejected', message: 'Invalid request. No AI request was made.'}};
+      try {
+        const d = await data(m), filters = {start: f.start, end: f.end, category: f.category || '', product: f.product || '', size: f.size || ''};
+        if ((filters.category && !d.cohorts.some(r => r.category === filters.category)) || (filters.product && !d.cohorts.some(r => r.product_id === filters.product)) || (filters.size && !['XS', 'S', 'M', 'L', 'XL'].includes(filters.size)))
+          return {status: 400, body: {state: 'rejected', message: 'Unknown filter value. No AI request was made.'}};
+        const facts = buildFacts(m, d, body.task, filters, body.key);
+        if (!facts) return {status: 422, body: {state: 'no_comparison', message: 'No previous month to compare in this selection, so there is nothing to explain.'}};
+        const out = await ask(body.task === 'change' ? CHANGE_INSTRUCTION : body.task === 'value' ? VALUE_INSTRUCTION : INSIGHT_INSIGHT, facts);
+        if (!out.text) return {status: 502, body: {state: 'empty', facts, message: 'The AI returned no text. The figures above are still correct.'}};
+        return {status: 200, body: {state: 'explained', provider, model: out.model, facts, text: out.text.slice(0, 2000), check: checkNumbers(out.text, facts), generatedAt: new Date().toISOString()}};
+      } catch (e) {
+        return {status: 502, body: {state: e.stage === 'data' ? 'data_failed' : 'provider_failed', providerHttpStatus: e.providerStatus || null,
+          message: e.stage === 'data' ? 'Could not read the dashboard data on the server. No AI request was made.' : `The AI did not answer${e.providerStatus ? ` (HTTP ${e.providerStatus})` : ''}. The dashboard figures are unaffected.`}};
+      }
+    }
+  };
+}

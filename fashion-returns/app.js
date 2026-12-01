@@ -48,12 +48,12 @@ function kpis(t){return `<section class="kpis" aria-label="Key performance indic
   ['returned','Returned units',num(t.returned),'Within the selected sales cohort','products'],
   ['refunds','Refunded amount',usd(t.refunds),'USD · Product refunds, not profit loss','products'],
   ['fit','Fit-related share',pct(t.fitShare),`${num(t.fit)} / ${num(t.returned)} returned units`,'reasons']
-].map(([key,title,value,note,target],i)=>`<article class="card kpi ${i===0?'primary':''}"><div class="kpi-label">${title}<button class="help" data-help="${key}" aria-label="Definition: ${title}">?</button></div><div class="kpi-value ${key==='refunds'?'money':''}" data-kpi="${key}">${view==='overview'?`<button class="kpi-finding" data-finding="${key}" aria-haspopup="dialog" aria-label="Actions for ${title}: ${value}">${value}</button>`:value}</div><p class="kpi-note">${note}</p><button class="kpi-link" data-view="${target}">${target==='products'?'View product performance':'Explore return reasons'} ↗</button></article>`).join('')}</section>`;}
+].map(([key,title,value,note,target],i)=>`<article class="card kpi ${i===0?'primary':''}"><div class="kpi-label">${title}<button class="help" data-help="${key}" aria-label="Definition: ${title}">?</button></div><div class="kpi-value ${key==='refunds'?'money':''}" data-kpi="${key}">${view==='overview'?`<button class="kpi-finding" data-finding="${key}" aria-haspopup="dialog" aria-label="Actions for ${title}: ${value}">${value}</button>`:value}</div><p class="kpi-note">${note}</p><button class="ai-explain" data-ai-explain="${key}" aria-haspopup="dialog" aria-label="Explain this value with AI: ${title} ${value}">✦ Explain this value</button><button class="kpi-link" data-view="${target}">${target==='products'?'View product performance':'Explore return reasons'} ↗</button></article>`).join('')}</section>`;}
 function priorMonthComparison(a){
   const c=a.current,p=a.previous;
   if(!p||c.rate===null||p.rate===null)return `<strong>${monthName(c.month)}: ${pct(c.rate)}</strong><small>Prior-month comparison unavailable: ${!p?'the previous month is outside source coverage.':'one cohort has no sold units.'} No target has been invented.</small>`;
   const d=c.rate-p.rate;
-  return `<p class="comparison-title">LATEST MONTH VS PRIOR MONTH</p><div class="comparison-grid"><div><span>${monthName(c.month)}</span><strong>${pct(c.rate)}</strong><small>${num(c.returned)} / ${num(c.sold)} sold</small></div><div><span>${monthName(p.month)}</span><strong>${pct(p.rate)}</strong><small>${num(p.returned)} / ${num(p.sold)} sold</small></div><div><span>Change</span><strong>${d>0?'+':''}${d.toFixed(2)} <em>pp</em></strong><small>percentage points</small></div></div><p class="comparison-basis">Same category, product and size filters · complete 30-day observation windows.</p>`;
+  return `<p class="comparison-title">LATEST MONTH VS PRIOR MONTH</p><div class="comparison-grid"><div><span>${monthName(c.month)}</span><strong>${pct(c.rate)}</strong><small>${num(c.returned)} / ${num(c.sold)} sold</small></div><div><span>${monthName(p.month)}</span><strong>${pct(p.rate)}</strong><small>${num(p.returned)} / ${num(p.sold)} sold</small></div><div><span>Change</span><strong>${d>0?'+':''}${d.toFixed(2)} <em>pp</em></strong><small>percentage points</small></div></div><p class="comparison-basis">Same category, product and size filters · complete 30-day observation windows.</p>${aiChangeButton()}`;
 }
 function sizeComparison(){
   const b=sizePeerComparison(data,filters);
@@ -90,6 +90,7 @@ function products(a){
  return `<div class="breadcrumb"><button data-return-overview>← Back to overview</button> / Products & sizes</div>
  <p class="diagnostic-note">Rank absolute contribution, then compare rates against sold units. All charts use the shared original-sale filters above. Reported patterns are associations, not proof of a sizing problem.</p>
  ${kpis(t)}
+ ${aiInsightCard()}
  ${!t.sold?`<section class="card empty"><h2>No sales match these filters</h2><p>Rates are N/A because there is no sold-unit denominator. Broaden the period or reset filters.</p><button class="button" data-reset>Reset filters</button></section>`:`
  <section class="card diagnostic-section"><h2>Which products contribute most returns?</h2><p class="chart-sub">Ranked by returned units ↓ · share of ${num(t.returned)} selected-cohort returns · rate = returned / sold</p>
  <p class="chart-summary">Selected-cohort return rate: <strong>${pct(t.rate)}</strong>. A large contribution can reflect more sales; compare each rate with this cohort rate. Click a product to narrow the investigation.</p>
@@ -545,3 +546,35 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{if(e.target.id==='github-form'){reviewGithub(e);}});
 $('github-inspect').onclick=inspectGithub;
 $('github-dialog').addEventListener('close',()=>{$('github-phrase').value='';});
+
+// Week 4 · "Explain with AI" (Groq). The browser sends only the current filters; the SERVER recomputes the figures with
+// model.js and asks Groq to explain them. Every number in the answer is checked against those figures.
+const aiEndpoint='/api/fashion-ai';
+const aiFilters=()=>({start:filters.start,end:filters.end,category:filters.category||'',product:filters.product||'',size:filters.size||''});
+async function askAi(task,key){
+ const r=await fetch(aiEndpoint,{method:'POST',cache:'no-store',signal:AbortSignal.timeout(60000),headers:{'Content-Type':'application/json'},body:JSON.stringify({operation:'explain',task,filters:aiFilters(),...(key?{key}:{})})});
+ const b=await r.json().catch(()=>({}));if(!r.ok)throw Error(b.message||`Explain with AI failed (${r.status}). The dashboard figures are unaffected.`);return b;
+}
+function aiAnswerHtml(b){const c=b.check;return `<p class="ai-badge">✦ AI · ${esc(b.provider==='groq'?'Groq':b.provider)} · ${esc(b.model)} · ${esc(new Date(b.generatedAt).toLocaleTimeString('en-GB'))}</p><div class="ai-text">${esc(b.text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}</div><p class="${c.allMatch?'ai-ok':'ai-warn'}">${c.allMatch?`✓ All ${c.numbersUsed} numbers match the dashboard figures.`:`⚠ ${c.unknown.map(esc).join(', ')} not in the dashboard figures. Trust the figures, not the AI text.`}</p>`;}
+function factsHtml(f){return f.map(x=>`<div><dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd></div>`).join('');}
+// 1) Required: Explain with AI next to the latest-month vs prior-month figure.
+function aiChangeButton(){return `<button class="ai-explain" data-ai-change aria-controls="ai-change-card">✦ Explain with AI</button><div id="ai-change-card" class="ai-answer" hidden aria-live="polite"></div>`;}
+async function explainChange(){
+ const card=$('ai-change-card');card.hidden=false;card.innerHTML='<p role="status">Explaining with AI…</p>';
+ try{const b=await askAi('change');card.innerHTML=`<dl class="record-fields ai-facts">${factsHtml(b.facts.slice(2,5))}</dl>${aiAnswerHtml(b)}<p class="ai-foot">Figures recomputed on the server for the current filters. The reason is a hypothesis, not a proven cause.</p>`;}
+ catch(e){card.innerHTML=`<p class="ai-warn" role="status">${esc(e.message)}</p>`;}
+}
+// 2) AI legend on each KPI ("Explain this value") and 3) AI insight on Products & sizes: same server path, shown in a dialog.
+function aiInsightCard(){return `<section class="card ai-card" aria-label="AI insight"><div><p class="ai-badge">✦ AI insight · hybrid</p><h2>Which sizes deserve attention?</h2><p class="chart-sub">The ranking is calculated by the dashboard (deterministic). The AI only writes a short reading of it, and every number it uses is checked against the ranking.</p></div><button class="button" data-ai-insight aria-haspopup="dialog">Generate AI insight →</button></section>`;}
+async function openAi(task,key){
+ $('ai-title').textContent=task==='value'?`Explain this value · ${definitions[key][0]}`:'AI insight · sizes that stand out';
+ $('ai-facts').innerHTML='';$('ai-result').innerHTML='<p role="status">Recomputing the figures and asking the AI…</p>';$('ai-dialog').showModal();
+ try{const b=await askAi(task,key);$('ai-facts').innerHTML=factsHtml(b.facts);$('ai-result').innerHTML=`<section class="ai-answer">${aiAnswerHtml(b)}</section>`;}
+ catch(e){$('ai-result').innerHTML=`<p class="ai-warn" role="status">${esc(e.message)}</p>`;}
+}
+document.addEventListener('click',e=>{
+ if(!data)return;
+ const x=e.target.closest('[data-ai-explain]');if(x){openAi('value',x.dataset.aiExplain);return;}
+ if(e.target.closest('[data-ai-insight]')){openAi('insight');return;}
+ if(e.target.closest('[data-ai-change]')){explainChange();return;}
+});
