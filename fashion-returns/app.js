@@ -425,11 +425,23 @@ function cancelTrello(){trelloState.review=null;$('trello-review').innerHTML='';
 async function confirmTrello(){
  const rv=trelloState.review;if(!rv||trelloState.card)return;$('trello-confirm').disabled=true;$('trello-cancel').disabled=true;trelloStatus('Creating card…');
  try{const r=await trelloPost({operation:'create_card',expected_list_id:trelloState.destination.listId,request_id:trelloState.requestId,title:rv.title,description:rv.desc});
+  if(r.body.state==='unknown'){trelloUnknown(r.body.message);return;}
   if(!r.ok){trelloStatus(r.body.message||`Creation failed (${r.status}). Check the board before retrying.`);$('trello-cancel').disabled=false;return;}
   trelloState.card=r.body.card;
   $('trello-review').innerHTML=`<section class="record-card" aria-label="Created card"><h3>${r.body.state==='already_created'?'Card already exists':'Card created'}</h3><dl class="record-fields"><div><dt>Card ID</dt><dd>${esc(r.body.card.id)}</dd></div><div><dt>Board / list</dt><dd>${esc(r.body.destination.boardName)} / ${esc(r.body.destination.listName)}</dd></div><div><dt>Created</dt><dd>${esc(r.body.createdAt)}</dd></div><div><dt>Request marker</dt><dd>${esc(r.body.requestId||trelloState.requestId)}</dd></div><div><dt>Result</dt><dd>${r.body.state==='already_created'?'Existing card returned (no duplicate)':'New card created'}</dd></div><div><dt>Content matches review</dt><dd>${r.body.card.name===rv.title&&r.body.card.desc.startsWith(rv.desc)?'Yes (title and description returned by Trello)':'No — compare in Trello'}</dd></div></dl><p><a class="button" href="${esc(r.body.card.url)}" target="_blank" rel="noopener">Open card in Trello ↗</a></p><p>${esc(r.body.message)}</p></section>`;
   trelloStatus(`Card created in ${r.body.destination.listName}. Open it in Trello to verify.`);
- }catch{trelloStatus('The request could not be completed. Check the Trello list before retrying to avoid a duplicate.');}
+ }catch{trelloUnknown('Result unknown: the browser lost the connection before the server answered, so the card may or may not exist. Do not start a new draft.');}
+}
+// Uncertain result: keep the same request ID, check before any retry, never retry automatically.
+function trelloUnknown(msg){
+ trelloStatus(msg);
+ $('trello-review').insertAdjacentHTML('beforeend',`<div class="record-card" id="trello-recovery" aria-label="Uncertain result"><h3>Result unknown · request ${esc(trelloState.requestId)}</h3><p>States: <b>accepted</b> = Trello answered 201 · <b>verified</b> = card found by this request ID · <b>failed</b> = clear refusal, nothing created · <b>unknown</b> = no clear answer (now).</p><button class="button" type="button" id="trello-check">Check Trello for this request · creates nothing</button><p id="trello-check-result" role="status" aria-live="polite"></p></div>`);
+ $('trello-check').onclick=async()=>{$('trello-check').disabled=true;$('trello-check-result').textContent='Checking…';
+  try{const c=await trelloPost({operation:'check_request',request_id:trelloState.requestId});$('trello-check-result').textContent=c.body.message||`Check failed (${c.status}).`;
+   if(c.body.state==='verified_created'){trelloState.card=c.body.card;$('trello-check-result').insertAdjacentHTML('beforeend',` <a href="${esc(c.body.card.url)}" target="_blank" rel="noopener">Open card</a>`);}
+   else if(c.body.state==='verified_not_created'){$('trello-confirm').disabled=false;$('trello-confirm').textContent='Retry with the same request ID';$('trello-cancel').disabled=false;}
+   else $('trello-check').disabled=false;
+  }catch{$('trello-check-result').textContent='Check could not complete. Still unknown; nothing was created by this check.';$('trello-check').disabled=false;}};
 }
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-open-trello]')){openTrello();return;}

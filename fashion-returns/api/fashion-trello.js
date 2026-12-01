@@ -11,6 +11,6 @@ module.exports=async function handler(req,res){
   let raw;if(req.body!==undefined)raw=typeof req.body==='string'?req.body:JSON.stringify(req.body);else{let chunks=[],n=0;for await(const chunk of req){n+=chunk.length;if(n>16384)return reply(413,{state:'rejected',message:'Request too large.'});chunks.push(chunk);}raw=Buffer.concat(chunks).toString('utf8');}
   if(Buffer.byteLength(raw)>16384)return reply(413,{state:'rejected',message:'Request too large.'});
   let body;try{body=JSON.parse(raw);}catch{return reply(400,{state:'rejected',message:'Invalid JSON.'});}
-  const r=body&&body.operation==='inspect'&&Object.keys(body).length===1?await service.inspect(req.headers.authorization):await service.create(body,req.headers.authorization);return reply(r.status,r.body);
+  const r=body&&body.operation==='inspect'&&Object.keys(body).length===1?await service.inspect(req.headers.authorization):body&&body.operation==='check_request'?await service.check(body,req.headers.authorization):await service.create(body,req.headers.authorization);return reply(r.status,r.body);
  }catch{return reply(503,{state:'unavailable',message:'The Trello service is unavailable. No card was created.'});}
 };

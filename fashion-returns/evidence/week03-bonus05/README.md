@@ -60,3 +60,16 @@ New action previews (email / Trello / GitHub drafts) are built from the current 
 No external object is updated automatically (no sync/update calls exist). If data changes later, each snapshot keeps its date and a link to the live view; a correction would be a new, reviewed message/comment.
 
 **Stale-context risk found (not fixed):** the email draft uses the snapshot taken when the KPI menu opened. If "Refresh data" changes the figures while the dialog is open, the draft would keep the old figures. Mitigation today: the review screen shows the exact figures before confirming; proposed fix: compare the snapshot with the current data at review and ask to regenerate.
+
+---
+
+# Challenge 4: recovery from an uncertain result (Trello create)
+
+**Problem:** after a timeout or a 5xx *after* the create request was sent, the server said "Trello did not create the card", which could be false: Trello may have created it before the error.
+
+**Change (deployed, commit below):**
+- `server-lib/fashion-trello.mjs`: the server records whether the POST was sent. A failure before the POST, or a clear 4xx refusal → `failed` (cardCreated false). A timeout, network error or 5xx after sending → `unknown` (cardCreated null, HTTP 504), keeping the `requestId`.
+- New read-only `check_request` operation: searches the list for the request marker and returns `verified_created` or `verified_not_created`. It never creates anything and needs the lab phrase.
+- App: on `unknown` (or a browser timeout) it shows the request ID, the four states, and "Check Trello for this request · creates nothing". Only after `verified_not_created` does it enable "Retry with the same request ID". There is no automatic retry; the server's marker check still prevents a duplicate.
+
+**Labeled local test** `../../tests/trello-uncertain.local.mjs` (mock fetch, fake credentials, no real Trello call): 10/10 PASS. Screenshots `3-uncertain-test.png`, `4-uncertain-ui.png` (local UI preview). The real card 3DNvpBU4 was not touched and no extra card was created.

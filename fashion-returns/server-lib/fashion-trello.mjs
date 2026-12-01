@@ -73,6 +73,7 @@ export function createTrelloService({env = process.env, fetchImpl = fetch} = {})
         body.expected_list_id !== listId || !/^fr-task-[a-f0-9-]{36}$/.test(body.request_id || '') || typeof body.title !== 'string' || typeof body.description !== 'string' ||
         !body.title.trim() || body.title.length > 200 || /[\r\n]/.test(body.title) || !body.description.trim() || body.description.length > 8000)
         return {status: 400, body: {state: 'rejected', cardCreated: false, message: 'Invalid card request or destination changed. No card was created.'}};
+      let posted = false;
       try {
         const dest = await destination();
         if (dest.listClosed || dest.boardClosed) return {status: 409, body: {state: 'destination_closed', cardCreated: false, message: 'The destination list or board is archived. No card was created.'}};
@@ -82,11 +83,35 @@ export function createTrelloService({env = process.env, fetchImpl = fetch} = {})
         const existing = (await call(`/lists/${listId}/cards?fields=name,desc,shortUrl,shortLink,idList`)).find(c => (c.desc || '').includes(marker));
         if (existing) return {status: 200, body: {state: 'already_created', cardCreated: false, card: {id: existing.id, shortLink: existing.shortLink, url: existing.shortUrl, name: existing.name, desc: existing.desc, idList: existing.idList}, destination: dest, requestId: body.request_id,
           message: 'A card with this request marker already exists. Returned it instead of creating a duplicate.'}};
+        posted = true; // from here on, a failure is UNKNOWN: Trello may have created the card before the error.
         const card = await call('/cards', {method: 'POST', body: {idList: listId, name: body.title.trim(), desc, pos: 'top'}});
         return {status: 201, body: {state: 'card_created', cardCreated: true, requestId: body.request_id, card: {id: card.id, shortLink: card.shortLink, url: card.shortUrl || card.url, name: card.name, desc: card.desc, idList: card.idList}, destination: dest, createdAt: new Date().toISOString(),
           message: 'Trello created the card. Open it to compare with the approved content. Creation does not prove assignment or resolution.'}};
       } catch (e) {
-        return {status: 502, body: {state: 'provider_rejected', providerHttpStatus: e.providerStatus || null, cardCreated: false, message: 'Trello did not create the card. Check the board before retrying to avoid duplicates.'}};
+        // Only a definite 4xx answer to the POST proves nothing was created. Timeouts, network errors and 5xx after sending are unknown.
+        if (posted && (!e.providerStatus || e.providerStatus >= 500))
+          return {status: 504, body: {state: 'unknown', cardCreated: null, requestId: body.request_id, providerHttpStatus: e.providerStatus || null,
+            message: 'Result unknown: the create request reached Trello but no clear answer came back, so the card may or may not exist. Do not start a new draft. Use "Check Trello for this request" first; it only reads the list and creates nothing.'}};
+        return {status: 502, body: {state: 'failed', cardCreated: false, requestId: body.request_id, providerHttpStatus: e.providerStatus || null,
+          message: posted ? 'Trello refused the create request, so no card was created. You can fix the cause and retry with the same request ID.'
+            : 'Failed before any create request was sent (destination or duplicate check), so no card was created. You can retry with the same request ID.'}};
+      }
+    },
+    // Read-only recovery check: search the destination list for the request marker. Never creates anything.
+    async check(body, auth) {
+      const g = guard(auth); if (g) return g;
+      if (!listOk()) return {status: 503, body: status()};
+      if (!body || Object.keys(body).sort().join() !== 'operation,request_id' || body.operation !== 'check_request' || !/^fr-task-[a-f0-9-]{36}$/.test(body.request_id || ''))
+        return {status: 400, body: {state: 'rejected', message: 'Invalid check request. Nothing was read or created.'}};
+      try {
+        const marker = `[request:${body.request_id}]`;
+        const found = (await call(`/lists/${listId}/cards?fields=name,desc,shortUrl,shortLink,idList`)).find(c => (c.desc || '').includes(marker));
+        return found ? {status: 200, body: {state: 'verified_created', cardCreated: true, requestId: body.request_id, card: {id: found.id, url: found.shortUrl, name: found.name},
+            message: 'Found: a card with this request ID exists. It was created once; do not retry.'}}
+          : {status: 200, body: {state: 'verified_not_created', cardCreated: false, requestId: body.request_id,
+            message: 'Not found: no card with this request ID is in the list. Retrying with the SAME request ID is safe (the server checks the marker again before creating).'}};
+      } catch (e) {
+        return {status: 502, body: {state: 'unknown', cardCreated: null, requestId: body.request_id, providerHttpStatus: e.providerStatus || null, message: 'The check itself could not reach Trello. Still unknown; open the list in Trello and look for the request ID.'}};
       }
     }
   };
