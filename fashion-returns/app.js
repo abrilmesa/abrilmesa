@@ -561,7 +561,7 @@ function factsHtml(f){return f.map(x=>`<div><dt>${esc(x.label)}</dt><dd>${esc(x.
 function aiChangeButton(){return `<button class="ai-explain" data-ai-change aria-controls="ai-change-card">✦ Explain with AI</button><div id="ai-change-card" class="ai-answer" hidden aria-live="polite"></div>`;}
 async function explainChange(){
  const card=$('ai-change-card');card.hidden=false;card.innerHTML='<p role="status">Explaining with AI…</p>';
- try{const b=await askAi('change');card.innerHTML=`<dl class="record-fields ai-facts">${factsHtml(b.facts.slice(2,5))}</dl>${aiAnswerHtml(b)}<p class="ai-foot">Figures recomputed on the server for the current filters. The reason is a hypothesis, not a proven cause.</p>`;}
+ try{const b=await askAi('change');card.innerHTML=`<dl class="record-fields ai-facts">${factsHtml(b.facts.slice(1,5))}</dl>${aiAnswerHtml(b)}<p class="ai-foot">Figures recomputed on the server for the current filters. The reason is a hypothesis, not a proven cause.</p>`;}
  catch(e){card.innerHTML=`<p class="ai-warn" role="status">${esc(e.message)}</p>`;}
 }
 // 2) AI legend on each KPI ("Explain this value") and 3) AI insight on Products & sizes: same server path, shown in a dialog.
