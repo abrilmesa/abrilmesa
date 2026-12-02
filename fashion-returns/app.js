@@ -594,7 +594,7 @@ $('ask-form').addEventListener('submit',async e=>{
   const b=await r.json().catch(()=>({}));
   if(!r.ok){wait.innerHTML=`<span class="ai-warn">${esc(b.message||`The chat failed (${r.status}).`)}</span>`;return;}
   const c=b.check;
-  wait.innerHTML=`${esc(b.text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}<small class="${b.refused?'ask-refused':c.allMatch?'ai-ok':'ai-warn'}">${b.refused?'Out of scope · refused as instructed':c.allMatch?`✓ ${c.numbersUsed} number(s) match the KPI table`:`⚠ ${c.unknown.map(esc).join(', ')} not in the KPI table`} · ${esc(b.model)}</small>`;
+  wait.innerHTML=`${esc(b.text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}<small class="${b.refused?'ask-refused':c.allMatch?'ai-ok':'ai-warn'}">${b.refused?(b.text.startsWith('That level')?'Level not in the data · no number invented':'Declined as instructed · no number given'):c.allMatch?`✓ ${c.numbersUsed} number(s) match the KPI table`:`⚠ ${c.unknown.map(esc).join(', ')} not in the KPI table`} · ${esc(b.model)}</small>`;
   askHistory.push({role:'user',content:q},{role:'assistant',content:b.text.slice(0,600)});
  }catch{wait.innerHTML='<span class="ai-warn">No answer in time. Try again.</span>';}
 });

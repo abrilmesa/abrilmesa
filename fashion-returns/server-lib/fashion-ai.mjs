@@ -83,6 +83,7 @@ KPIs you can answer about:
 The tables below give these KPIs for: all data, each month, each category, each category in each month, each product, each size (whole period), and each return reason (whole period). Product × size and size × month are NOT in the tables.`;
 export const CHAT_INSTRUCTIONS = `Answer only questions about these KPIs (${CHAT_KPIS}), using only the numbers in the tables. Never invent, estimate, forecast or calculate numbers that are not in the tables, and keep their units. Use the previous messages to understand follow-up questions such as "and last month?".
 Answer at the exact level asked: a product is not a category and a category is not a product. If the tables do not have that level (for example product × size, or size by month), say "That level is not in my data" and name the closest level you do have, without giving its numbers unless asked.
+Do not add descriptions that are not in the tables (for example "top-selling" or "popular"). Product, size and reason figures cover the whole period only: if the conversation is about one month, say "over the whole period" when you use them.
 There are no targets or benchmarks in the data: never call a value good, bad, high or low in absolute terms; you may compare it with other rows of the tables.
 If a question is about anything else (other data, the future, forecasts, weather, advice), reply exactly: "${CHAT_REFUSAL}"
 Answer in at most two sentences, in plain text without tables.`;
@@ -154,7 +155,7 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
         }
         if (!out.text) return {status: 502, body: {state: 'empty', message: 'The AI returned no answer. Try rephrasing.'}};
         const check = checkNumbers(out.text, [{label: 'table', value: table}, {label: 'context', value: CHAT_CONTEXT}]);
-        return {status: 200, body: {state: 'answered', provider, model: out.model, text: out.text.slice(0, 1500), check, refused: out.text.startsWith('I can only answer') || out.text.startsWith('That level is not in my data'), generatedAt: new Date().toISOString()}};
+        return {status: 200, body: {state: 'answered', provider, model: out.model, text: out.text.slice(0, 1500), check, refused: out.text.startsWith('I can only') || out.text.startsWith('That level is not in my data') || (check.numbersUsed === 0 && /\b(cannot|can't|not able|unable)\b/i.test(out.text)), generatedAt: new Date().toISOString()}};
       } catch (e) {
         return {status: 502, body: {state: e.stage === 'ai' ? 'provider_failed' : 'data_failed', message: e.stage === 'ai' ? (e.providerStatus === 429 ? 'The free Groq plan allows only a few questions per minute. Wait about 30 seconds and ask again.' : `The AI did not answer${e.providerStatus ? ` (HTTP ${e.providerStatus})` : ''}. Try again in a moment.`) : 'Could not read the dashboard data. No AI request was made.'}};
       }
