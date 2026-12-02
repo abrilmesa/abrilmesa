@@ -726,6 +726,7 @@ function recordsView(){
  ${lines?`<label class="rec-check"><input type="checkbox" id="rec-only" ${rec.only?'checked':''}> Only lines with returns</label>`:''}
  <label for="rec-sort">Sort</label><select id="rec-sort">${(lines?[['date','Sale date'],['units','Units sold'],['returned','Returned units'],['price','Net price']]:[['date','Return date'],['days','Days after delivery'],['refund','Refund'],['product','Product']]).map(([v,l])=>`<option value="${v}" ${rec.sort===v?'selected':''}>${l}</option>`).join('')}</select>
  <button class="text-button" id="rec-dir">${rec.dir<0?'↓ newest/highest first':'↑ oldest/lowest first'}</button></div>
+ <div class="rec-share"><button class="button secondary" data-rec-share>Copy share link</button><button class="button secondary" data-rec-csv>Download CSV · all ${num(d.total_rows)} ${lines?'lines':'returns'}</button><span id="rec-share-msg" role="status" aria-live="polite"></span></div>
  <div id="rec-table"></div></section><aside class="card rec-panel" id="rec-panel" aria-live="polite" tabindex="-1">${entityHtml()}</aside></div>`}`;
 }
 function recRows(){const d=rec.data,lines=rec.from==='products',q=rec.q.trim().toUpperCase();
@@ -765,3 +766,24 @@ document.addEventListener('change',e=>{if(e.target.id==='rec-sort'){rec.sort=e.t
 new MutationObserver(()=>{if(view==='records'&&$('rec-table')&&!$('rec-table').childElementCount)renderRecTable();}).observe($('content'),{childList:true});
 
 document.addEventListener('click',e=>{if(e.target.closest('[data-price-retry]')){priceState='idle';priceData=null;render();}});
+
+// Session 2 · Block 4 extension: share link + CSV export of the selected records. The URL already holds view, filters, drillthrough
+// source and reason selection; the CSV exports every record in scope (not only the visible page) with a declared-scope header.
+function recScopeText(){return [...document.querySelectorAll('.rec-chip')].map(c=>c.textContent).join(' · ');}
+function recCsv(){const d=rec.data,lines=rec.from==='products',q=v=>{const t=v===null||v===undefined?'':String(v);return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t;};
+ const cols=lines?['sale_line_id','order_id','order_line_number','sale_date','delivered_date','product_id','product_name','category','size','units_sold','net_unit_price_usd','list_price_usd','returned_units','refund_usd','reasons']
+  :['return_id','sale_line_id','return_date','sale_date','delivered_date','days_after_delivery','reason_code','reason_label','reason_group','product_id','product_name','category','size','returned_units','refund_usd'];
+ const P=recParent(),head=[`# Fashion Returns · ${lines?'sales lines (View A)':'return records (View B)'} · SYNTHETIC training data (foundation v1.1) · no customer fields`,`# Scope: ${recScopeText()}`,
+  lines?`# Totals: ${d.total_rows} lines · ${d.sold} sold · ${d.returned} returned · unit return rate ${pct(d.sold?100*d.returned/d.sold:null)} (parent ${P.returned}/${P.sold})`:`# Totals: ${d.total_rows} return records · ${d.returned} returned units (parent segment ${P.returned})`,
+  `# Exported ${new Date().toISOString()} · share link: ${location.href}`];
+ const rows=[...d.rows].sort((a,b)=>(lines?a.sale_line_id:a.return_id).localeCompare(lines?b.sale_line_id:b.return_id));
+ return [...head,cols.join(','),...rows.map(r=>cols.map(c=>q(r[c])).join(','))].join('\n')+'\n';}
+window.__recCsv=recCsv;
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-rec-share]')){const url=location.href;let ok=false;try{await navigator.clipboard.writeText(url);ok=true;}catch{}
+  $('rec-share-msg').innerHTML=`${ok?'Link copied.':'Copy this link:'} <code>${esc(url)}</code> · opens this same scope: ${esc(recScopeText())}`;return;}
+ if(e.target.closest('[data-rec-csv]')&&rec.data){if(rec.data.total_rows>rec.data.rows.length){$('rec-share-msg').textContent=`This scope has ${rec.data.total_rows} records; only ${rec.data.rows.length} can be exported. Narrow the filters.`;return;}
+  const blob=new Blob([recCsv()],{type:'text/csv'}),a=document.createElement('a'),f=filters;a.href=URL.createObjectURL(blob);
+  a.download=`fashion-returns_${rec.from==='products'?'lines':'returns'}_${f.start}_${f.end}_${f.category||'all'}_${f.product||'all'}_${f.size||'all'}${rec.month?'_'+rec.month:''}${rec.group?'_'+rec.group:''}.csv`;a.click();URL.revokeObjectURL(a.href);
+  $('rec-share-msg').textContent=`Downloaded ${a.download} · ${rec.data.total_rows} ${rec.from==='products'?'lines':'returns'} with the scope and totals in the header.`;}
+});
