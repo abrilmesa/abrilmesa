@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Record detail contract</title>
+<style>body{margin:0;background:#fff;font:13px Arial,Helvetica,sans-serif;color:#332c3c;padding:22px;width:1180px}h2{margin:4px 0 10px}.tag{font:700 11px Arial;letter-spacing:.08em;color:#8a6d9a;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #e4dfe6;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f4eff7}.ok{color:#1a7f37;font-weight:700}</style></head><body>
+<p class="tag">Session 2 · Block 4 · Ex 01 · field and filter contract (design) · synthetic data · verified with read-only SQL 2026-12-02</p>
+<h2>Two drillthroughs into one Level 3 screen</h2>
+<table><tr><th></th><th>A · from Products &amp; sizes (heatmap cell / product × size)</th><th>B · from Return reasons (local reason/group × sale month)</th></tr>
+<tr><td><b>Records returned</b></td><td>Eligible sales lines of that product and size, sold in the period</td><td>Accepted return records in that reason group, from sales in that sale month and the global filters</td></tr>
+<tr><td><b>Grain / stable ID</b></td><td>1 row = sales line · <code>sale_line_id</code> (S######)</td><td>1 row = return record · <code>return_id</code> (R######) → links to <code>sale_line_id</code></td></tr>
+<tr><td><b>Filter predicate</b></td><td>product_id = P · size = Z · sale month between start and end (+ category)</td><td>category/product/size globals · substring(sale_date,1,7) = M · reason_group = G (or reason_code = C)</td></tr>
+<tr><td><b>Table fields</b></td><td>sale_line_id, order_id, sale_date, delivered_date, units_sold, net_unit_price_usd, returned_units, refund_usd, reason(s)</td><td>return_id, sale_line_id, return_date, days after delivery, reason, reason group, returned_units, refund_usd, product, size</td></tr>
+<tr><td><b>Entity panel</b></td><td colspan="2">Sale line: order and line number, product (list price, discount band), dates and return window, every linked return; other lines in the same order. Correction button = existing protected Session 3 path (lab phrase).</td></tr>
+<tr><td><b>Reconciles to</b></td><td>Σ units_sold and Σ returned_units = parent cell (returned ÷ sold)</td><td>Σ returned_units = parent segment; sold denominator stays the cohort's (reason filters never change it)</td></tr>
+<tr><td><b>Example (expected)</b></td><td>Cropped Trousers · XL · Oct 2025–Sep 2026 → <b>40 lines</b>, 45 sold, 21 returned = 46.67% <span class="ok">✓ parent</span>; 19 lines have returns; first ID S000330</td><td>Trousers · April 2026 · Fit → <b>26 return records</b>, 26 units, on 26 sales lines <span class="ok">✓ = 26 shown in View B</span>; all Trousers April returns = 45</td></tr></table>
+<h2>Interactions</h2>
+<table><tr><th>Search</th><td>sale_line_id, order_id or return_id (exact or prefix), within the inherited scope only</td></tr>
+<tr><th>Sort</th><td>sale date (default, newest first), units, returned units, refund; stable tie-break on ID</td></tr>
+<tr><th>Bound</th><td>25 rows per page with Prev/Next and "N of M" result count; server cap 500 rows per scope (a larger scope asks to narrow the filters)</td></tr>
+<tr><th>Inherited context</th><td>period, category, product, size (+ reason/month for B) shown as read-only chips; the URL holds <code>view=records&amp;from=products|reasons</code> plus the selection</td></tr>
+<tr><th>Return path</th><td>breadcrumb and "← Back to [parent]" restore the parent view, filters and selection; browser Back works too</td></tr>
+<tr><th>States</th><td>loading · empty (scope or search) with Clear · error with Try again (keeps the last table) · narrow screen: stacked cards</td></tr>
+<tr><th>Authorization</th><td>Synthetic data with no customer identity fields (order IDs are synthetic). Read-only access through a public aggregate-style RPC; writes stay behind the server and lab phrase</td></tr></table></body></html>

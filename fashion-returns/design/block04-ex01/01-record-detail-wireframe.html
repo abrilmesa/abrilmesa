@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Level 3 record detail wireframe</title>
+<style>
+body{margin:0;background:#f7f5f2;font:13px Arial,Helvetica,sans-serif;color:#332c3c;padding:22px}
+.tag{font:700 11px Arial;letter-spacing:.08em;color:#8a6d9a;text-transform:uppercase}
+.frame{display:grid;grid-template-columns:150px 1fr;gap:0;border:2px solid #cfc3d8;border-radius:10px;overflow:hidden;background:#fff;width:1180px}
+.side{background:#332c3c;color:#fff;padding:14px;font-size:12px;line-height:2}.side b{display:block;font-size:15px;margin-bottom:8px}.side .on{background:#665078;border-radius:6px;padding:0 6px}
+.main{padding:16px 18px}.box{border:1.5px dashed #b9a3c9;border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#fcfbfd}
+.row{display:flex;gap:10px}.chip{display:inline-block;border:1px solid #b9a3c9;border-radius:999px;padding:3px 10px;margin:2px 4px 2px 0;background:#f4eff7}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid #e4dfe6;padding:5px 6px;text-align:left}th{color:#716977;font-weight:700}
+.btn{display:inline-block;border:1px solid #665078;border-radius:6px;padding:4px 10px;color:#665078;font-weight:700;margin-right:6px}
+.note{color:#9a3412;font-size:11px;font-weight:700}.ok{color:#1a7f37;font-weight:700}
+</style></head><body>
+<p class="tag">Session 2 · Block 4 · Ex 01 · Level 3 record detail — wireframe (design only, not yet built) · synthetic data</p>
+<div class="frame"><div class="side"><b>FASHION RETURNS</b>Overview 01<br>Products &amp; sizes 02<br>Return reasons 03<br>Price &amp; discount 04<br><span class="on">↳ Record detail (L3)</span></div>
+<div class="main">
+<div class="box"><span class="tag">① Breadcrumb + back</span><br>Overview / Products &amp; sizes / <b>Cropped Trousers · XL</b> / Records &nbsp; <span class="btn">← Back to Products &amp; sizes</span><span class="note">Back restores parent view, filters and selection (from URL)</span></div>
+<div class="box"><span class="tag">② Inherited scope (read-only chips)</span><br><span class="chip">Sales Oct 2025–Sep 2026</span><span class="chip">Trousers</span><span class="chip">Cropped Trousers</span><span class="chip">Size XL</span><span class="chip">Source: heatmap cell (View A)</span></div>
+<div class="box"><span class="tag">③ Reconciliation strip — records must add up to the parent metric</span><br><b>40 sales lines</b> · 45 sold · 21 returned · <b>46.67%</b> &nbsp;=&nbsp; parent heatmap cell 21 / 45 = 46.67% <span class="ok">✓</span> &nbsp;|&nbsp; showing 19 lines with returns when filtered</div>
+<div class="row">
+<div style="flex:1.6">
+<div class="box"><span class="tag">④ Toolbar</span><br>🔍 Search sale / order / return ID &nbsp; <span class="chip">Only lines with returns ☐</span> Sort: <span class="chip">Sale date ▾</span><span class="chip">Units</span><span class="chip">Returned</span> &nbsp; <b>Result count: 40 of 40</b></div>
+<div class="box"><span class="tag">⑤ Bounded table · 25 rows per page · keyboard rows</span>
+<table><tr><th>Sale line</th><th>Order</th><th>Sale date</th><th>Delivered</th><th>Units</th><th>Net price</th><th>Returned</th><th>Reason(s)</th></tr>
+<tr><td>S000330</td><td>O00…</td><td>2025-10-…</td><td>2025-10-…</td><td>1</td><td>$69.00</td><td>1</td><td>Not as expected</td></tr>
+<tr><td>S001181</td><td>O00…</td><td>2025-10-…</td><td>…</td><td>1</td><td>$69.00</td><td>1</td><td>Changed mind</td></tr>
+<tr><td>S00…</td><td>…</td><td>…</td><td>…</td><td>1</td><td>…</td><td>0</td><td>–</td></tr>
+<tr><td colspan="8">… rows 4–25 · <span class="btn">‹ Prev</span> Page 1 of 2 <span class="btn">Next ›</span></td></tr></table></div>
+</div>
+<div style="flex:1"><div class="box" style="min-height:300px"><span class="tag">⑥ Entity panel (selected sale line)</span><br><b>S000330</b> · order O00… line 1<br>Cropped Trousers (P012) · XL · list $69.00 · net $69.00 (full price)<br>Sold 2025-10-… · delivered … · window ends +30 days<br><br><b>Linked returns (return grain)</b><br>R000079 · returned … (day N after delivery) · 1 unit · Not as expected (Expectations) · refund $69.00<br><br><b>Same order, other lines</b><br>other products/sizes in O00… (shows size bracketing)<br><br><span class="btn">Copy IDs</span><span class="btn">Correct a value (protected, Session 3)</span></div></div>
+</div>
+<div class="box"><span class="tag">⑦ States</span> Loading: skeleton + "Reading records…" · Empty: "No records match — scope or search" + Clear search · Error: message + Try again, keeps last table · Narrow screen: table → stacked cards, panel opens below</div>
+</div></div></body></html>
