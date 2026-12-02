@@ -672,7 +672,7 @@ async function loadPrice(){
 const BANDS=['Full price','1–10% off','11–20% off','Over 20% off'];
 function priceView(a){
  const back=`<div class="breadcrumb"><button data-return-overview>← Back to overview</button> / Price & discount</div>`;
- if(!priceData||priceState!=='ready'){if(priceState==='idle')setTimeout(loadPrice);return `${back}<section class="card"><p role="status">${priceState==='error'?`Could not load price bands: ${esc(priceData?.error||'')}. <button class="text-button" data-view="price">Try again</button>`:'Loading price bands…'}</p></section>`;}
+ if(!priceData||priceState!=='ready'){if(priceState==='idle')setTimeout(loadPrice);return `${back}<section class="card"><p role="status">${priceState==='error'?`Could not load price bands: ${esc(priceData?.error||'')}. <button class="text-button" data-price-retry>Try again</button>`:'Loading price bands…'}</p></section>`;}
  const f=filters,rows=priceData.rows.filter(r=>r.month>=f.start&&r.month<=f.end&&(!f.category||r.category===f.category)&&(!f.product||r.product_id===f.product)&&(!f.size||r.size===f.size));
  const agg=key=>{const m=new Map();for(const r of rows){const k=key(r);const g=m.get(k)||{sold:0,returned:0,lines:0,fit:0};g.sold+=Number(r.sold);g.returned+=Number(r.returned);g.lines+=Number(r.sales_lines);g.fit+=Number(r.fit);m.set(k,g);}return m;};
  const byBand=agg(r=>r.band),byCat=agg(r=>`${r.category}|${r.band}`),t=a.totals;
@@ -701,7 +701,7 @@ function saveRecordsUrl(p){p.set('from',rec.from);if(rec.month)p.set('rmonth',re
 async function rpcPublic(fn,args){const cfg=window.FASHION_CONFIG||{};const r=await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/${fn}`,{method:'POST',cache:'no-store',headers:{apikey:cfg.publishableKey,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw Error(`Supabase HTTP ${r.status}`);return r.json();}
 function recArgs(){const f=filters,m=rec.from==='reasons'&&rec.month;return rec.from==='products'?{p_start:f.start,p_end:f.end,p_category:f.category||'',p_product:f.product||'',p_size:f.size||''}:{p_start:m?rec.month:f.start,p_end:m?rec.month:f.end,p_category:f.category||'',p_product:f.product||'',p_size:f.size||'',p_group:rec.group||'',p_code:rec.code||''};}
 const recKey=()=>rec.from+JSON.stringify(recArgs());
-async function loadRecords(){const key=recKey();if(rec.key===key&&(rec.state==='ready'||rec.state==='loading'))return;rec.key=key;rec.state='loading';rec.data=null;rec.page=1;
+async function loadRecords(){const key=recKey();if(rec.key===key&&rec.state!=='idle')return;rec.key=key;rec.state='loading';rec.data=null;rec.page=1;
  try{const d=await rpcPublic(rec.from==='products'?'fashion_explore_lines_v1':'fashion_explore_returns_v1',recArgs());if(rec.key!==key)return;rec.data=d;rec.state='ready';}
  catch(e){if(rec.key!==key)return;rec.state='error';rec.error=e.message;}
  if(view==='records'){render();if(rec.id&&!rec.entity)openEntity(rec.id);}}
@@ -715,7 +715,7 @@ function recParent(){if(rec.from==='products')return analyze(data,filters).total
 function recordsView(){
  const parentName=rec.from==='products'?'Products & sizes':'Return reasons';
  const head=`<div class="breadcrumb"><button data-return-overview>Overview</button> / <button data-explore-back>${parentName}</button> / Records</div><div class="rec-scope" aria-label="Inherited scope">${recScopeChips()}</div><p><button class="button secondary" data-explore-back>← Back to ${parentName}</button></p>`;
- if(rec.state!=='ready'||rec.key!==recKey()){if(rec.state!=='loading'||rec.key!==recKey())setTimeout(loadRecords);return `${head}<section class="card"><p role="status">${rec.state==='error'&&rec.key===recKey()?`Could not read the records (${esc(rec.error)}). <button class="text-button" data-rec-retry>Try again</button>`:'Reading records from Supabase…'}</p></section>`;}
+ if(rec.state!=='ready'||rec.key!==recKey()){if(rec.key!==recKey()||rec.state==='idle')setTimeout(loadRecords);return `${head}<section class="card"><p role="status">${rec.state==='error'&&rec.key===recKey()?`Could not read the records (${esc(rec.error)}). <button class="text-button" data-rec-retry>Try again</button>`:'Reading records from Supabase…'}</p></section>`;}
  const d=rec.data,P=recParent(),lines=rec.from==='products';
  const ok=lines?(Number(d.sold)===P.sold&&Number(d.returned)===P.returned):Number(d.returned)===P.returned;
  const strip=lines?`<b>${num(d.total_rows)} sales lines</b> · ${num(d.sold)} sold · ${num(d.returned)} returned · <b>${pct(d.sold?100*d.returned/d.sold:null)}</b> ${ok?`= parent ${num(P.returned)} / ${num(P.sold)} = ${pct(P.rate)} ✓`:`⚠ parent shows ${num(P.returned)} / ${num(P.sold)}`}`
@@ -763,3 +763,5 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='rec-q'){rec.q=e.target.value;rec.page=1;renderRecTable();}});
 document.addEventListener('change',e=>{if(e.target.id==='rec-sort'){rec.sort=e.target.value;renderRecTable();}if(e.target.id==='rec-only'){rec.only=e.target.checked;rec.page=1;renderRecTable();}});
 new MutationObserver(()=>{if(view==='records'&&$('rec-table')&&!$('rec-table').childElementCount)renderRecTable();}).observe($('content'),{childList:true});
+
+document.addEventListener('click',e=>{if(e.target.closest('[data-price-retry]')){priceState='idle';priceData=null;render();}});
