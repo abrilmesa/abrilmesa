@@ -1,0 +1,6 @@
+-- Session 2 · Block 4: read-only record explorer. Applied as migration fashion_record_explorer_v1 (see Supabase migrations).
+-- fashion_explore_lines_v1(start,end,category,product,size)       -> sales lines (View A), totals + max 500 rows
+-- fashion_explore_returns_v1(start,end,category,product,size,group,code) -> return records (View B), totals + max 500 rows
+-- fashion_explore_line_v1(sale_line_id)                             -> one line + its returns + other lines of the order; found=false if unknown
+-- All SECURITY DEFINER, STABLE, read-only, over the same cohort_context / return_detail views as fashion_dashboard_v1.
+-- Executable by anon/authenticated; synthetic data with no customer identity fields. Writes stay in fashion_update_units_sold_v1 (service_role only).
