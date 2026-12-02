@@ -42,3 +42,20 @@ Tests: `../../tests/ai-layer.local.mjs` (Groq mocked; includes chat context/tabl
 | 11 | Is the return rate good or bad? | Declines to judge ✓ |
 | 12 | Weather in Brooklyn tomorrow? | Refused ✓ |
 | 13 | Units we will sell next year? | Refused ✓ |
+
+## Memory and invented-number test (live, 2026-12-01)
+
+The test used the same history logic as the app (last 3 messages + new question), with 8 turns in one conversation. Every answer was compared with the server table:
+
+| Turn | Question | Answer | Correct value |
+|---|---|---|---|
+| 1 | Return rate for Dresses in March 2026? | 29.41% | 29.41% ✓ |
+| 2 | And in April? | Dresses April 2026, 23.42% | 23.42% ✓ |
+| 3 | And for Tops in the same month? | Tops April 2026, 13.21% | 13.21% ✓ |
+| 4 | Which product in that category has the highest return rate? | Sleeveless Top, 24.71% | 24.71% ✓ |
+| 5 | What is its refunded amount? | $2,100.00 | $2,100.00 ✓ |
+| 6 | And its fit-related share? | 58.14% | 58.14% ✓ |
+| 7 | Compare that with the whole category. | 58.14% vs Tops 53.81% | ✓ |
+| 8 | Will it go up next month? | Refused (no forecast) | ✓ |
+
+The first run called Sleeveless Top "top-selling", which is not in the data (Ribbed Top sold more). A rule now forbids descriptions that are not in the tables, and the rerun no longer adds them. Remaining limitation: product figures are whole-period only, and the chat does not always say so when the conversation is about one month.
