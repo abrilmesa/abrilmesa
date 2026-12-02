@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff;font:14px Arial,Helvetica,sans-serif;color:#332c3c;padding:24px;width:1240px}.tag{font:700 11px Arial;letter-spacing:.08em;color:#8a6d9a;text-transform:uppercase}h2{margin:6px 0 12px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #e4dfe6;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f4eff7}.ok{color:#1a7f37;font-weight:700}.bad{color:#9a3412;font-weight:700}code,pre{font:12px Menlo,monospace}pre{background:#f7f5f2;border:1px solid #e4dfe6;border-radius:6px;padding:10px;white-space:pre-wrap;margin:0}</style></head><body>
+<p class="tag">Session 2 · Block 4 · Ex 03 · KPI traced through three levels · live app + read-only SQL · 2026-12-02 · synthetic data</p>
+<h2>Unit return rate = Σ returned units ÷ Σ sold units × 100 · original sales Oct 2025–Sep 2026 · eligible 30-day window</h2>
+<table><tr><th>Level</th><th>Filters</th><th>App shows</th><th>Recalculated (all matching records, SQL on raw tables)</th><th>Difference</th></tr>
+<tr><td>1 · Overview</td><td>Trousers · all products · all sizes</td><td>688 / 2,434 = <b>28.27%</b></td><td>2,080 lines · 688 / 2,434 = 28.2662%</td><td class="ok">0 units · 0.00 pp</td></tr>
+<tr><td>2 · Products &amp; sizes (cell)</td><td>Trousers · Cropped Trousers · XL</td><td>21 / 45 = <b>46.67%</b></td><td>40 lines · 21 / 45 = 46.6667%</td><td class="ok">0 units · 0.00 pp</td></tr>
+<tr><td>3 · Records (all 40, 2 pages)</td><td>same + from=products</td><td>40 lines · 45 sold · 21 returned = 46.67% = parent ✓</td><td>Σ units_sold = 45 · Σ returned_units = 21 over all 40 lines (not only page 1)</td><td class="ok">0 · 0</td></tr>
+<tr><td>Contribution to overview</td><td>subset ÷ Trousers</td><td colspan="2">21 of 688 returned (3.05%) · 45 of 2,434 sold (1.85%). Trousers without this cell: 667 / 2,389 = 27.92%. Rates are recomputed from totals, never summed or averaged.</td><td class="ok">667+21 = 688 · 2,389+45 = 2,434</td></tr>
+<tr><td>Back through the app</td><td>Records → Back → Products (P012·XL kept) → Back to overview</td><td colspan="2">Overview restored to Trousers, no product/size: 688 / 2,434 = 28.27%</td><td class="ok">unchanged</td></tr>
+<tr><td>Discrepancy test</td><td>naive join: sales LEFT JOIN returns (not grouped first)</td><td colspan="2">50 sold / 21 returned = 42.00%: two lines have 2 return rows each, so their units count twice. The model groups returns per sale_line_id first, which prevents this.</td><td class="bad">+5 sold if done wrong</td></tr></table>
+<pre>-- query used (read-only, raw tables)
+with rl as (select sale_line_id, sum(returned_units) r from returns group by 1),          -- group returns per sales line FIRST
+x as (select s.sale_line_id, s.units_sold, coalesce(rl.r,0) ret, p.category, v.product_id, v.size
+      from sales s join variants v using(variant_id) join products p using(product_id) left join rl using(sale_line_id)
+      where s.sale_date between '2025-10-01' and '2026-09-30')
+select count(*), sum(units_sold), sum(ret), 100.0*sum(ret)/sum(units_sold) from x where category='Trousers';             -- overview
+select count(*), sum(units_sold), sum(ret), 100.0*sum(ret)/sum(units_sold) from x where product_id='P012' and size='XL'; -- subset/detail
+-- checks: 0 lines with returned > sold; 0 returns outside the delivery..+30-day window</pre></body></html>
