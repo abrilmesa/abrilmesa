@@ -1,0 +1,21 @@
+PASS | Route A: overview → Products → XL cell → records | 40 sales lines · 45 sold · 21 returned · 46.67% = parent 21 / 45 = 46.67% ✓
+PASS | Route A: Back keeps product/size selection | #view=products&comparison=prior-month&start=2025-10&end=2026-09&category=Trousers&product=P012&size=XL
+PASS | Route A: Back to overview restores starting KPI | 28.27 → 28.27
+PASS | Reset all filters → full cohort | 22.88 #view=overview&comparison=prior-month&start=2025-10&end=2026-09
+PASS | Route B: Return reasons → April/Fit → return records | 26 return records · 26 returned units = parent segment 26 ✓ · the cohort's sold denominator is unchanged
+PASS | Route B: Back restores the local evidence selection | Local evidence filter: April 2026 · Fit · 26 returned units Clear local filter Headline co
+PASS | Price & discount reconciles to overview | Reconciliation: price bands sum to 688 returned / 2,434 sold, equal to the overview totals ✓. Full price 27.93% vs disco
+PASS | Empty: record scope with no sales | No records in this scope  The selection has no sales lines. Go back and choose another segment.
+PASS | Empty: overview with no sales shows guidance, not 0% | No sales match these filters  Totals are zero; rates are N/A because there is no denominat
+PASS | Error: failed record request shows message + Try again | Could not read the records (Failed to fetch). Try again
+PASS | Retry: second request succeeds, table and reconciliation return | 40 sales lines · 45 sold · 21 returned · 46.67% = parent 21 / 45 = 46.67% ✓
+PASS | Keyboard: Tab reaches a record ID button | after 6×Tab from search: BUTTON.rec-id "S004965"
+PASS | Keyboard: Enter opens the record panel | S004965 Order O03181 · line 2 Product Cr
+PASS | Keyboard: visible focus on record ID | solid 3px rgb(146, 116, 170)
+PASS | Narrow 390px: overview has no page-level horizontal scroll | scrollWidth 390 vs 390
+PASS | Narrow 390px: products has no page-level horizontal scroll | scrollWidth 390 vs 390
+PASS | Narrow 390px: reasons has no page-level horizontal scroll | scrollWidth 390 vs 390
+PASS | Narrow 390px: price has no page-level horizontal scroll | scrollWidth 390 vs 390
+PASS | Narrow 390px: records has no page-level horizontal scroll | scrollWidth 390 vs 390
+
+19 passed, 0 failed
