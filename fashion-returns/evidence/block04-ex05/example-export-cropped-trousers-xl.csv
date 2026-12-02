@@ -1,0 +1,45 @@
+# Fashion Returns · sales lines (View A) · SYNTHETIC training data (foundation v1.1) · no customer fields
+# Scope: Sales October 2025–September 2026 · Trousers · Cropped Trousers · Size XL · From: Products & sizes (View A)
+# Totals: 40 lines · 45 sold · 21 returned · unit return rate 46.67% (parent 21/45)
+# Exported 2026-12-02T23:58:53.362Z · share link: https://abrilmesa-fashion-returns.vercel.app/#view=records&comparison=prior-month&start=2025-10&end=2026-09&category=Trousers&product=P012&size=XL&from=products
+sale_line_id,order_id,order_line_number,sale_date,delivered_date,product_id,product_name,category,size,units_sold,net_unit_price_usd,list_price_usd,returned_units,refund_usd,reasons
+S000330,O00226,1,2025-10-14,2025-10-17,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Different from description
+S000645,O00429,3,2025-11-04,2025-11-09,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Arrived damaged
+S000656,O00436,1,2026-06-07,2026-06-12,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S001053,O00693,1,2025-11-23,2025-11-26,P012,Cropped Trousers,Trousers,XL,2,69,69,1,69,Arrived damaged
+S001181,O00778,1,2025-10-03,2025-10-07,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Changed mind
+S001473,O00961,1,2026-03-24,2026-03-28,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S001674,O01086,1,2026-05-27,2026-05-31,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S001775,O01153,2,2026-01-12,2026-01-17,P012,Cropped Trousers,Trousers,XL,1,62.1,69,0,0,
+S002026,O01312,1,2026-07-09,2026-07-11,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Too large
+S002224,O01438,2,2025-11-10,2025-11-15,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Changed mind
+S002334,O01504,3,2026-04-26,2026-04-28,P012,Cropped Trousers,Trousers,XL,3,69,69,2,138,"Quality issue, Too small"
+S002423,O01561,1,2026-04-26,2026-04-30,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S002794,O01798,1,2025-11-03,2025-11-05,P012,Cropped Trousers,Trousers,XL,1,55.2,69,1,55.2,Changed mind
+S002918,O01872,1,2026-08-10,2026-08-12,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S002971,O01906,1,2026-06-04,2026-06-06,P012,Cropped Trousers,Trousers,XL,1,62.1,69,0,0,
+S003770,O02436,1,2026-04-06,2026-04-10,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S004015,O02586,1,2025-12-07,2025-12-10,P012,Cropped Trousers,Trousers,XL,1,55.2,69,1,55.2,Too large
+S004068,O02620,2,2026-05-18,2026-05-23,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Changed mind
+S004092,O02632,1,2026-04-09,2026-04-13,P012,Cropped Trousers,Trousers,XL,2,69,69,1,69,Changed mind
+S004094,O02634,1,2026-02-23,2026-02-26,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S004110,O02644,2,2026-04-26,2026-04-28,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S004268,O02739,2,2025-12-02,2025-12-04,P012,Cropped Trousers,Trousers,XL,1,62.1,69,0,0,
+S004284,O02751,2,2026-01-22,2026-01-24,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Too large
+S004352,O02800,1,2026-04-10,2026-04-14,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S004436,O02852,1,2026-07-05,2026-07-09,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S004716,O03025,1,2025-12-15,2025-12-19,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S004817,O03086,2,2026-06-27,2026-06-29,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Arrived damaged
+S004828,O03093,2,2025-12-11,2025-12-16,P012,Cropped Trousers,Trousers,XL,1,55.2,69,0,0,
+S004923,O03149,2,2026-03-02,2026-03-07,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S004926,O03150,3,2026-03-30,2026-04-03,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Too large
+S004932,O03155,1,2026-01-15,2026-01-20,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S004939,O03160,1,2026-07-03,2026-07-07,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S004965,O03181,2,2026-07-19,2026-07-21,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Changed mind
+S005269,O03374,3,2026-06-19,2026-06-23,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S005350,O03426,1,2026-02-23,2026-02-27,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Quality issue
+S005368,O03439,2,2026-04-28,2026-04-30,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S005667,O03632,1,2025-10-31,2025-11-05,P012,Cropped Trousers,Trousers,XL,1,69,69,0,0,
+S006041,O03875,1,2026-05-15,2026-05-17,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Quality issue
+S006096,O03908,1,2026-03-21,2026-03-26,P012,Cropped Trousers,Trousers,XL,1,69,69,1,69,Too large
+S006164,O03954,1,2025-12-10,2025-12-13,P012,Cropped Trousers,Trousers,XL,2,69,69,2,138,"Too large, Too small"
