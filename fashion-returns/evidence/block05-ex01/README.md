@@ -1,0 +1,9 @@
+# Session 2 · Block 5 · Ex 01: three evidence-backed insights (synthetic scenario observations)
+
+KPI: unit return rate = returned ÷ sold units (original sales cohort, 30-day window). All figures come from the live app, are re-checked with read-only SQL on 2026-12-02, and describe the generated scenario, not a real brand.
+
+1. **Overall change (overview):** Oct 2025–Mar 2026 23.46% (921/3,925) → Apr–Sep 2026 22.19% (739/3,331), −1.28 pp. Dresses −2.73 pp (26.72%→23.99%), Tops −1.36 pp (16.81%→15.45%), Trousers flat (28.24%→28.30%). Latest month Sep 2026 20.66% vs Aug 20.89%. *Challenge:* two-proportion test z = 1.29, p ≈ 0.20, so this is a possible easing, not a proven trend.
+2. **Diagnostic difference (Products & sizes / Price & discount):** Trousers 28.27% (688/2,434) vs Tops 16.19% (446/2,755), +12.08 pp (z = 10.5); Dresses 25.45%. The top 4 products by rate are all Trousers (Cropped 33.07%, Wide Leg 32.51%, Relaxed 32.28%, Linen 30.74%). *Challenge:* it holds in both halves (28.24%/28.30% vs rest 21.02%/19.15%) and in every price band (Trousers 27.93%/27.95%/32.00% vs Tops 16.70%/15.69%/12.81%); price is not the driver (0.57 pp gap).
+3. **Pattern in detail records (Return reasons → records):** fit returns lean "Too small": 492 vs 352 overall (58.3% of 844 fit returns, z = 4.8). Strongest in **Dresses: 168 vs 98 (63.2%, z = 4.3), and "Too small" exceeds "Too large" in all 5 dress sizes** (XS 24/17, S 35/19, M 44/28, L 43/21, XL 22/13). Record trail: Dresses → Too small → 168 return records = parent 168 ✓. *Challenge:* reasons are customer-selected (not measurements); per-size counts are small; Tops is weaker (55.8%, z = 1.8); Trousers 56.2%.
+
+Screenshots: `1a`/`1b` overview by half-year, `2` category gap at every price, `3` Dresses reasons with Too small selected, `4` the 168 Too small return records.
