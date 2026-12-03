@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>Fashion Returns semantic model (final)</title>
+<body style="margin:0;padding:22px;background:#fff;font:13px Arial,Helvetica,sans-serif;color:#332c3c;width:1360px">
+<style>
+.tag{font:700 11px Arial;letter-spacing:.08em;color:#8a6d9a;text-transform:uppercase;margin:0 0 4px}
+.grid{position:relative;height:640px}
+.t{position:absolute;border:2px solid #665078;border-radius:8px;background:#fff;width:230px;font-size:12px}
+.t h3{margin:0;padding:6px 9px;background:#665078;color:#fff;font-size:13px;border-radius:5px 5px 0 0}
+.t.fact h3{background:#b4572f}.t.der h3{background:#1a7f37}.t.ops h3{background:#716977}
+.t.fact{border-color:#b4572f}.t.der{border-color:#1a7f37;border-style:dashed}.t.ops{border-color:#716977;border-style:dotted}
+.t div{padding:5px 9px;line-height:1.55}.pk{font-weight:700}.fk{color:#5b3f72}.g{color:#716977;font-size:11px;border-top:1px solid #eee6f1}
+svg{position:absolute;inset:0}
+.kpi{border:1px solid #e4dfe6;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:12.5px;line-height:1.6}
+</style>
+<p class="tag">Fashion Returns · final semantic model (foundation v1.1, Supabase Postgres) · synthetic data · row counts verified 2026-12-02</p>
+<div class="grid">
+<svg width="1360" height="640"><defs><marker id="m" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#665078"/></marker></defs>
+<g stroke="#665078" stroke-width="2" fill="none" marker-end="url(#m)">
+<path d="M252,70 L338,70"/>
+<path d="M572,90 L688,200"/>
+<path d="M252,320 L688,250"/>
+<path d="M252,350 L688,290"/>
+<path d="M1125,108 L1125,166"/>
+<path d="M922,250 L1008,250"/>
+<path d="M1125,352 L1125,402"/>
+<path d="M805,352 L805,438"/>
+<path d="M1008,480 L924,480"/></g>
+<g font-size="12" fill="#332c3c" font-weight="700">
+<text x="268" y="62">1 : N</text><text x="600" y="128">1 : N</text>
+<text x="420" y="275">1 : N  (sale_date)</text><text x="420" y="338">1 : N  (delivered_date)</text>
+<text x="1135" y="142">1 : N</text><text x="930" y="242">1 : 0..3</text>
+<text x="1135" y="382">GROUP BY sale_line_id</text><text x="815" y="400">1 : 1 (eligible lines)</text><text x="928" y="470">0..1</text></g></svg>
+<div class="t" style="left:20px;top:20px"><h3>products · 24</h3><div><span class="pk">product_id PK</span><br>product_name · category<br>list_price_usd</div><div class="g">grain: one product style</div></div>
+<div class="t" style="left:340px;top:20px"><h3>variants · 120</h3><div><span class="pk">variant_id PK</span><br><span class="fk">product_id FK</span> · size</div><div class="g">grain: product × size</div></div>
+<div class="t" style="left:20px;top:270px"><h3>dates · 405</h3><div><span class="pk">date PK</span><br>month_label …</div><div class="g">role-playing: SaleDate, DeliveryDate (→ sales) and ReturnDate (→ returns.return_date)</div></div>
+<div class="t" style="left:1010px;top:0px"><h3>return_reasons · 7</h3><div><span class="pk">reason_code PK</span> · reason_label · reason_group</div></div>
+<div class="t fact" style="left:690px;top:170px"><h3>FACT sales · 6,229</h3><div><span class="pk">sale_line_id PK</span><br>order_id · line_number<br><span class="fk">variant_id FK</span><br><span class="fk">sale_date FK</span> · <span class="fk">delivered_date FK</span><br>units_sold · net_unit_price_usd</div><div class="g">grain: one delivered order line</div></div>
+<div class="t fact" style="left:1010px;top:170px"><h3>FACT returns · 1,660</h3><div><span class="pk">return_id PK</span><br><span class="fk">sale_line_id FK</span><br><span class="fk">reason_code FK</span> · return_date<br>returned_units · refund_usd</div><div class="g">grain: one return record (0–3 per line)</div></div>
+<div class="t der" style="left:1010px;top:405px"><h3>returns_by_line · 1,593</h3><div>returned_units, refund_usd, fit_returned_units per sale_line_id</div><div class="g">derived view: removes the 1:N fan-out</div></div>
+<div class="t der" style="left:690px;top:440px"><h3>sales_cohort → cohort_context · 6,229</h3><div>eligible sales LEFT JOIN returns_by_line + product, size, month labels</div><div class="g">analytical fact used by every KPI: still 1 row per sale_line_id</div></div>
+<div class="t ops" style="left:20px;top:480px"><h3>audit tables (no KPI joins)</h3><div>practice_edits · 1 row (audited sold-unit delta)<br>ai_action_log · 2 rows (Session 4 approvals)</div></div>
+</div>
+<div class="kpi"><b>KPIs (always recomputed from totals, never averaged):</b> Sold units = Σ units_sold · Returned units = Σ returned_units · <b>Unit return rate = Σ returned ÷ Σ sold × 100</b> (zero denominator → N/A) · Refunded amount = Σ refund_usd (product price only) · Fit-related share = Σ fit returned ÷ Σ returned.
+<b>Eligibility:</b> original sales Oct 2025–Sep 2026; return 1–30 days after delivery and by 9 Nov 2026. <b>Filters</b> flow dimensions → fact (period on sale date, category, product, size). Reason filters are local evidence only and never change the sold denominator. <b>Check:</b> joining raw returns to sales without grouping would inflate sold units (7,257 → 7,417 at foundation build).</div></body>
