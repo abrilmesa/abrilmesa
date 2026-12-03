@@ -4,3 +4,8 @@
 -- fashion_explore_line_v1(sale_line_id)                             -> one line + its returns + other lines of the order; found=false if unknown
 -- All SECURITY DEFINER, STABLE, read-only, over the same cohort_context / return_detail views as fashion_dashboard_v1.
 -- Executable by anon/authenticated; synthetic data with no customer identity fields. Writes stay in fashion_update_units_sold_v1 (service_role only).
+
+-- Block 4 ext06 (performance): migrations returns_sale_line_id_index + fashion_explore_lines_v1_custom_plan.
+-- create index returns_sale_line_id_idx on public.returns (sale_line_id);
+-- fashion_explore_lines_v1 rewritten in PL/pgSQL with EXECUTE format(... %L ...) so each call is planned with the real values.
+-- Same output; full-scope call 8,538 ms -> 123 ms server time.
