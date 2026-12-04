@@ -1,6 +1,8 @@
 # Fashion Returns Analytics
 
-Implemented Layout A for Block 02, Exercise 02. Entirely synthetic class data, seed 20261110. Source foundation v1.1 is frozen; this does not describe a real brand.
+I’m building this dashboard for my data visualization course to explore retail returns using synthetic sales and returns data. The project is in progress.
+
+The notes below document the original Layout A implementation for Block 02, Exercise 02. It uses the frozen v1.1 synthetic data foundation (seed 20261110) for a fictional brand.
 
 ## Data flow
 
