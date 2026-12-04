@@ -21,4 +21,4 @@ An analytics dashboard for a synthetic retail dataset that lets users trace a re
 
 An interactive earthquake explorer built from real USGS data. The app validates timestamps, coordinates, magnitude, and depth, then presents 1,871 earthquake records from the included snapshot through a filterable map, charts, and CSV export.
 
-[Project documentation](https://github.com/abrilmesa/abrilmesa/blob/main/QUAKESCOPE.md) · [Data validation and filtering](https://github.com/abrilmesa/abrilmesa/blob/main/model.js)
+**[Open the QuakeScope demo](https://hello-world-puce-two-10.vercel.app/)** · [Project documentation](https://github.com/abrilmesa/abrilmesa/blob/main/QUAKESCOPE.md) · [Data validation and filtering](https://github.com/abrilmesa/abrilmesa/blob/main/model.js)
