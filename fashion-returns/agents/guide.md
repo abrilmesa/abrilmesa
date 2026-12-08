@@ -1,6 +1,6 @@
 # Fashion Returns · Return record guide
 
-Guide version: v1 (8 Dec 2026)
+Guide version: v2 (8 Dec 2026)
 Scope: one return record from the synthetic Fashion Returns data (fictional brand).
 
 A field counts as missing when it is empty, null, or the reason code is UNK ("Not reported").
@@ -12,6 +12,7 @@ A return record is complete when it has all of these fields, in this order:
 3. return_date
 4. returned_units (greater than 0)
 5. refund_usd
+6. reason_code (a reported reason; UNK does not count)
 
 Supporting detail for R1: list the R1 fields with their values.
 
