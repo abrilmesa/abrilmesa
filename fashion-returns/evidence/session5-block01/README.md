@@ -27,5 +27,6 @@
 1. `01-app-greeting.png`: deployed app, greeting and request_id for both clicks.
 2. `02-n8n-execution-8.png`: execution #8, webhook body (project + request_id) as input and the LLM output text. Headers are collapsed and the webhook URL is hidden.
 3. `03-n8n-executions-list.png`: execution list, #8 succeeded at 18:16:07.
+4. `04-n8n-respond-to-webhook.png`: execution #8, Respond to Webhook node. Final output sent back to the app: message "Welcome to Spring Returns Audit!", project and request_id 3f08fe73-c020-471f-84f9-aa9b0b3ec604.
 
 No keys, secrets or webhook URLs in this repo or the screenshots.
