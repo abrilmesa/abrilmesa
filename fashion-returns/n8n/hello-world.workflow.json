@@ -1,0 +1,61 @@
+{
+  "name": "Fashion Returns · Hello World",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fashion-hello",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1f0c1de-0001-4c5a-9e11-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "fashion-hello"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Greet the project by its supplied name in one short sentence.\n\nProject name: {{ $json.body.project }}"
+      },
+      "id": "a1f0c1de-0002-4c5a-9e11-000000000002",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": { "temperature": 0.7, "maxTokensToSample": 400 }
+      },
+      "id": "a1f0c1de-0003-4c5a-9e11-000000000003",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [240, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { message: $json.text.trim(), project: $('Webhook').item.json.body.project, request_id: $('Webhook').item.json.body.request_id } }}",
+        "options": {}
+      },
+      "id": "a1f0c1de-0004-4c5a-9e11-000000000004",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [520, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Basic LLM Chain", "type": "main", "index": 0 }]] },
+    "Groq Chat Model": { "ai_languageModel": [[{ "node": "Basic LLM Chain", "type": "ai_languageModel", "index": 0 }]] },
+    "Basic LLM Chain": { "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1", "saveDataSuccessExecution": "all", "saveManualExecutions": true },
+  "pinData": {}
+}

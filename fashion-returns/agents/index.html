@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fashion Returns · Agents &amp; automation</title>
+<style>
+:root{--ink:#2b2833;--muted:#6b6576;--line:#e4dfe6;--accent:#332c3c;--ok:#1a7f37;--bad:#b42318;--bg:#f7f6f3}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#332c3c;color:#fff;padding:26px 20px}header .wrap,main{max-width:900px;margin:0 auto}
+header a{color:#e8dcc8}header p{margin:4px 0 0;color:#d9d2e0}h1{margin:0;font-size:26px}
+.badge{display:inline-block;background:#e8dcc8;color:#332c3c;font-weight:700;font-size:12px;padding:3px 8px;border-radius:999px;margin-bottom:10px}
+main{padding:20px}section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 6px}.muted{color:var(--muted);font-size:13px}
+form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}label{flex-basis:100%;font-weight:700;font-size:13px}
+input{flex:1 1 220px;min-width:0;font:inherit;padding:9px 10px;border:1px solid #c9c2cf;border-radius:8px}
+button{font:inherit;font-weight:700;padding:9px 16px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}button[disabled]{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible{outline:3px solid #b9a3d6;outline-offset:2px}
+#out{border-radius:8px;padding:12px 14px;min-height:48px;background:#f3f0f5}#out.ok{background:#eaf6ee;border-left:4px solid var(--ok)}#out.err{background:#fdecea;border-left:4px solid var(--bad)}
+#out .msg{font-size:18px;font-weight:700;margin:0 0 6px}code{font-family:Menlo,monospace;font-size:12.5px;background:#f1eef3;padding:1px 4px;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+td.id{font-family:Menlo,monospace;font-size:12px;word-break:break-all}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:6px 20px 28px}
+</style></head><body>
+<header><div class="wrap"><span class="badge">Synthetic training data</span><h1>Agents &amp; automation</h1><p>Session 5 · n8n. <a href="/">← Back to the dashboard</a></p></div></header>
+<main>
+<section aria-labelledby="t1"><h2 id="t1">Test connection · app → n8n → app</h2>
+<p class="muted">The button calls this app's server route <code>/api/fashion-n8n</code>. The server adds the secret header, posts the project name to the n8n webhook, and returns the greeting. The webhook URL and secret are never sent to the browser.</p>
+<form id="f"><label for="project">Project name</label><input id="project" name="project" maxlength="60" value="Fashion Returns" autocomplete="off" required><button id="go" type="submit">Test connection</button></form>
+<div id="out" role="status" aria-live="polite"><span class="muted">No request yet.</span></div>
+</section>
+<section aria-labelledby="t2"><h2 id="t2">Clicks in this session</h2>
+<p class="muted">Each click gets a unique <code>request_id</code>. n8n receives it in the webhook body and returns it, so the same ID appears in the matching n8n execution.</p>
+<table><thead><tr><th>Time</th><th>Project</th><th>Result</th><th>request_id</th></tr></thead><tbody id="log"><tr><td colspan="4" class="muted">None yet.</td></tr></tbody></table>
+</section>
+</main><footer>Fashion Returns · fictional brand, synthetic data. No keys or webhook URLs on this page.</footer>
+<script>
+const f=document.getElementById('f'),go=document.getElementById('go'),out=document.getElementById('out'),log=document.getElementById('log');const rows=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function addRow(r){rows.unshift(r);log.innerHTML=rows.map(x=>`<tr><td>${esc(x.time)}</td><td>${esc(x.project)}</td><td>${x.ok?'✓ '+esc(x.message):'✕ '+esc(x.message)}</td><td class="id">${esc(x.request_id||'—')}</td></tr>`).join('');}
+f.addEventListener('submit',async e=>{e.preventDefault();const project=f.project.value.trim();if(!project)return;go.disabled=true;go.textContent='Calling n8n…';out.className='';out.innerHTML='<span class="muted">Waiting for n8n…</span>';
+const time=new Date().toLocaleTimeString('en-US',{hour12:false});
+try{const r=await fetch('/api/fashion-n8n',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});const d=await r.json().catch(()=>({ok:false,message:'Unexpected response from the server.'}));
+if(d.ok){out.className='ok';out.innerHTML=`<p class="msg">${esc(d.message)}</p><div class="muted">Project sent: <b>${esc(d.project)}</b> · request_id <code>${esc(d.request_id)}</code> · returned by n8n: ${d.echoed_request_id===d.request_id?'✓ same ID':'not echoed'} · ${d.ms} ms</div>`;}
+else{out.className='err';out.innerHTML=`<p class="msg">Connection failed</p><div>${esc(d.message)}</div>${d.request_id?`<div class="muted">request_id <code>${esc(d.request_id)}</code></div>`:''}`;}
+addRow({time,project,ok:!!d.ok,message:d.message,request_id:d.request_id});}
+catch{out.className='err';out.innerHTML='<p class="msg">Connection failed</p><div>The app server could not be reached.</div>';addRow({time,project,ok:false,message:'Server unreachable'});}
+finally{go.disabled=false;go.textContent='Test connection';}});
+</script></body></html>
