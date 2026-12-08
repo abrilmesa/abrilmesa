@@ -13,6 +13,9 @@ A return record is complete when it has all of these fields, in this order:
 4. returned_units (greater than 0)
 5. refund_usd
 
+Supporting detail for R1: list the R1 fields with their values.
+
 ## R2 · First missing field
 If R1 is not met, report the first field from the R1 list (in the order above) that is missing.
 If R1 is met, R2 does not apply.
+Supporting detail for R2: the missing field and the value found in the record.
