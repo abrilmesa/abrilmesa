@@ -30,4 +30,4 @@
 - **MD5 check:** for each table, an MD5 of all rows (sorted, NULL → empty) equals the same MD5 computed from the CSV. So content was preserved, not just the row count.
 - **Read-only test:** `update raw.stores …` fails with `Preserve RAW. Transform in SILVER/GOLD.`
 
-Screenshot: `01-sql-row-count.png`. No keys, passwords or personal data in this repo.
+Screenshots: `01-sql-row-count.png` (SQL check), `02-vercel-landing.png` (live landing, 2×). Landing also checked at 375 px: no horizontal scroll. No keys, passwords or personal data in this repo.
