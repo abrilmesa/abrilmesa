@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IE NYC Retail · Data Quality</title>
+<style>
+:root{--ink:#2b2833;--muted:#6b6576;--line:#e4dfe6;--accent:#2f5d8a;--ok:#1a7f37;--bg:#f7f6f3}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#1f2d3d;color:#fff;padding:28px 20px}header .wrap,main{max-width:1040px;margin:0 auto}
+header p{margin:4px 0 0;color:#c9d3df}h1{margin:0;font-size:28px}.badge{display:inline-block;background:#ffd166;color:#1f2d3d;font-weight:700;font-size:12px;padding:3px 8px;border-radius:999px;margin-bottom:10px}
+main{padding:20px}section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 8px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.n{text-align:right;font-variant-numeric:tabular-nums}.ok{color:var(--ok);font-weight:700}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.slot{border:2px dashed #b8c4d1;border-radius:8px;padding:14px;color:var(--muted);min-height:96px}.slot b{display:block;color:var(--ink);margin-bottom:4px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 20px 30px}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}h1{font-size:22px}}@media(max-width:440px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="wrap"><span class="badge">Synthetic training data · seed 20261101</span><h1>IE NYC Retail · Data Quality</h1><p>Session 1 · Data Preparation. RAW data imported unchanged into Supabase. The quality dashboard will be built here in the next blocks.</p></div></header>
+<main>
+<section aria-labelledby="raw"><h2 id="raw">RAW layer · imported unchanged</h2>
+<p style="margin:0 0 8px;color:var(--muted);font-size:13px">Schema <code>raw</code>, every column TEXT (malformed values kept), no keys or constraints, edits blocked by trigger, no write grants for runtime roles. Row counts and an MD5 checksum of every table match the source CSVs (checked 8 Dec 2026).</p>
+<table><thead><tr><th>Table</th><th>Grain (to be verified)</th><th class="n">CSV rows</th><th class="n">RAW rows</th><th>Match</th></tr></thead><tbody id="rows"></tbody>
+<tfoot><tr><th>Total</th><th></th><th class="n">2,702</th><th class="n" id="tot">2,702</th><th class="ok">✓</th></tr></tfoot></table></section>
+<section aria-labelledby="next"><h2 id="next">Quality dashboard · coming next</h2><div class="grid">
+<div class="slot"><b>01 · Know your dataset</b>grain, keys and coverage per table</div>
+<div class="slot"><b>02 · Relationships &amp; integrity</b>orphan keys, duplicates, join checks</div>
+<div class="slot"><b>03 · Profile &amp; improve quality</b>missing values, invalid dates, categories, negatives</div>
+<div class="slot"><b>04 · GOLD &amp; quality dashboard</b>clean, documented tables and quality KPIs</div></div></section>
+</main><footer>Synthetic, deterministic dataset for IE NYC coursework. No real customers. No keys or credentials on this page.</footer>
+<script>
+const t=[['customers','one customer',150],['products','one product',60],['orders','one order header',600],['order_lines','one order line',1201],['payments','one payment event',600],['returns','one return event',35],['stores','one store',20],['regional_targets','month × region (verify)',36]];
+document.getElementById('rows').innerHTML=t.map(([n,g,c])=>`<tr><td><code>raw.${n}</code></td><td>${g}</td><td class="n">${c.toLocaleString('en-US')}</td><td class="n">${c.toLocaleString('en-US')}</td><td class="ok">✓</td></tr>`).join('');
+</script></body></html>
