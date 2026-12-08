@@ -1,0 +1,5 @@
+[
+  {"return_id":"R000045","sale_line_id":"S000168","product_name":"Cargo Trousers","size":"M","return_date":"2025-12-21","returned_units":1,"refund_usd":"79.00","reason_code":"UNK","reason_label":"Not reported"},
+  {"return_id":"R000049","sale_line_id":"S000194","product_name":"Shirt Dress","size":"S","return_date":"2026-01-17","returned_units":1,"refund_usd":"89.00","reason_code":"UNK","reason_label":"Not reported"},
+  {"return_id":"R000001","sale_line_id":"S000001","product_name":"Shirt Dress","size":"M","return_date":"2026-05-02","returned_units":1,"refund_usd":"89.00","reason_code":"SMALL","reason_label":"Too small"}
+]

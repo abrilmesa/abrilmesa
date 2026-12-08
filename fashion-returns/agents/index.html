@@ -17,10 +17,23 @@ button:focus-visible,input:focus-visible{outline:3px solid #b9a3d6;outline-offse
 #out .msg{font-size:18px;font-weight:700;margin:0 0 6px}code{font-family:Menlo,monospace;font-size:12.5px;background:#f1eef3;padding:1px 4px;border-radius:4px}
 table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
 td.id{font-family:Menlo,monospace;font-size:12px;word-break:break-all}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px}.box h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-family:Menlo,monospace;font-size:13px}dd.miss{color:var(--bad);font-weight:700}
+select{flex:1 1 260px;font:inherit;padding:9px 10px;border:1px solid #c9c2cf;border-radius:8px;background:#fff}
+#chk.ok{border-left:4px solid var(--ok);background:#eaf6ee}#chk.warn{border-left:4px solid #b54708;background:#fff6e5}#chk.err{border-left:4px solid var(--bad);background:#fdecea}
+.rule{display:inline-block;font-weight:700;background:#332c3c;color:#fff;border-radius:6px;padding:2px 8px;margin-right:6px}.res{font-size:18px;font-weight:700}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:6px 20px 28px}
 </style></head><body>
 <header><div class="wrap"><span class="badge">Synthetic training data</span><h1>Agents &amp; automation</h1><p>Session 5 · n8n. <a href="/">← Back to the dashboard</a></p></div></header>
 <main>
+<section aria-labelledby="t0"><h2 id="t0">Check a return record against the project guide</h2>
+<p class="muted">The n8n AI Agent reads <a href="/agents/guide.md" target="_blank" rel="noopener">the project guide</a> with a read tool on every run, applies its named rules to the selected record, and returns the rule ID, result and supporting field.</p>
+<form id="cf"><label for="rec">Return record</label><select id="rec"></select><button id="cgo" type="submit">Check with guide</button></form>
+<div class="grid"><div class="box"><h3>Selected record</h3><dl class="kv" id="sel"></dl></div>
+<div class="box" id="chk" role="status" aria-live="polite"><h3>Agent assessment</h3><div id="chkbody"><span class="muted">No check yet.</span></div></div></div>
+<table style="margin-top:14px"><thead><tr><th>Time</th><th>Record</th><th>Guide</th><th>Rule</th><th>Result</th><th>request_id</th></tr></thead><tbody id="clog"><tr><td colspan="6" class="muted">No checks yet.</td></tr></tbody></table>
+</section>
 <section aria-labelledby="t1"><h2 id="t1">Test connection · app → n8n → app</h2>
 <p class="muted">The button calls this app's server route <code>/api/fashion-n8n</code>. The server adds the secret header, posts the project name to the n8n webhook, and returns the greeting. The webhook URL and secret are never sent to the browser.</p>
 <form id="f"><label for="project">Project name</label><input id="project" name="project" maxlength="60" value="Fashion Returns" autocomplete="off" required><button id="go" type="submit">Test connection</button></form>
@@ -43,4 +56,19 @@ else{out.className='err';out.innerHTML=`<p class="msg">Connection failed</p><div
 addRow({time,project,ok:!!d.ok,message:d.message,request_id:d.request_id});}
 catch{out.className='err';out.innerHTML='<p class="msg">Connection failed</p><div>The app server could not be reached.</div>';addRow({time,project,ok:false,message:'Server unreachable'});}
 finally{go.disabled=false;go.textContent='Test connection';}});
+</script>
+<script>
+(async()=>{const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const recs=await fetch('/agents/records.json').then(r=>r.json());const rec=document.getElementById('rec'),sel=document.getElementById('sel'),cf=document.getElementById('cf'),cgo=document.getElementById('cgo'),chk=document.getElementById('chk'),body=document.getElementById('chkbody'),clog=document.getElementById('clog');const done=[];
+rec.innerHTML=recs.map(r=>`<option value="${esc(r.return_id)}">${esc(r.return_id)} · ${esc(r.product_name)} · size ${esc(r.size)} · reason ${esc(r.reason_label)}</option>`).join('');
+const show=()=>{const r=recs.find(x=>x.return_id===rec.value);sel.innerHTML=[['return_id',r.return_id],['sale_line_id',r.sale_line_id],['product',r.product_name+' · size '+r.size],['return_date',r.return_date],['returned_units',r.returned_units],['refund_usd',r.refund_usd],['reason_code',r.reason_code+' ('+r.reason_label+')']].map(([k,v])=>`<dt>${k}</dt><dd${k==='reason_code'&&r.reason_code==='UNK'?' class="miss"':''}>${esc(v)}</dd>`).join('');};
+rec.onchange=show;show();
+cf.addEventListener('submit',async e=>{e.preventDefault();cgo.disabled=true;cgo.textContent='Agent reading guide…';chk.className='box';body.innerHTML='<span class="muted">Waiting for the n8n agent…</span>';const time=new Date().toLocaleTimeString('en-US',{hour12:false}),id=rec.value;
+try{const r=await fetch('/api/fashion-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({return_id:id})});const d=await r.json().catch(()=>({ok:false,message:'Unexpected response from the server.'}));
+if(d.ok&&d.rule_id){const complete=/^complete/i.test(d.result||'');chk.className='box '+(complete?'ok':'warn');body.innerHTML=`<p style="margin:0 0 8px"><span class="rule">${esc(d.rule_id)}</span><span class="res">${esc(d.result)}</span></p><p style="margin:0 0 8px"><b>Supporting detail:</b> ${esc(d.evidence)}</p><div class="muted">Guide read by the agent: <b>${esc(d.guide_version||'not stated')}</b> · request_id <code>${esc(d.request_id)}</code> · ${d.echoed_request_id===d.request_id?'✓ same ID returned':'ID not echoed'} · ${d.ms} ms</div>`;}
+else if(d.ok){chk.className='box warn';body.innerHTML=`<p class="res" style="margin:0 0 6px">Agent answered without a rule ID</p><div>${esc(d.raw)}</div>`;}
+else{chk.className='box err';body.innerHTML=`<p class="res" style="margin:0 0 6px">Assessment unavailable</p><div>${esc(d.message)}</div>`;}
+done.unshift({time,id,v:d.guide_version,rule:d.rule_id,res:d.ok?d.result:'✕ '+d.message,rid:d.request_id});clog.innerHTML=done.map(x=>`<tr><td>${esc(x.time)}</td><td>${esc(x.id)}</td><td>${esc(x.v||'—')}</td><td>${esc(x.rule||'—')}</td><td>${esc(x.res)}</td><td class="id">${esc(x.rid||'—')}</td></tr>`).join('');}
+catch{chk.className='box err';body.innerHTML='<p class="res">Assessment unavailable</p><div>The app server could not be reached.</div>';}
+finally{cgo.disabled=false;cgo.textContent='Check with guide';}});})();
 </script></body></html>

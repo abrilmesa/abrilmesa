@@ -1,0 +1,132 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fashion-check",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b2f0c1de-0001-4c5a-9e11-000000000011",
+      "name": "Webhook · record check",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        420
+      ],
+      "webhookId": "6b1f2c3d-4e5f-4a6b-8c7d-fashioncheck01"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Supplied selection (one return record):\n{{ JSON.stringify($json.body.selection, null, 2) }}\n\nAnswer with only one JSON object, no other text:\n{\"guide_version\": \"<version line from the guide>\", \"rule_id\": \"<the rule that decides the result, e.g. R1 or R2>\", \"result\": \"Complete\" or \"Incomplete\" or \"Unavailable\", \"evidence\": \"<the field or value that supports it>\"}",
+        "options": {
+          "systemMessage": "Read the project guide using the read tool on every run. Apply its named rule to the supplied selection. Return the rule ID, the result and the field or value that supports it. If the guide cannot be read, say the assessment is unavailable."
+        }
+      },
+      "id": "b2f0c1de-0002-4c5a-9e11-000000000012",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "temperature": 0,
+          "maxTokensToSample": 800
+        }
+      },
+      "id": "b2f0c1de-0003-4c5a-9e11-000000000013",
+      "name": "Groq Chat Model (agent)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        200,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Reads the Fashion Returns project guide (Markdown). It contains the guide version and the named rules R1 and R2 for return records. Call it before every assessment.",
+        "url": "https://abrilmesa-fashion-returns.vercel.app/agents/guide.md",
+        "options": {}
+      },
+      "id": "b2f0c1de-0004-4c5a-9e11-000000000014",
+      "name": "read_project_guide",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { output: $json.output, request_id: $('Webhook · record check').item.json.body.request_id, return_id: $('Webhook · record check').item.json.body.selection.return_id } }}",
+        "options": {}
+      },
+      "id": "b2f0c1de-0005-4c5a-9e11-000000000015",
+      "name": "Respond with assessment",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        620,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook · record check": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model (agent)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_project_guide": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond with assessment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
