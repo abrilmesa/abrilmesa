@@ -1,7 +1,9 @@
-// Session 5 · Block 02: send the selected return record to an n8n AI Agent that reads /agents/guide.md with a tool
-// and returns the rule ID, result and supporting field. Reuses the Block 01 secret; the URL lives in server env vars only.
+// Session 5 · Block 03: send the selected return record to the n8n agent. The agent reads /agents/guide.md,
+// returns ready or needs_info, a Switch routes it, n8n saves the row in Supabase and answers with the saved row ID.
+// The app then reads that row separately through /api/fashion-results. Webhook URL and secret stay in server env vars.
 const crypto = require('node:crypto');
 const RECORDS = require('../agents/records.json');
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -40,18 +42,10 @@ module.exports = async function handler(req, res) {
     const ms = Date.now() - started;
     if (r.status === 401 || r.status === 403) return reply(502, { ok: false, request_id, message: 'n8n rejected the request: the header secret does not match.' });
     if (r.status === 404) return reply(502, { ok: false, request_id, message: 'n8n webhook not found: check that the workflow is published.' });
+    if (r.status === 422) return reply(502, { ok: false, request_id, message: `n8n did not save anything: ${String(data?.error || 'invalid agent result').slice(0, 300)}` });
     if (!r.ok) return reply(502, { ok: false, request_id, message: `n8n returned HTTP ${r.status}.` });
-    const raw = typeof data?.output === 'string' ? data.output.trim() : '';
-    if (!raw) return reply(502, { ok: false, request_id, message: 'n8n answered without an "output" field.' });
-    let a = null;
-    const m = raw.match(/\{[\s\S]*\}/);
-    if (m) { try { a = JSON.parse(m[0]); } catch { a = null; } }
-    const pick = k => (a && a[k] != null ? String(a[k]).slice(0, 400) : null);
-    return reply(200, {
-      ok: true, request_id, echoed_request_id: data.request_id ?? null, ms, selection,
-      rule_id: pick('rule_id'), result: pick('result'), evidence: pick('evidence'), guide_version: pick('guide_version'),
-      raw: a ? null : raw.slice(0, 800),
-    });
+    if (!UUID.test(String(data?.saved_id || ''))) return reply(502, { ok: false, request_id, message: 'n8n answered without a saved row ID.' });
+    return reply(200, { ok: true, request_id, echoed_request_id: data.request_id ?? null, saved_id: data.saved_id, branch: data.branch ?? null, ms });
   } catch (e) {
     return reply(504, { ok: false, request_id, message: e?.name === 'TimeoutError' ? 'n8n did not answer within 55 s.' : 'Could not reach n8n.' });
   }

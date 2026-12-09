@@ -1,0 +1,399 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fashion-check",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c3f0c1de-0001-4c5a-9e11-000000000021",
+      "name": "Webhook · record check",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        420
+      ],
+      "webhookId": "6b1f2c3d-4e5f-4a6b-8c7d-fashioncheck01"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Supplied selection (one return record):\n{{ JSON.stringify($json.body.selection, null, 2) }}\n\nAnswer with only one JSON object, no other text:\n{\"guide_version\": \"<version line from the guide>\", \"status\": \"ready\" or \"needs_info\", \"rule_id\": \"<the rule that decides it, R1 or R2>\", \"reason\": \"<one short sentence naming the field(s) that support it>\", \"question\": \"<needs_info only: one specific question asking for the missing field of this return_id; null when ready>\"}\nIf the guide cannot be read, answer {\"status\": \"unavailable\"}.",
+        "options": {
+          "systemMessage": "Read the project guide using the read tool on every run. Apply its named rule to the supplied selection. Return the rule ID, the result and the field or value that supports it. If the guide cannot be read, say the assessment is unavailable.\n\nThen classify the selection with the guide's Outcome section: status ready or needs_info. For needs_info, write one specific question that asks for the missing field.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "c3f0c1de-0002-4c5a-9e11-000000000022",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "temperature": 0,
+          "maxTokensToSample": 800
+        }
+      },
+      "id": "c3f0c1de-0003-4c5a-9e11-000000000023",
+      "name": "Groq Chat Model (agent)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        180,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Reads the Fashion Returns project guide (Markdown). It contains the guide version, the named rules R1 and R2 for return records and the Outcome section (ready / needs_info). Call it before every assessment.",
+        "url": "https://abrilmesa-fashion-returns.vercel.app/agents/guide.md",
+        "options": {}
+      },
+      "id": "c3f0c1de-0004-4c5a-9e11-000000000024",
+      "name": "read_project_guide",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        380,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the agent's structured answer and stop anything invalid before the Switch/save.\nconst agent = $input.first().json;\nconst body = $('Webhook · record check').first().json.body;\nconst base = { source_record_id: body.selection?.return_id ?? null, request_id: body.request_id ?? null };\nconst fail = msg => [{ json: { ...base, status: 'invalid', error: msg } }];\nconst usedTool = (agent.intermediateSteps || []).some(s => String(s?.action?.tool || '').includes('read_project_guide'));\nif (!usedTool) return fail('The guide was not read (read_project_guide did not run).');\nlet a = null;\nconst m = String(agent.output ?? '').match(/\\{[\\s\\S]*\\}/);\nif (m) { try { a = JSON.parse(m[0]); } catch (e) {} }\nif (!a) return fail('Agent output is not valid JSON.');\nconst status = String(a.status ?? '').trim();\nif (!['ready', 'needs_info'].includes(status)) return fail(`Invalid status \"${status || 'none'}\" (guide unavailable or bad output).`);\nconst rule_id = String(a.rule_id ?? '').trim();\nif (!/^R\\d+$/.test(rule_id)) return fail('Missing or invalid rule_id.');\nconst reason = String(a.reason ?? '').trim().slice(0, 500);\nif (!reason) return fail('Missing reason.');\nconst question = a.question == null ? '' : String(a.question).trim();\nif (status === 'needs_info' && !question) return fail('needs_info without a follow-up question.');\nreturn [{ json: { ...base, status, rule_id, reason,\n  question: status === 'needs_info' ? question.slice(0, 300) : null,\n  guide_version: a.guide_version ? String(a.guide_version).slice(0, 60) : null } }];"
+      },
+      "id": "c3f0c1de-0005-4c5a-9e11-000000000025",
+      "name": "Validate agent result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c0nd-0001",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "ready",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ready"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c0nd-0002",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "needs_info",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "needs_info"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "error"
+        }
+      },
+      "id": "c3f0c1de-0006-4c5a-9e11-000000000026",
+      "name": "Route by status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        780,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ source_record_id: $json.source_record_id, status: 'ready', record_kind: 'final', rule_id: $json.rule_id, reason: $json.reason, question: null, guide_version: $json.guide_version, request_id: $json.request_id }) }}",
+        "options": {}
+      },
+      "id": "c3f0c1de-0007-4c5a-9e11-000000000027",
+      "name": "Build final record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1020,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ source_record_id: $json.source_record_id, status: 'needs_info', record_kind: 'draft', rule_id: $json.rule_id, reason: $json.reason, question: $json.question, guide_version: $json.guide_version, request_id: $json.request_id }) }}",
+        "options": {}
+      },
+      "id": "c3f0c1de-0008-4c5a-9e11-000000000028",
+      "name": "Build draft with question",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1020,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ssrrxhwxgjrpminymyvs.supabase.co/rest/v1/agent_results",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "c3f0c1de-0029-4c5a-9e11-000000000029",
+      "name": "Save final (Supabase)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1240,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ssrrxhwxgjrpminymyvs.supabase.co/rest/v1/agent_results",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "c3f0c1de-0030-4c5a-9e11-000000000030",
+      "name": "Save draft (Supabase)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1240,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { saved_id: $json.id, status: $json.status, branch: $json.record_kind === 'final' ? 'ready → final record' : 'needs_info → draft', request_id: $json.request_id } }}",
+        "options": {}
+      },
+      "id": "c3f0c1de-0011-4c5a-9e11-000000000031",
+      "name": "Respond with saved ID",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1460,
+        350
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { saved: false, error: $json.error, request_id: $json.request_id } }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "c3f0c1de-0012-4c5a-9e11-000000000032",
+      "name": "Respond error (nothing saved)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        640
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook · record check": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model (agent)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_project_guide": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Validate agent result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate agent result": {
+      "main": [
+        [
+          {
+            "node": "Route by status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by status": {
+      "main": [
+        [
+          {
+            "node": "Build final record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build draft with question",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond error (nothing saved)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build final record": {
+      "main": [
+        [
+          {
+            "node": "Save final (Supabase)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build draft with question": {
+      "main": [
+        [
+          {
+            "node": "Save draft (Supabase)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save final (Supabase)": {
+      "main": [
+        [
+          {
+            "node": "Respond with saved ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save draft (Supabase)": {
+      "main": [
+        [
+          {
+            "node": "Respond with saved ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

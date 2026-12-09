@@ -23,16 +23,19 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-siz
 select{flex:1 1 260px;font:inherit;padding:9px 10px;border:1px solid #c9c2cf;border-radius:8px;background:#fff}
 #chk.ok{border-left:4px solid var(--ok);background:#eaf6ee}#chk.warn{border-left:4px solid #b54708;background:#fff6e5}#chk.err{border-left:4px solid var(--bad);background:#fdecea}
 .rule{display:inline-block;font-weight:700;background:#332c3c;color:#fff;border-radius:6px;padding:2px 8px;margin-right:6px}.res{font-size:18px;font-weight:700}
+button.small{padding:4px 10px;font-size:12px;margin-left:8px;background:#6b6576}.st{display:inline-block;font-weight:700;border-radius:999px;padding:1px 9px;font-size:12.5px}.st.ready{background:#d6efdd;color:#14532d}.st.needs_info{background:#ffe7c2;color:#7a3e00}a.rid{font-family:Menlo,monospace;font-size:12px;word-break:break-all}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:6px 20px 28px}
 </style></head><body>
 <header><div class="wrap"><span class="badge">Synthetic training data</span><h1>Agents &amp; automation</h1><p>Session 5 · n8n. <a href="/">← Back to the dashboard</a></p></div></header>
 <main>
-<section aria-labelledby="t0"><h2 id="t0">Check a return record against the project guide</h2>
-<p class="muted">The n8n AI Agent reads <a href="/agents/guide.md" target="_blank" rel="noopener">the project guide</a> with a read tool on every run, applies its named rules to the selected record, and returns the rule ID, result and supporting field.</p>
-<form id="cf"><label for="rec">Return record</label><select id="rec"></select><button id="cgo" type="submit">Check with guide</button></form>
+<section aria-labelledby="t0"><h2 id="t0">Check a return record · decide · save · read back</h2>
+<p class="muted">The n8n AI Agent reads <a href="/agents/guide.md" target="_blank" rel="noopener">the project guide</a> with a read tool, returns <code>ready</code> or <code>needs_info</code>, and a Switch routes it: <b>ready</b> saves a final record, <b>needs_info</b> saves a draft with one follow-up question. n8n answers with the saved row ID; this page then reads that row from Supabase in a separate request.</p>
+<form id="cf"><label for="rec">Return record</label><select id="rec"></select><button id="cgo" type="submit">Check &amp; save</button></form>
 <div class="grid"><div class="box"><h3>Selected record</h3><dl class="kv" id="sel"></dl></div>
-<div class="box" id="chk" role="status" aria-live="polite"><h3>Agent assessment</h3><div id="chkbody"><span class="muted">No check yet.</span></div></div></div>
-<table style="margin-top:14px"><thead><tr><th>Time</th><th>Record</th><th>Guide</th><th>Rule</th><th>Result</th><th>request_id</th></tr></thead><tbody id="clog"><tr><td colspan="6" class="muted">No checks yet.</td></tr></tbody></table>
+<div class="box" id="chk" role="status" aria-live="polite"><h3>Saved result · read from Supabase</h3><div id="chkbody"><span class="muted">No result open. Check a record or open a saved result below.</span></div></div></div>
+<h3 style="margin:18px 0 6px;font-size:15px">Saved results in Supabase <button id="refresh" type="button" class="small">Refresh list</button></h3>
+<p class="muted" style="margin:0 0 6px">The 10 most recent rows of <code>agent_results</code>. Click a row ID to reopen it; the URL keeps <code>?result=ID</code> so a reload opens the same row.</p>
+<table><thead><tr><th>Saved (UTC)</th><th>Record</th><th>Status</th><th>Rule</th><th>Question</th><th>Row ID</th></tr></thead><tbody id="clog"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody></table>
 </section>
 <section aria-labelledby="t1"><h2 id="t1">Test connection · app → n8n → app</h2>
 <p class="muted">The button calls this app's server route <code>/api/fashion-n8n</code>. The server adds the secret header, posts the project name to the n8n webhook, and returns the greeting. The webhook URL and secret are never sent to the browser.</p>
@@ -58,17 +61,28 @@ catch{out.className='err';out.innerHTML='<p class="msg">Connection failed</p><di
 finally{go.disabled=false;go.textContent='Test connection';}});
 </script>
 <script>
-(async()=>{const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const recs=await fetch('/agents/records.json').then(r=>r.json());const rec=document.getElementById('rec'),sel=document.getElementById('sel'),cf=document.getElementById('cf'),cgo=document.getElementById('cgo'),chk=document.getElementById('chk'),body=document.getElementById('chkbody'),clog=document.getElementById('clog');const done=[];
+(async()=>{const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const $=id=>document.getElementById(id);
+const recs=await fetch('/agents/records.json').then(r=>r.json());const rec=$('rec'),sel=$('sel'),cf=$('cf'),cgo=$('cgo'),chk=$('chk'),body=$('chkbody'),clog=$('clog');
 rec.innerHTML=recs.map(r=>`<option value="${esc(r.return_id)}">${esc(r.return_id)} · ${esc(r.product_name)} · size ${esc(r.size)} · reason ${esc(r.reason_label)}</option>`).join('');
 const show=()=>{const r=recs.find(x=>x.return_id===rec.value);sel.innerHTML=[['return_id',r.return_id],['sale_line_id',r.sale_line_id],['product',r.product_name+' · size '+r.size],['return_date',r.return_date],['returned_units',r.returned_units],['refund_usd',r.refund_usd],['reason_code',r.reason_code+' ('+r.reason_label+')']].map(([k,v])=>`<dt>${k}</dt><dd${k==='reason_code'&&r.reason_code==='UNK'?' class="miss"':''}>${esc(v)}</dd>`).join('');};
-rec.onchange=show;show();
-cf.addEventListener('submit',async e=>{e.preventDefault();cgo.disabled=true;cgo.textContent='Agent reading guide…';chk.className='box';body.innerHTML='<span class="muted">Waiting for the n8n agent…</span>';const time=new Date().toLocaleTimeString('en-US',{hour12:false}),id=rec.value;
-try{const r=await fetch('/api/fashion-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({return_id:id})});const d=await r.json().catch(()=>({ok:false,message:'Unexpected response from the server.'}));
-if(d.ok&&d.rule_id){const complete=/^complete/i.test(d.result||'');chk.className='box '+(complete?'ok':'warn');body.innerHTML=`<p style="margin:0 0 8px"><span class="rule">${esc(d.rule_id)}</span><span class="res">${esc(d.result)}</span></p><p style="margin:0 0 8px"><b>Supporting detail:</b> ${esc(d.evidence)}</p><div class="muted">Guide read by the agent: <b>${esc(d.guide_version||'not stated')}</b> · request_id <code>${esc(d.request_id)}</code> · ${d.echoed_request_id===d.request_id?'✓ same ID returned':'ID not echoed'} · ${d.ms} ms</div>`;}
-else if(d.ok){chk.className='box warn';body.innerHTML=`<p class="res" style="margin:0 0 6px">Agent answered without a rule ID</p><div>${esc(d.raw)}</div>`;}
-else{chk.className='box err';body.innerHTML=`<p class="res" style="margin:0 0 6px">Assessment unavailable</p><div>${esc(d.message)}</div>`;}
-done.unshift({time,id,v:d.guide_version,rule:d.rule_id,res:d.ok?d.result:'✕ '+d.message,rid:d.request_id});clog.innerHTML=done.map(x=>`<tr><td>${esc(x.time)}</td><td>${esc(x.id)}</td><td>${esc(x.v||'—')}</td><td>${esc(x.rule||'—')}</td><td>${esc(x.res)}</td><td class="id">${esc(x.rid||'—')}</td></tr>`).join('');}
-catch{chk.className='box err';body.innerHTML='<p class="res">Assessment unavailable</p><div>The app server could not be reached.</div>';}
-finally{cgo.disabled=false;cgo.textContent='Check with guide';}});})();
+rec.onchange=show;
+const when=t=>new Date(t).toISOString().replace('T',' ').slice(0,19);
+async function list(){try{const d=await fetch('/api/fashion-results').then(r=>r.json());if(!d.ok)throw 0;clog.innerHTML=d.rows.length?d.rows.map(x=>`<tr><td>${esc(when(x.created_at))}</td><td>${esc(x.source_record_id)}</td><td><span class="st ${esc(x.status)}">${esc(x.status)}</span></td><td>${esc(x.rule_id)}</td><td>${esc(x.question||'—')}</td><td><a class="rid" href="?result=${esc(x.id)}" data-open="${esc(x.id)}">${esc(x.id)}</a></td></tr>`).join(''):'<tr><td colspan="6" class="muted">No saved results yet.</td></tr>';}catch{clog.innerHTML='<tr><td colspan="6" class="muted">Could not read saved results.</td></tr>';}}
+async function openResult(id,{push=true,via=''}={}){chk.className='box';body.innerHTML='<span class="muted">Reading the saved row from Supabase…</span>';
+try{const r=await fetch('/api/fashion-results?id='+encodeURIComponent(id));const d=await r.json();if(!d.ok){chk.className='box err';body.innerHTML=`<p class="res" style="margin:0 0 6px">Result not found</p><div>${esc(d.message)}</div>`;return;}
+const x=d.row;chk.className='box '+(x.status==='ready'?'ok':'warn');
+body.innerHTML=`<p style="margin:0 0 8px"><span class="st ${esc(x.status)}" style="font-size:15px">${esc(x.status)}</span> <span class="rule" style="margin-left:6px">${esc(x.rule_id)}</span> <span class="muted">${x.record_kind==='final'?'final record':'draft'}</span></p>
+<p style="margin:0 0 8px"><b>Reason:</b> ${esc(x.reason)}</p>${x.question?`<p style="margin:0 0 8px"><b>Follow-up question:</b> ${esc(x.question)}</p>`:''}
+<div class="muted">Record <b>${esc(x.source_record_id)}</b> · guide ${esc(x.guide_version||'—')} · saved ${esc(when(x.created_at))} UTC<br>Row ID <code>${esc(x.id)}</code>${via}</div>`;
+if(rec.value!==x.source_record_id&&recs.some(q=>q.return_id===x.source_record_id)){rec.value=x.source_record_id;show();}
+if(push)history.pushState(null,'','?result='+x.id);}catch{chk.className='box err';body.innerHTML='<p class="res">Could not read the saved result.</p>';}}
+clog.addEventListener('click',e=>{const a=e.target.closest('[data-open]');if(!a)return;e.preventDefault();openResult(a.dataset.open);});
+$('refresh').onclick=list;window.addEventListener('popstate',()=>{const id=new URLSearchParams(location.search).get('result');if(id)openResult(id,{push:false});});
+cf.addEventListener('submit',async e=>{e.preventDefault();cgo.disabled=true;cgo.textContent='Agent deciding…';chk.className='box';body.innerHTML='<span class="muted">n8n agent reading the guide, routing and saving…</span>';
+try{const r=await fetch('/api/fashion-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({return_id:rec.value})});const d=await r.json().catch(()=>({ok:false,message:'Unexpected response from the server.'}));
+if(d.ok){await openResult(d.saved_id,{via:` · n8n branch <b>${esc(d.branch||'?')}</b> · request_id <code>${esc(d.request_id)}</code> ${d.echoed_request_id===d.request_id?'✓':''} · ${d.ms} ms`});await list();}
+else{chk.className='box err';body.innerHTML=`<p class="res" style="margin:0 0 6px">Nothing saved</p><div>${esc(d.message)}</div>`;}}
+catch{chk.className='box err';body.innerHTML='<p class="res">Nothing saved</p><div>The app server could not be reached.</div>';}
+finally{cgo.disabled=false;cgo.textContent='Check & save';}});
+const start=new URLSearchParams(location.search).get('result');show();list();if(start)openResult(start,{push:false,via:' · reopened from the URL after reload'});})();
 </script></body></html>

@@ -1,6 +1,6 @@
 # Fashion Returns · Return record guide
 
-Guide version: v2 (8 Dec 2026)
+Guide version: v3 (8 Dec 2026)
 Scope: one return record from the synthetic Fashion Returns data (fictional brand).
 
 A field counts as missing when it is empty, null, or the reason code is UNK ("Not reported").
@@ -20,3 +20,7 @@ Supporting detail for R1: list the R1 fields with their values.
 If R1 is not met, report the first field from the R1 list (in the order above) that is missing.
 If R1 is met, R2 does not apply.
 Supporting detail for R2: the missing field and the value found in the record.
+
+## Outcome · status for the record
+- status = ready when R1 is met (rule_id R1). The reason names the R1 fields found.
+- status = needs_info when R2 finds a missing field (rule_id R2). The reason names the missing field, and the question asks for that one field for this return_id.
