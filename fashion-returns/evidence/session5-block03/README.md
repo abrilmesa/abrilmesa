@@ -28,6 +28,16 @@ Both save nodes POST to Supabase REST with `Prefer: return=representation` and u
 **Criterion that split them:** guide v3, R1 item 6 — `reason_code` must be a reported reason; `UNK` ("Not reported") counts as missing.
 R000001 has `SMALL` (Too small) → R1 met → ready. R000045 has `UNK` → R2 reports `reason_code` as the first missing field → needs_info.
 
+## Error branch test (tool failure)
+
+To prove the third output, I took the guide offline for about a minute: I renamed `agents/guide.md` so it returned 404, then restored it in the next commit.
+Then I ran R000049 from the app.
+- n8n execution **#17**: `read_project_guide` failed (red), and the agent answered `{"status":"unavailable"}`. **Validate agent result** rejected it, and **Route by status** sent it to the `error` output. **Respond error (nothing saved)** returned 422. Neither Build nor Save node ran.
+- App: "Nothing saved · n8n did not save anything: Invalid status "unavailable" (guide unavailable or bad output)."
+- Supabase afterwards: still **2 rows**, with no row for R000049.
+
+The guide is back online (v3, HTTP 200).
+
 ## How the app reads a saved result
 
 The app does **not** display what n8n returned. It takes only `saved_id` and then makes a separate request,
@@ -48,6 +58,8 @@ A check constraint enforces the branch shape (ready ⇒ final, no question; need
 - `02-n8n-exec16-needs-info-branch.png`: execution #16, needs_info path green through Build draft with question → Save draft
 - `03-supabase-agent-results-rows.png`: both rows, read back from the live project (`verify.sql`)
 - `04-app-after-reload-needs-info.png`, `05-app-after-reload-ready.png`: app opened fresh at `?result=<id>`; values match the rows
+- `06-n8n-exec17-error-branch-nothing-saved.png`: execution #17, read tool failed → error output → Respond error, no save nodes ran
+- `07-app-error-nothing-saved.png`: the app shows "Nothing saved" and the list still has only the two rows
 - Workflow nodes (no secrets): `../../n8n/record-decision.nodes.json` · App routes: `../../api/fashion-check.js`, `../../api/fashion-results.js`
 
 ## Limits
