@@ -27,3 +27,5 @@ The first 8 orphan lines are normal-looking sales: quantity 1–5, prices 24.50�
 - LEFT JOIN `products`, and show category = **"Unknown product (not in catalogue)"** instead of dropping the lines.
 - Add a flag `product_missing` and count it as a quality KPI.
 - **No replacement values are invented** (no guessed category or cost). The open question for the business: are P955–P979 discontinued products, or a catalogue load that was never received?
+
+Screenshots: `01-sql-orphan-check-product_id.png` and `02-sql-orphan-examples.png` (Supabase SQL Editor, account header cropped out) · `03-quality-orphans-section.png` (live page). Queries: `verify.sql`.
