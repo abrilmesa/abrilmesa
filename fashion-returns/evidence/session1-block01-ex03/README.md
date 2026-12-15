@@ -27,4 +27,6 @@ The drill-down (query 2 in `verify.sql`) explains them:
 
 For the other tables, 0 missing and 0 duplicates supports the proposed grain. Uniqueness alone does not prove meaning, so the descriptions remain *assumptions* based on names and the dictionary.
 
+Live section on /quality/: `02-quality-grain-keys.png`.
+
 The SQL screenshot crops out the dashboard header because it shows the account email. Queries: `verify.sql`.
