@@ -47,8 +47,22 @@ section{overflow-x:auto}@media(max-width:560px){main{padding:12px}section{paddin
 </tbody></table>
 <p style="margin:10px 0 0"><b>Rule 1 · order_date → DATE.</b> Trim, accept only YYYY-MM-DD that PostgreSQL validates; otherwise NULL + status flag, keeping the raw text. No format guessing, because a wrong guess moves orders between months. Dry run: 575 ok, 25 flagged.</p>
 <p style="margin:6px 0 0"><b>Rule 2 · discount_pct → fraction 0 ≤ x &lt; 1.</b> 1.5 is ambiguous (150 % is impossible; 1.5 % is a guess), so flag it as out_of_range, keep the raw value, and leave it out of net revenue until the business confirms. Dry run: 1,176 ok, 25 flagged.</p></section>
+<section aria-labelledby="grain"><h2 id="grain">01 · Grain &amp; keys</h2>
+<p style="margin:0 0 8px;color:var(--muted);font-size:13px">What one row represents and which columns should identify it. Each key tested for missing values and duplicates with SELECT-only SQL, 15 Dec 2026. A column named *_id was not assumed to be unique.</p>
+<table><thead><tr><th>Table</th><th>One row = …</th><th>Proposed key</th><th class="n">Missing</th><th class="n">Dup.</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>customers</code></td><td>one customer</td><td><code>customer_id</code></td><td class="n">0</td><td class="n">0</td><td class="ok">✓</td></tr>
+<tr><td><code>products</code></td><td>one catalogue product</td><td><code>product_id</code></td><td class="n">0</td><td class="n">0</td><td class="ok">✓</td></tr>
+<tr><td><code>orders</code></td><td>one order header (sale)</td><td><code>order_id</code></td><td class="n">0</td><td class="n">0</td><td class="ok">✓</td></tr>
+<tr><td><code>order_lines</code></td><td>one product line in an order</td><td><code>line_id</code></td><td class="n">0</td><td class="n"><b>12</b></td><td><b style="color:#b42318">✗ exact copies</b></td></tr>
+<tr><td><code>order_lines</code></td><td><i>alternative tested</i></td><td><code>order_id + product_id</code></td><td class="n">0</td><td class="n"><b>24</b></td><td>rejected</td></tr>
+<tr><td><code>payments</code></td><td>one payment event (1 per order)</td><td><code>payment_id</code></td><td class="n">0</td><td class="n">0</td><td class="ok">✓</td></tr>
+<tr><td><code>returns</code></td><td>one return event</td><td><code>return_id</code></td><td class="n">0</td><td class="n">0</td><td class="ok">✓</td></tr>
+<tr><td><code>stores</code></td><td>one store</td><td><code>store_id</code></td><td class="n">0</td><td class="n">0</td><td class="ok">✓</td></tr>
+<tr><td><code>regional_targets</code></td><td>one target per region per month</td><td><code>month + region</code></td><td class="n">0</td><td class="n">0</td><td class="ok">✓</td></tr>
+</tbody></table>
+<p style="margin:10px 0 0"><b>order_lines contradicts its grain.</b> 12 line_ids appear twice, and both copies are identical in every column (0 conflicting): an exact double load, not two different lines. The grain stays "one line per line_id"; SILVER will keep one copy and report the 12 removed rows. order_id + product_id is not a key: after removing the copies, 12 orders still have the same product on two separate lines, which is legitimate.</p></section>
 <section aria-labelledby="next"><h2 id="next">Quality dashboard · coming next</h2><div class="grid">
-<div class="slot" style="border-style:solid;border-color:#1a7f37"><b>01 · Know your dataset ✓</b><a href="#map">Dataset map</a> and <a href="#types">types review</a> above</div>
+<div class="slot" style="border-style:solid;border-color:#1a7f37"><b>01 · Know your dataset ✓</b><a href="#map">Dataset map</a> · <a href="#types">types</a> · <a href="#grain">grain &amp; keys</a> above</div>
 <div class="slot"><b>02 · Relationships &amp; integrity</b>orphan keys, duplicates, join checks</div>
 <div class="slot"><b>03 · Profile &amp; improve quality</b>missing values, invalid dates, categories, negatives</div>
 <div class="slot"><b>04 · GOLD &amp; quality dashboard</b>clean, documented tables and quality KPIs</div></div></section>
