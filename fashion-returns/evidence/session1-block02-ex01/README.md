@@ -27,4 +27,4 @@ Live diagram: https://abrilmesa-fashion-returns.vercel.app/quality/#model
 - **Unmatched references:** **25 orders** carry 25 different ids, **C9000–C9024**, outside the customer range C0001–C0150. They are not typos or format problems; the customers simply do not exist in the master table. In the other direction, 4 customers have no orders, which is normal for a 1:N relationship.
 - **Decision:** the cardinality is confirmed, but the relationship is **not complete**. An INNER JOIN would silently drop 25 orders (4.2 %). SILVER should use a LEFT JOIN, flag `customer_missing`, and keep the orders.
 
-Screenshot `01-sql-cardinality-both-sides.png` comes from the Supabase SQL Editor, with the header (account email) cropped out. Queries: `verify.sql`.
+Screenshots: `02-quality-relationship-diagram.png`, `03-quality-cardinality-table.png` (live page); `01-sql-cardinality-both-sides.png` comes from the Supabase SQL Editor, with the header (account email) cropped out. Queries: `verify.sql`.
