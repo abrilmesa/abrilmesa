@@ -30,5 +30,7 @@ The query lists every return whose order is **not** `Completed` **or** whose ref
 
 ## Limits of the check
 - The data has **no cancellation date** and no refund-payment record. I cannot tell whether the order was cancelled before or after the return, or whether the 399.40 was really paid out.
-- `refund_share` uses the order-line value after removing exact duplicates. The one Completed order with share −2.00 has the anomalous −1 / 1.5 lines from Ex02, so it is not a refund > payment case (payment reconciles at 0.39).
+- `refund_share` uses the order-line value after removing exact duplicates. The one Completed order with share −2.00 has the anomalous −1 / 1.5 lines from Ex02, and it is not a refund > payment case: its refund is 0.39 of the amount paid.
 - Only 35 returns exist, so a 2-record counterexample is 5.7 % of returns. The conclusion is about the rule (it does not always hold), not about how frequent the problem is.
+
+Screenshots: `01-sql-counterexample-records.png` (query + the 2 returned records, SQL Editor; header with the account email cropped out) · `02-quality-revised-claim.png` (live page). Queries: `verify.sql`.
