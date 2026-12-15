@@ -1,0 +1,201 @@
+order_id,customer_id,channel,shipping_region,order_date_raw,resolved_store_id,candidate_store_count,candidate_store_ids,candidate_store_types,reason
+O00001,C9000,Store,South,2026-02-16,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00004,C9003,Store,Northeast,2026-01-01,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00007,C9006,Store,West,2026-06-16,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00010,C9009,Store,Midwest,2026-04-05,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00013,C9012,Store,South,2026-04-02,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00016,C9015,Store,Northeast,2026-08-29,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00019,C9018,Store,West,2026-09-18,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00022,C9021,Store,Midwest,2026-04-03,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00025,C9024,Store,South,2026-02-04,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00028,C0032,Store,Northeast,not-a-date,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00031,C0105,Store,West,not-a-date,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00034,C0139,Store,Midwest,not-a-date,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00037,C0148,Store,South,not-a-date,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00040,C0017,Store,Northeast,not-a-date,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00043,C0039,Store,West,not-a-date,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00046,C0033,Store,Midwest,not-a-date,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00049,C0031,Store,South,not-a-date,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00052,C0014,Store,Northeast,2026-07-13,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00055,C0122,Store,West,2026-05-09,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00058,C0063,Store,Midwest,2026-08-27,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00061,C0040,Store,South,2026-06-11,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00064,C0142,Store,Northeast,2026-02-15,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00067,C0109,Store,West,2026-04-05,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00070,C0055,Store,Midwest,2026-01-16,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00073,C0090,Store,South,2026-02-27,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00076,C0084,Store,Northeast,2026-08-16,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00079,C0090,Store,West,2026-02-20,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00082,C0042,Store,Midwest,2026-06-23,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00085,C0059,Store,South,2026-01-11,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00088,C0076,Store,Northeast,2026-04-18,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00091,C0080,Store,West,2026-06-07,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00094,C0040,Store,Midwest,2026-03-20,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00097,C0082,Store,South,2026-07-26,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00100,C0003,Store,Northeast,2026-07-23,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00103,C0020,Store,West,2026-05-07,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00106,C0019,Store,Midwest,2026-02-16,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00109,C0073,Store,South,2026-03-11,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00112,C0115,Store,Northeast,2026-06-24,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00115,C0108,Store,West,2026-01-26,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00118,C0001,Store,Midwest,2026-09-20,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00121,C0026,Store,South,2026-04-30,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00124,C0087,Store,Northeast,2026-05-21,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00127,C0096,Store,West,2026-08-28,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00130,C0102,Store,Midwest,2026-05-25,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00133,C0107,Store,South,2026-02-16,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00136,C0137,Store,Northeast,2026-04-20,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00139,C0048,Store,West,2026-05-29,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00142,C0123,Store,Midwest,2026-08-10,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00145,C0079,Store,South,2026-07-18,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00148,C0085,Store,Northeast,2026-02-13,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00151,C0058,Store,West,2026-04-07,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00154,C0033,Store,Midwest,2026-05-23,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00157,C0102,Store,South,2026-03-14,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00160,C0055,Store,Northeast,2026-02-06,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00163,C0140,Store,West,2026-01-17,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00166,C0003,Store,Midwest,2026-03-18,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00169,C0042,Store,South,2026-02-01,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00172,C0112,Store,Northeast,2026-07-25,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00175,C0131,Store,West,2026-07-27,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00178,C0136,Store,Midwest,2026-04-11,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00181,C0119,Store,South,2026-05-14,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00184,C0124,Store,Northeast,2026-08-26,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00187,C0044,Store,West,2026-07-14,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00190,C0122,Store,Midwest,2026-07-23,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00193,C0012,Store,South,2026-03-09,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00196,C0131,Store,Northeast,2026-04-04,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00199,C0076,Store,West,2026-03-14,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00202,C0088,Store,Midwest,2026-08-30,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00205,C0106,Store,South,2026-08-04,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00208,C0079,Store,Northeast,2026-06-22,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00211,C0041,Store,West,2026-05-16,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00214,C0147,Store,Midwest,2026-05-23,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00217,C0089,Store,South,2026-09-06,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00220,C0025,Store,Northeast,2026-05-08,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00223,C0032,Store,West,2026-05-30,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00226,C0036,Store,Midwest,2026-05-11,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00229,C0039,Store,South,2026-02-01,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00232,C0021,Store,Northeast,2026-02-23,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00235,C0060,Store,West,2026-05-19,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00238,C0104,Store,Midwest,2026-03-23,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00241,C0132,Store,South,2026-04-13,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00244,C0089,Store,Northeast,2026-02-17,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00247,C0014,Store,West,2026-09-11,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00250,C0020,Store,Midwest,2026-06-20,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00253,C0135,Store,South,2026-03-03,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00256,C0121,Store,Northeast,2026-05-11,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00259,C0137,Store,West,2026-02-10,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00262,C0101,Store,Midwest,2026-03-17,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00265,C0014,Store,South,2026-09-24,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00268,C0002,Store,Northeast,2026-06-02,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00271,C0011,Store,West,2026-01-23,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00274,C0114,Store,Midwest,2026-09-24,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00277,C0150,Store,South,2026-02-09,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00280,C0112,Store,Northeast,2026-06-18,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00283,C0036,Store,West,2026-03-28,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00286,C0080,Store,Midwest,2026-06-17,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00289,C0106,Store,South,2026-09-22,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00292,C0026,Store,Northeast,2026-02-07,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00295,C0048,Store,West,2026-09-23,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00298,C0078,Store,Midwest,2026-03-13,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00301,C0036,Store,South,2026-06-23,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00304,C0057,Store,Northeast,2026-08-03,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00307,C0034,Store,West,2026-04-10,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00310,C0033,Store,Midwest,2026-01-09,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00313,C0027,Store,South,2026-07-03,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00316,C0015,Store,Northeast,2026-07-06,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00319,C0071,Store,West,2026-05-03,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00322,C0043,Store,Midwest,2026-08-06,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00325,C0121,Store,South,2026-06-26,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00328,C0099,Store,Northeast,2026-05-29,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00331,C0148,Store,West,2026-02-03,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00334,C0110,Store,Midwest,2026-08-14,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00337,C0104,Store,South,2026-08-03,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00340,C0084,Store,Northeast,2026-05-28,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00343,C0009,Store,West,2026-08-05,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00346,C0131,Store,Midwest,2026-04-18,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00349,C0147,Store,South,2026-01-06,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00352,C0131,Store,Northeast,2026-03-30,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00355,C0086,Store,West,2026-02-10,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00358,C0072,Store,Midwest,2026-07-14,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00361,C0145,Store,South,2026-09-05,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00364,C0058,Store,Northeast,2026-07-02,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00367,C0034,Store,West,2026-02-24,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00370,C0045,Store,Midwest,2026-08-26,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00373,C0117,Store,South,2026-06-18,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00376,C0121,Store,Northeast,2026-06-11,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00379,C0141,Store,West,2026-06-06,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00382,C0086,Store,Midwest,2026-06-30,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00385,C0096,Store,South,2026-03-24,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00388,C0053,Store,Northeast,2026-03-24,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00391,C0120,Store,West,2026-05-18,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00394,C0135,Store,Midwest,2026-01-15,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00397,C0086,Store,South,2026-07-01,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00400,C0032,Store,Northeast,2026-05-31,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00403,C0017,Store,West,2026-04-13,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00406,C0059,Store,Midwest,2026-09-05,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00409,C0094,Store,South,2026-04-05,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00412,C0072,Store,Northeast,2026-01-25,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00415,C0114,Store,West,2026-05-30,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00418,C0005,Store,Midwest,2026-01-13,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00421,C0134,Store,South,2026-01-06,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00424,C0055,Store,Northeast,2026-06-10,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00427,C0028,Store,West,2026-04-12,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00430,C0026,Store,Midwest,2026-09-20,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00433,C0116,Store,South,2026-08-13,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00436,C0044,Store,Northeast,2026-02-12,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00439,C0087,Store,West,2026-02-06,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00442,C0098,Store,Midwest,2026-02-09,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00445,C0145,Store,South,2026-04-20,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00448,C0006,Store,Northeast,2026-04-26,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00451,C0012,Store,West,2026-07-15,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00454,C0031,Store,Midwest,2026-08-27,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00457,C0136,Store,South,2026-05-13,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00460,C0019,Store,Northeast,2026-06-26,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00463,C0058,Store,West,2026-08-10,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00466,C0126,Store,Midwest,2026-07-30,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00469,C0044,Store,South,2026-08-06,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00472,C0013,Store,Northeast,2026-03-12,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00475,C0139,Store,West,2026-09-02,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00478,C0037,Store,Midwest,2026-02-01,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00481,C0056,Store,South,2026-08-02,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00484,C0063,Store,Northeast,2026-04-29,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00487,C0067,Store,West,2026-07-10,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00490,C0013,Store,Midwest,2026-06-26,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00493,C0013,Store,South,2026-07-09,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00496,C0127,Store,Northeast,2026-07-23,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00499,C0080,Store,West,2026-02-25,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00502,C0143,Store,Midwest,2026-09-01,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00505,C0003,Store,South,2026-08-22,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00508,C0129,Store,Northeast,2026-04-29,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00511,C0137,Store,West,2026-06-25,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00514,C0085,Store,Midwest,2026-06-20,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00517,C0146,Store,South,2026-04-28,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00520,C0016,Store,Northeast,2026-08-05,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00523,C0026,Store,West,2026-02-21,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00526,C0102,Store,Midwest,2026-02-26,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00529,C0108,Store,South,2026-06-14,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00532,C0021,Store,Northeast,2026-07-07,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00535,C0064,Store,West,2026-07-10,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00538,C0106,Store,Midwest,2026-01-07,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00541,C0002,Store,South,2026-03-27,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00544,C0145,Store,Northeast,2026-06-29,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00547,C0021,Store,West,2026-07-07,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00550,C0026,Store,Midwest,2026-05-18,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00553,C0109,Store,South,2026-08-10,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00556,C0127,Store,Northeast,2026-07-23,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00559,C0068,Store,West,2026-08-10,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00562,C0060,Store,Midwest,2026-02-14,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00565,C0003,Store,South,2026-04-12,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00568,C0040,Store,Northeast,2026-02-23,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00571,C0052,Store,West,2026-01-31,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00574,C0103,Store,Midwest,2026-09-15,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00577,C0109,Store,South,2026-06-27,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00580,C0140,Store,Northeast,2026-07-03,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00583,C0105,Store,West,2026-03-24,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00586,C0123,Store,Midwest,2026-05-12,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00589,C0114,Store,South,2026-06-01,,5,"S001,S005,S009,S013,S017",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00592,C0096,Store,Northeast,2026-06-30,,5,"S004,S008,S012,S016,S020",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
+O00595,C0149,Store,West,2026-05-19,,5,"S003,S007,S011,S015,S019",Retail,NO_STORE_KEY: orders has no store_id; region matches 5 stores — region join would invent a match
+O00598,C0147,Store,Midwest,2026-07-25,,5,"S002,S006,S010,S014,S018",Distribution,"NO_STORE_KEY: orders has no store_id; region matches 5 stores, all Distribution (no retail store in region) — region join would invent a match"
