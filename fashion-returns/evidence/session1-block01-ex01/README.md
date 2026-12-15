@@ -39,4 +39,4 @@ Both match the map, the dataset README and the CSVs. The screenshots crop out th
 
 These belong to Block 02 (relationships and integrity) and Block 03 (profiling).
 
-Queries: `verify.sql`.
+Screenshot of the live map: `03-quality-dataset-map.png`. Queries: `verify.sql`.
