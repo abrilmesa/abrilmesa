@@ -1,0 +1,601 @@
+order_id,customer_id,channel,order_status,shipping_region,order_date,customer_region,payment_amount,payment_status,lines_value
+O00001,C9000,Store,Completed,South,2026-02-16,,176.5,Captured,-106.00
+O00002,C9001,Partner,Completed,Midwest,2026-05-21,,457.5,Captured,-110.00
+O00003,C9002,Online,Completed,West,2026-09-08,,472.5,Captured,-91.00
+O00004,C9003,Store,Completed,Northeast,2026-01-01,,647.5,Captured,-157.50
+O00005,C9004,Partner,Completed,South,2026-02-22,,218.5,Captured,-100.50
+O00006,C9005,Online,Completed,Midwest,2026-02-25,,404.5,Captured,-129.00
+O00007,C9006,Store,Completed,West,2026-06-16,,332.5,Captured,-157.50
+O00008,C9007,Partner,Completed,Northeast,2026-07-31,,935.5,Captured,-229.50
+O00009,C9008,Online,Completed,South,2026-09-22,,665.5,Captured,-220.05
+O00010,C9009,Store,Completed,Midwest,2026-04-05,,840.5,Captured,-330.00
+O00011,C9010,Partner,Completed,West,2026-09-07,,438.5,Captured,-311.00
+O00012,C9011,Online,Completed,Northeast,2026-03-18,,609.5,Captured,-148.00
+O00013,C9012,Store,Cancelled,South,2026-04-02,,17.5,Pending,-235.00
+O00014,C9013,Partner,Completed,Midwest,2026-08-02,,199.5,Captured,-91.00
+O00015,C9014,Online,Completed,West,2026-05-10,,417.0,Captured,-168.50
+O00016,C9015,Store,Completed,Northeast,2026-08-29,,70.5,Captured,-53.00
+O00017,C9016,Partner,Completed,South,2026-07-17,,805.0,Captured,-157.50
+O00018,C9017,Online,Completed,Midwest,2026-08-12,,850.9,Captured,-499.40
+O00019,C9018,Store,Completed,West,2026-09-18,,615.0,Captured,-298.75
+O00020,C9019,Partner,Completed,Northeast,2026-02-11,,649.0,Captured,-315.75
+O00021,C9020,Online,Completed,South,2026-05-20,,757.5,Captured,-370.00
+O00022,C9021,Store,Completed,Midwest,2026-04-03,,439.0,Captured,-210.75
+O00023,C9022,Partner,Completed,West,2026-09-20,,608.5,Captured,-304.25
+O00024,C9023,Online,Completed,Northeast,2026-08-05,,1007.5,Captured,-503.75
+O00025,C9024,Store,Completed,South,2026-02-04,,250.0,Captured,-125.00
+O00026,C0010,Partner,Cancelled,Midwest,not-a-date,"N. East",0,Pending,-51.75
+O00027,C0038,Online,Completed,West,not-a-date,"Midwest",555.3,Captured,-308.50
+O00028,C0032,Store,Completed,Northeast,not-a-date,"Northeast",551.5,Captured,-275.75
+O00029,C0125,Partner,Completed,South,not-a-date,"South",307.0,Captured,-153.50
+O00030,C0099,Online,Completed,Midwest,not-a-date,"West",573.0,Captured,573.00
+O00031,C0105,Store,Completed,West,not-a-date,"South",122.5,Captured,122.50
+O00032,C0133,Partner,Completed,Northeast,not-a-date,"South",282.5,Captured,282.50
+O00033,C0147,Online,Completed,South,not-a-date,"West",767.5,Captured,767.50
+O00034,C0139,Store,Completed,Midwest,not-a-date,"West",62.5,Captured,62.50
+O00035,C0130,Partner,Completed,West,not-a-date,"Midwest",273.0,Captured,273.00
+O00036,C0124,Online,Completed,Northeast,not-a-date,"Northeast",928.8,Captured,928.80
+O00037,C0148,Store,Completed,South,not-a-date,"Northeast",386.0,Captured,386.00
+O00038,C0107,Partner,Completed,Midwest,not-a-date,"West",437.5,Captured,437.50
+O00039,C0086,Online,Cancelled,West,not-a-date,"Midwest",0,Pending,789.00
+O00040,C0017,Store,Completed,Northeast,not-a-date,"north east",265.0,Captured,265.00
+O00041,C0041,Partner,Completed,South,not-a-date,"South",421.0,Captured,421.00
+O00042,C0084,Online,Completed,Midwest,not-a-date,"Northeast",375.0,Captured,375.00
+O00043,C0039,Store,Completed,West,not-a-date,"West",452.5,Captured,687.50
+O00044,C0147,Partner,Completed,Northeast,not-a-date,"West",660.0,Captured,1320.00
+O00045,C0105,Online,Completed,South,not-a-date,"South",945.9,Captured,1891.80
+O00046,C0033,Store,Completed,Midwest,not-a-date,"South",489.0,Captured,978.00
+O00047,C0054,Partner,Completed,West,not-a-date,"Midwest",612.5,Captured,1225.00
+O00048,C0048,Online,Completed,Northeast,not-a-date,"Northeast",524.5,Captured,524.50
+O00049,C0031,Store,Completed,South,not-a-date,"West",736.0,Captured,736.00
+O00050,C0141,Partner,Completed,Midwest,not-a-date,"South",73.5,Captured,73.50
+O00051,C0138,Online,Completed,West,2026-08-14,"Midwest",550.0,Captured,550.00
+O00052,C0014,Store,Cancelled,Northeast,2026-07-13,"N. East",0,Pending,554.00
+O00053,C0133,Partner,Completed,South,2026-02-24,"South",339.5,Captured,339.50
+O00054,C0021,Online,Completed,Midwest,2026-07-06,"north east",559.8,Captured,559.80
+O00055,C0122,Store,Completed,West,2026-05-09,"Midwest",994.0,Captured,994.00
+O00056,C0126,Partner,Completed,Northeast,2026-07-31,"Midwest",227.0,Captured,227.00
+O00057,C0120,Online,Completed,South,2026-08-21,"Northeast",440.0,Captured,440.00
+O00058,C0063,Store,Completed,Midwest,2026-08-27,"West",216.0,Captured,216.00
+O00059,C0126,Partner,Completed,West,2026-03-24,"Midwest",1184.0,Captured,1184.00
+O00060,C0130,Online,Completed,Northeast,2026-07-18,"Midwest",656.0,Captured,656.00
+O00061,C0040,Store,Completed,South,2026-06-11,"Northeast",15.0,Captured,15.00
+O00062,C0145,Partner,Completed,Midwest,2026-08-01,"South",1181.5,Captured,1181.50
+O00063,C0010,Online,Completed,West,2026-09-14,"N. East",361.8,Captured,361.80
+O00064,C0142,Store,Completed,Northeast,2026-02-15,"Midwest",740.5,Captured,740.50
+O00065,C0097,Partner,Cancelled,South,2026-04-02,"South",0,Pending,597.50
+O00066,C0053,Online,Completed,Midwest,2026-08-22,"South",312.5,Captured,312.50
+O00067,C0109,Store,Completed,West,2026-04-05,"South",360.0,Captured,360.00
+O00068,C0115,Partner,Completed,Northeast,2026-01-22,"West",509.5,Captured,509.50
+O00069,C0132,Online,Completed,South,2026-04-12,"Northeast",809.5,Captured,809.50
+O00070,C0055,Store,Completed,Midwest,2026-01-16,"West",81.5,Captured,81.50
+O00071,C0098,Partner,Completed,West,2026-07-27,"Midwest",900.5,Captured,900.50
+O00072,C0095,Online,Completed,Northeast,2026-08-25,"West",866.7,Captured,866.70
+O00073,C0090,Store,Completed,South,2026-02-27,"Midwest",618.0,Captured,618.00
+O00074,C0089,Partner,Completed,Midwest,2026-05-06,"South",301.5,Captured,301.50
+O00075,C0134,Online,Completed,West,2026-02-28,"Midwest",535.0,Captured,535.00
+O00076,C0084,Store,Completed,Northeast,2026-08-16,"Northeast",500.0,Captured,500.00
+O00077,C0069,Partner,Completed,South,2026-03-09,"South",536.5,Captured,536.50
+O00078,C0059,Online,Cancelled,Midwest,2026-02-09,"West",0,Pending,333.00
+O00079,C0090,Store,Completed,West,2026-02-20,"Midwest",645.0,Captured,645.00
+O00080,C0040,Partner,Completed,Northeast,2026-09-21,"Northeast",918.0,Captured,918.00
+O00081,C0142,Online,Completed,South,2026-06-08,"Midwest",249.3,Captured,249.30
+O00082,C0042,Store,Completed,Midwest,2026-06-23,"Midwest",918.0,Captured,918.00
+O00083,C0035,Partner,Completed,West,2026-03-09,"West",606.0,Captured,606.00
+O00084,C0052,Online,Completed,Northeast,2026-09-11,"Northeast",223.0,Captured,223.00
+O00085,C0059,Store,Completed,South,2026-01-11,"West",75.0,Captured,75.00
+O00086,C0113,Partner,Completed,Midwest,2026-02-24,"South",330.0,Captured,330.00
+O00087,C0012,Online,Completed,West,2026-08-19,"N. East",691.5,Captured,691.50
+O00088,C0076,Store,Completed,Northeast,2026-04-18,"Northeast",379.0,Captured,379.00
+O00089,C0013,Partner,Completed,South,2026-04-14,"north east",748.5,Captured,748.50
+O00090,C0022,Online,Completed,Midwest,2026-06-18,"N. East",552.6,Captured,552.60
+O00091,C0080,Store,Cancelled,West,2026-06-07,"Northeast",0,Pending,334.00
+O00092,C0143,Partner,Completed,Northeast,2026-01-15,"West",269.0,Captured,269.00
+O00093,C0028,Online,Completed,South,2026-08-18,"Northeast",1173.5,Captured,1173.50
+O00094,C0040,Store,Completed,Midwest,2026-03-20,"Northeast",580.0,Captured,580.00
+O00095,C0049,Partner,Completed,West,2026-02-19,"South",24.5,Captured,24.50
+O00096,C0005,Online,Completed,Northeast,2026-06-17,"north east",1382.5,Captured,1382.50
+O00097,C0082,Store,Completed,South,2026-07-26,"Midwest",60.0,Captured,60.00
+O00098,C0061,Partner,Completed,Midwest,2026-08-09,"South",364.0,Captured,364.00
+O00099,C0038,Online,Completed,West,2026-04-24,"Midwest",496.35,Captured,496.35
+O00100,C0003,Store,Completed,Northeast,2026-07-23,"north east",424.0,Captured,424.00
+O00101,C0122,Partner,Completed,South,2026-04-17,"Midwest",239.0,Captured,239.00
+O00102,C0122,Online,Completed,Midwest,2026-04-10,"Midwest",513.5,Captured,513.50
+O00103,C0020,Store,Completed,West,2026-05-07,"N. East",421.0,Captured,421.00
+O00104,C0081,Partner,Cancelled,Northeast,2026-05-01,"South",0,Pending,676.50
+O00105,C0044,Online,Completed,South,2026-08-10,"Northeast",741.5,Captured,741.50
+O00106,C0019,Store,Completed,Midwest,2026-02-16,"north east",483.5,Captured,483.50
+O00107,C0133,Partner,Completed,West,2026-08-18,"South",797.5,Captured,797.50
+O00108,C0039,Online,Completed,Northeast,2026-01-12,"West",623.25,Captured,623.25
+O00109,C0073,Store,Completed,South,2026-03-11,"South",87.0,Captured,87.00
+O00110,C0013,Partner,Completed,Midwest,2026-07-29,"north east",660.0,Captured,660.00
+O00111,C0083,Online,Completed,West,2026-07-12,"West",747.0,Captured,747.00
+O00112,C0115,Store,Completed,Northeast,2026-06-24,"West",1074.0,Captured,1074.00
+O00113,C0103,Partner,Completed,South,2026-01-12,"West",45.0,Captured,45.00
+O00114,C0010,Online,Completed,Midwest,2026-01-29,"N. East",335.5,Captured,335.50
+O00115,C0108,Store,Completed,West,2026-01-26,"Northeast",554.5,Captured,554.50
+O00116,C0014,Partner,Completed,Northeast,2026-03-10,"N. East",379.0,Captured,379.00
+O00117,C0016,Online,Cancelled,South,2026-01-10,"N. East",0,Pending,146.70
+O00118,C0001,Store,Completed,Midwest,2026-09-20,"north east",407.5,Captured,407.50
+O00119,C0023,Partner,Completed,West,2026-02-09,"north east",144.0,Captured,144.00
+O00120,C0101,Online,Completed,Northeast,2026-02-25,"South",244.5,Captured,244.50
+O00121,C0026,Store,Completed,South,2026-04-30,"Midwest",375.0,Captured,375.00
+O00122,C0087,Partner,Completed,Midwest,2026-01-28,"West",528.5,Captured,528.50
+O00123,C0036,Online,Completed,West,2026-07-09,"Northeast",182.0,Captured,182.00
+O00124,C0087,Store,Completed,Northeast,2026-05-21,"West",1745.0,Captured,1745.00
+O00125,C0061,Partner,Completed,South,2026-03-15,"South",182.0,Captured,182.00
+O00126,C0098,Online,Completed,Midwest,2026-06-02,"Midwest",252.0,Captured,252.00
+O00127,C0096,Store,Completed,West,2026-08-28,"Northeast",768.5,Captured,768.50
+O00128,C0005,Partner,Completed,Northeast,2026-01-22,"north east",296.0,Captured,296.00
+O00129,C0044,Online,Completed,South,2026-03-06,"Northeast",248.5,Captured,248.50
+O00130,C0102,Store,Cancelled,Midwest,2026-05-25,"Midwest",0,Pending,255.50
+O00131,C0077,Partner,Completed,West,2026-08-11,"South",874.5,Captured,874.50
+O00132,C0124,Online,Completed,Northeast,2026-05-09,"Northeast",81.5,Captured,81.50
+O00133,C0107,Store,Completed,South,2026-02-16,"West",1468.0,Captured,1468.00
+O00134,C0031,Partner,Completed,Midwest,2026-05-29,"West",371.0,Captured,371.00
+O00135,C0031,Online,Completed,West,2026-02-20,"West",455.85,Captured,455.85
+O00136,C0137,Store,Completed,Northeast,2026-04-20,"South",401.0,Captured,401.00
+O00137,C0063,Partner,Completed,South,2026-04-23,"West",228.5,Captured,228.50
+O00138,C0090,Online,Completed,Midwest,2026-02-04,"Midwest",60.0,Captured,60.00
+O00139,C0048,Store,Completed,West,2026-05-29,"Northeast",375.0,Captured,375.00
+O00140,C0050,Partner,Completed,Northeast,2026-04-30,"Midwest",68.0,Captured,68.00
+O00141,C0149,Online,Completed,South,2026-09-02,"South",874.5,Captured,874.50
+O00142,C0123,Store,Completed,Midwest,2026-08-10,"West",159.0,Captured,159.00
+O00143,C0063,Partner,Cancelled,West,2026-04-25,"West",0,Pending,516.00
+O00144,C0085,Online,Completed,Northeast,2026-03-22,"South",293.4,Captured,293.40
+O00145,C0079,Store,Completed,South,2026-07-18,"West",217.5,Captured,217.50
+O00146,C0143,Partner,Completed,Midwest,2026-08-17,"West",673.5,Captured,673.50
+O00147,C0114,Online,Completed,West,2026-09-16,"Midwest",182.0,Captured,182.00
+O00148,C0085,Store,Completed,Northeast,2026-02-13,"South",566.5,Captured,566.50
+O00149,C0097,Partner,Completed,South,2026-08-14,"South",653.5,Captured,653.50
+O00150,C0021,Online,Completed,Midwest,2026-07-26,"north east",641.0,Captured,641.00
+O00151,C0058,Store,Completed,West,2026-04-07,"Midwest",642.5,Captured,642.50
+O00152,C0136,Partner,Completed,Northeast,2026-08-02,"Northeast",149.5,Captured,149.50
+O00153,C0150,Online,Completed,South,2026-02-17,"Midwest",324.0,Captured,324.00
+O00154,C0033,Store,Completed,Midwest,2026-05-23,"South",1275.0,Captured,1275.00
+O00155,C0025,Partner,Completed,West,2026-05-07,"South",1172.0,Captured,1172.00
+O00156,C0133,Online,Cancelled,Northeast,2026-09-06,"South",0,Pending,496.00
+O00157,C0102,Store,Completed,South,2026-03-14,"Midwest",72.0,Captured,72.00
+O00158,C0050,Partner,Completed,Midwest,2026-03-18,"Midwest",588.0,Captured,588.00
+O00159,C0102,Online,Completed,West,2026-05-16,"Midwest",625.0,Captured,625.00
+O00160,C0055,Store,Completed,Northeast,2026-02-06,"West",217.5,Captured,217.50
+O00161,C0140,Partner,Completed,South,2026-06-09,"Northeast",614.0,Captured,614.00
+O00162,C0041,Online,Completed,Midwest,2026-06-30,"South",693.0,Captured,693.00
+O00163,C0140,Store,Completed,West,2026-01-17,"Northeast",171.5,Captured,171.50
+O00164,C0085,Partner,Completed,Northeast,2026-06-24,"South",341.0,Captured,341.00
+O00165,C0070,Online,Completed,South,2026-07-18,"Midwest",250.0,Captured,250.00
+O00166,C0003,Store,Completed,Midwest,2026-03-18,"north east",364.0,Captured,364.00
+O00167,C0115,Partner,Completed,West,2026-09-19,"West",429.5,Captured,429.50
+O00168,C0110,Online,Completed,Northeast,2026-04-30,"Midwest",307.0,Captured,307.00
+O00169,C0042,Store,Cancelled,South,2026-02-01,"Midwest",0,Pending,198.50
+O00170,C0052,Partner,Completed,Midwest,2026-07-16,"Northeast",301.5,Captured,301.50
+O00171,C0073,Online,Completed,West,2026-07-25,"South",207.9,Captured,207.90
+O00172,C0112,Store,Completed,Northeast,2026-07-25,"Northeast",208.0,Captured,208.00
+O00173,C0108,Partner,Completed,South,2026-06-29,"Northeast",24.5,Captured,24.50
+O00174,C0042,Online,Completed,Midwest,2026-03-10,"Midwest",422.5,Captured,422.50
+O00175,C0131,Store,Completed,West,2026-07-27,"West",201.0,Captured,201.00
+O00176,C0096,Partner,Completed,Northeast,2026-02-08,"Northeast",72.0,Captured,72.00
+O00177,C0128,Online,Completed,South,2026-08-24,"Northeast",994.0,Captured,994.00
+O00178,C0136,Store,Completed,Midwest,2026-04-11,"Northeast",763.5,Captured,763.50
+O00179,C0146,Partner,Completed,West,2026-03-27,"Midwest",72.0,Captured,72.00
+O00180,C0083,Online,Completed,Northeast,2026-01-25,"West",365.4,Captured,365.40
+O00181,C0119,Store,Completed,South,2026-05-14,"West",456.5,Captured,456.50
+O00182,C0096,Partner,Cancelled,Midwest,2026-05-26,"Northeast",0,Pending,106.00
+O00183,C0077,Online,Completed,West,2026-09-26,"South",551.5,Captured,551.50
+O00184,C0124,Store,Completed,Northeast,2026-08-26,"Northeast",460.5,Captured,460.50
+O00185,C0037,Partner,Completed,South,2026-05-04,"South",315.0,Captured,315.00
+O00186,C0005,Online,Completed,Midwest,2026-04-21,"north east",201.0,Captured,201.00
+O00187,C0044,Store,Completed,West,2026-07-14,"Northeast",417.0,Captured,417.00
+O00188,C0040,Partner,Completed,Northeast,2026-07-20,"Northeast",402.0,Captured,402.00
+O00189,C0045,Online,Completed,South,2026-03-29,"South",39.15,Captured,39.15
+O00190,C0122,Store,Completed,Midwest,2026-07-23,"Midwest",554.0,Captured,554.00
+O00191,C0008,Partner,Completed,West,2026-04-28,"N. East",614.0,Captured,614.00
+O00192,C0128,Online,Completed,Northeast,2026-05-18,"Northeast",740.0,Captured,740.00
+O00193,C0012,Store,Completed,South,2026-03-09,"N. East",1052.5,Captured,1052.50
+O00194,C0100,Partner,Completed,Midwest,2026-01-28,"Northeast",75.0,Captured,75.00
+O00195,C0003,Online,Cancelled,West,2026-02-11,"north east",0,Pending,189.00
+O00196,C0131,Store,Completed,Northeast,2026-04-04,"West",1166.5,Captured,1166.50
+O00197,C0015,Partner,Completed,South,2026-02-04,"north east",413.0,Captured,413.00
+O00198,C0113,Online,Completed,Midwest,2026-04-23,"South",238.5,Captured,238.50
+O00199,C0076,Store,Completed,West,2026-03-14,"Northeast",1882.0,Captured,1882.00
+O00200,C0100,Partner,Completed,Northeast,2026-01-01,"Northeast",456.5,Captured,456.50
+O00201,C0035,Online,Completed,South,2026-03-15,"West",743.0,Captured,743.00
+O00202,C0088,Store,Completed,Midwest,2026-08-30,"Northeast",444.5,Captured,444.50
+O00203,C0148,Partner,Completed,West,2026-02-28,"Northeast",657.5,Captured,657.50
+O00204,C0024,Online,Completed,Northeast,2026-02-08,"N. East",660.0,Captured,660.00
+O00205,C0106,Store,Completed,South,2026-08-04,"Midwest",301.5,Captured,301.50
+O00206,C0035,Partner,Completed,Midwest,2026-08-25,"West",680.5,Captured,680.50
+O00207,C0133,Online,Completed,West,2026-09-27,"South",998.55,Captured,998.55
+O00208,C0079,Store,Cancelled,Northeast,2026-06-22,"West",0,Pending,554.00
+O00209,C0094,Partner,Completed,South,2026-01-01,"Midwest",835.0,Captured,835.00
+O00210,C0089,Online,Completed,Midwest,2026-05-11,"South",285.5,Captured,285.50
+O00211,C0041,Store,Completed,West,2026-05-16,"South",45.0,Captured,45.00
+O00212,C0047,Partner,Completed,Northeast,2026-09-08,"West",415.5,Captured,415.50
+O00213,C0071,Online,Completed,South,2026-02-26,"West",464.5,Captured,464.50
+O00214,C0147,Store,Completed,Midwest,2026-05-23,"West",122.5,Captured,122.50
+O00215,C0019,Partner,Completed,West,2026-04-27,"north east",128.0,Captured,128.00
+O00216,C0048,Online,Completed,Northeast,2026-08-15,"Northeast",619.65,Captured,619.65
+O00217,C0089,Store,Completed,South,2026-09-06,"South",633.0,Captured,633.00
+O00218,C0016,Partner,Completed,Midwest,2026-04-29,"N. East",326.0,Captured,326.00
+O00219,C0106,Online,Completed,West,2026-09-22,"Midwest",627.5,Captured,627.50
+O00220,C0025,Store,Completed,Northeast,2026-05-08,"South",119.5,Captured,119.50
+O00221,C0148,Partner,Cancelled,South,2026-08-25,"Northeast",0,Pending,293.50
+O00222,C0061,Online,Completed,Midwest,2026-08-27,"South",597.5,Captured,597.50
+O00223,C0032,Store,Completed,West,2026-05-30,"Northeast",102.0,Captured,102.00
+O00224,C0036,Partner,Completed,Northeast,2026-07-06,"Northeast",73.5,Captured,73.50
+O00225,C0042,Online,Completed,South,2026-09-05,"Midwest",1367.55,Captured,1367.55
+O00226,C0036,Store,Completed,Midwest,2026-05-11,"Northeast",288.0,Captured,288.00
+O00227,C0127,Partner,Completed,West,2026-01-19,"West",129.0,Captured,129.00
+O00228,C0016,Online,Completed,Northeast,2026-01-19,"N. East",72.0,Captured,72.00
+O00229,C0039,Store,Completed,South,2026-02-01,"West",163.0,Captured,163.00
+O00230,C0114,Partner,Completed,Midwest,2026-04-17,"Midwest",783.5,Captured,783.50
+O00231,C0048,Online,Completed,West,2026-07-27,"Northeast",945.0,Captured,945.00
+O00232,C0021,Store,Completed,Northeast,2026-02-23,"north east",1229.0,Captured,1229.00
+O00233,C0055,Partner,Completed,South,2026-03-01,"West",30.0,Captured,30.00
+O00234,C0002,Online,Cancelled,Midwest,2026-06-10,"N. East",0,Pending,841.05
+O00235,C0060,Store,Completed,West,2026-05-19,"Northeast",592.0,Captured,592.00
+O00236,C0037,Partner,Completed,Northeast,2026-07-26,"South",1006.5,Captured,1006.50
+O00237,C0139,Online,Completed,South,2026-08-09,"West",421.0,Captured,421.00
+O00238,C0104,Store,Completed,Midwest,2026-03-23,"Northeast",331.5,Captured,331.50
+O00239,C0048,Partner,Completed,West,2026-02-16,"Northeast",641.0,Captured,641.00
+O00240,C0041,Online,Completed,Northeast,2026-06-22,"South",827.0,Captured,827.00
+O00241,C0132,Store,Completed,South,2026-04-13,"Northeast",368.0,Captured,368.00
+O00242,C0041,Partner,Completed,Midwest,2026-06-30,"South",60.0,Captured,60.00
+O00243,C0003,Online,Completed,West,2026-06-06,"north east",44.1,Captured,44.10
+O00244,C0089,Store,Completed,Northeast,2026-02-17,"South",637.0,Captured,637.00
+O00245,C0050,Partner,Completed,South,2026-07-03,"Midwest",584.0,Captured,584.00
+O00246,C0125,Online,Completed,Midwest,2026-06-12,"South",668.0,Captured,668.00
+O00247,C0014,Store,Cancelled,West,2026-09-11,"N. East",0,Pending,250.00
+O00248,C0130,Partner,Completed,Northeast,2026-05-22,"Midwest",136.0,Captured,136.00
+O00249,C0035,Online,Completed,South,2026-05-15,"West",91.0,Captured,91.00
+O00250,C0020,Store,Completed,Midwest,2026-06-20,"N. East",793.0,Captured,793.00
+O00251,C0115,Partner,Completed,West,2026-05-24,"West",119.5,Captured,119.50
+O00252,C0064,Online,Completed,Northeast,2026-03-01,"Northeast",344.7,Captured,344.70
+O00253,C0135,Store,Completed,South,2026-03-03,"West",824.5,Captured,824.50
+O00254,C0013,Partner,Completed,Midwest,2026-03-28,"north east",718.5,Captured,718.50
+O00255,C0029,Online,Completed,West,2026-06-09,"South",1333.5,Captured,1333.50
+O00256,C0121,Store,Completed,Northeast,2026-05-11,"South",312.5,Captured,312.50
+O00257,C0025,Partner,Completed,South,2026-04-14,"South",1104.0,Captured,1104.00
+O00258,C0024,Online,Completed,Midwest,2026-05-17,"N. East",684.5,Captured,684.50
+O00259,C0137,Store,Completed,West,2026-02-10,"South",501.0,Captured,501.00
+O00260,C0136,Partner,Cancelled,Northeast,2026-06-10,"Northeast",0,Pending,874.50
+O00261,C0076,Online,Completed,South,2026-04-01,"Northeast",300.6,Captured,300.60
+O00262,C0101,Store,Completed,Midwest,2026-03-17,"South",1098.5,Captured,1098.50
+O00263,C0141,Partner,Completed,West,2026-06-03,"South",1134.0,Captured,1134.00
+O00264,C0011,Online,Completed,Northeast,2026-04-20,"north east",566.5,Captured,566.50
+O00265,C0014,Store,Completed,South,2026-09-24,"N. East",220.0,Captured,220.00
+O00266,C0012,Partner,Completed,Midwest,2026-01-09,"N. East",653.5,Captured,653.50
+O00267,C0128,Online,Completed,West,2026-07-02,"Northeast",698.0,Captured,698.00
+O00268,C0002,Store,Completed,Northeast,2026-06-02,"N. East",244.5,Captured,244.50
+O00269,C0122,Partner,Completed,South,2026-06-23,"Midwest",779.5,Captured,779.50
+O00270,C0133,Online,Completed,Midwest,2026-06-07,"South",594.0,Captured,594.00
+O00271,C0011,Store,Completed,West,2026-01-23,"north east",163.0,Captured,163.00
+O00272,C0062,Partner,Completed,Northeast,2026-04-02,"Midwest",341.0,Captured,341.00
+O00273,C0128,Online,Cancelled,South,2026-07-19,"Northeast",0,Pending,212.00
+O00274,C0114,Store,Completed,Midwest,2026-09-24,"Midwest",702.5,Captured,702.50
+O00275,C0063,Partner,Completed,West,2026-07-17,"West",53.0,Captured,53.00
+O00276,C0100,Online,Completed,Northeast,2026-05-16,"Northeast",1290.0,Captured,1290.00
+O00277,C0150,Store,Completed,South,2026-02-09,"Midwest",122.5,Captured,122.50
+O00278,C0091,Partner,Completed,Midwest,2026-02-08,"West",961.5,Captured,961.50
+O00279,C0119,Online,Completed,West,2026-09-15,"West",61.2,Captured,61.20
+O00280,C0112,Store,Completed,Northeast,2026-06-18,"Northeast",363.0,Captured,363.00
+O00281,C0092,Partner,Completed,South,2026-07-16,"Northeast",501.0,Captured,501.00
+O00282,C0119,Online,Completed,Midwest,2026-06-21,"West",345.0,Captured,345.00
+O00283,C0036,Store,Completed,West,2026-03-28,"Northeast",145.5,Captured,145.50
+O00284,C0111,Partner,Completed,Northeast,2026-01-24,"West",976.5,Captured,976.50
+O00285,C0061,Online,Completed,South,2026-01-01,"South",823.0,Captured,823.00
+O00286,C0080,Store,Cancelled,Midwest,2026-06-17,"Northeast",0,Pending,281.50
+O00287,C0058,Partner,Completed,West,2026-06-20,"Midwest",250.0,Captured,250.00
+O00288,C0029,Online,Completed,Northeast,2026-04-06,"South",198.0,Captured,198.00
+O00289,C0106,Store,Completed,South,2026-09-22,"Midwest",672.5,Captured,672.50
+O00290,C0082,Partner,Completed,Midwest,2026-05-25,"Midwest",592.0,Captured,592.00
+O00291,C0065,Online,Completed,West,2026-03-02,"South",705.0,Captured,705.00
+O00292,C0026,Store,Completed,Northeast,2026-02-07,"Midwest",455.0,Captured,455.00
+O00293,C0105,Partner,Completed,South,2026-06-15,"South",315.0,Captured,315.00
+O00294,C0107,Online,Completed,Midwest,2026-07-21,"West",387.0,Captured,387.00
+O00295,C0048,Store,Completed,West,2026-09-23,"Northeast",248.5,Captured,248.50
+O00296,C0075,Partner,Completed,Northeast,2026-04-06,"West",798.5,Captured,798.50
+O00297,C0078,Online,Completed,South,2026-01-15,"Midwest",589.05,Captured,589.05
+O00298,C0078,Store,Completed,Midwest,2026-03-13,"Midwest",1089.0,Captured,1089.00
+O00299,C0105,Partner,Cancelled,West,2026-01-16,"South",0,Pending,430.50
+O00300,C0066,Online,Completed,Northeast,2026-06-22,"Midwest",364.0,Captured,364.00
+O00301,C0036,Store,Completed,South,2026-06-23,"Northeast",159.0,Captured,159.00
+O00302,C0035,Partner,Completed,Midwest,2026-03-14,"West",102.0,Captured,102.00
+O00303,C0080,Online,Completed,West,2026-08-19,"Northeast",1405.5,Captured,1405.50
+O00304,C0057,Store,Completed,Northeast,2026-08-03,"South",455.0,Captured,455.00
+O00305,C0029,Partner,Completed,South,2026-03-12,"South",136.0,Captured,136.00
+O00306,C0118,Online,Completed,Midwest,2026-07-06,"Midwest",238.5,Captured,238.50
+O00307,C0034,Store,Completed,West,2026-04-10,"Midwest",649.5,Captured,649.50
+O00308,C0118,Partner,Completed,Northeast,2026-01-09,"Midwest",1153.0,Captured,1153.00
+O00309,C0149,Online,Completed,South,2026-05-18,"South",893.5,Captured,893.50
+O00310,C0033,Store,Completed,Midwest,2026-01-09,"South",148.0,Captured,148.00
+O00311,C0052,Partner,Completed,West,2026-05-30,"Northeast",43.5,Captured,43.50
+O00312,C0058,Online,Cancelled,Northeast,2026-01-21,"Midwest",0,Pending,301.50
+O00313,C0027,Store,Completed,South,2026-07-03,"West",815.0,Captured,815.00
+O00314,C0024,Partner,Completed,Midwest,2026-06-02,"N. East",897.5,Captured,897.50
+O00315,C0022,Online,Completed,West,2026-03-03,"N. East",425.7,Captured,425.70
+O00316,C0015,Store,Completed,Northeast,2026-07-06,"north east",187.5,Captured,187.50
+O00317,C0052,Partner,Completed,South,2026-08-15,"Northeast",728.0,Captured,728.00
+O00318,C0140,Online,Completed,Midwest,2026-08-27,"Northeast",1010.5,Captured,1010.50
+O00319,C0071,Store,Completed,West,2026-05-03,"West",407.5,Captured,407.50
+O00320,C0131,Partner,Completed,Northeast,2026-05-28,"West",842.0,Captured,842.00
+O00321,C0048,Online,Completed,South,2026-04-06,"Northeast",72.0,Captured,72.00
+O00322,C0043,Store,Completed,Midwest,2026-08-06,"West",455.0,Captured,455.00
+O00323,C0136,Partner,Completed,West,2026-02-26,"Northeast",1138.0,Captured,1138.00
+O00324,C0011,Online,Completed,Northeast,2026-07-28,"north east",457.2,Captured,457.20
+O00325,C0121,Store,Cancelled,South,2026-06-26,"South",0,Pending,288.00
+O00326,C0084,Partner,Completed,Midwest,2026-04-08,"Northeast",43.5,Captured,43.50
+O00327,C0012,Online,Completed,West,2026-08-21,"N. East",790.5,Captured,790.50
+O00328,C0099,Store,Completed,Northeast,2026-05-29,"West",790.5,Captured,790.50
+O00329,C0032,Partner,Completed,South,2026-09-01,"Northeast",876.0,Captured,876.00
+O00330,C0120,Online,Completed,Midwest,2026-06-14,"Northeast",692.5,Captured,692.50
+O00331,C0148,Store,Completed,West,2026-02-03,"Northeast",119.5,Captured,119.50
+O00332,C0143,Partner,Completed,Northeast,2026-08-19,"West",212.0,Captured,212.00
+O00333,C0113,Online,Completed,South,2026-03-06,"South",1306.35,Captured,1306.35
+O00334,C0110,Store,Completed,Midwest,2026-08-14,"Midwest",159.0,Captured,159.00
+O00335,C0107,Partner,Completed,West,2026-01-13,"West",440.0,Captured,440.00
+O00336,C0073,Online,Completed,Northeast,2026-02-18,"South",163.0,Captured,163.00
+O00337,C0104,Store,Completed,South,2026-08-03,"Northeast",604.5,Captured,604.50
+O00338,C0022,Partner,Cancelled,Midwest,2026-03-10,"N. East",0,Pending,1320.00
+O00339,C0129,Online,Completed,West,2026-07-15,"South",375.0,Captured,375.00
+O00340,C0084,Store,Completed,Northeast,2026-05-28,"Northeast",444.5,Captured,444.50
+O00341,C0118,Partner,Completed,South,2026-02-04,"Midwest",1058.0,Captured,1058.00
+O00342,C0086,Online,Completed,Midwest,2026-01-11,"Midwest",185.85,Captured,185.85
+O00343,C0009,Store,Completed,West,2026-08-05,"north east",554.0,Captured,554.00
+O00344,C0016,Partner,Completed,Northeast,2026-05-04,"N. East",125.0,Captured,125.00
+O00345,C0053,Online,Completed,South,2026-04-03,"South",885.5,Captured,885.50
+O00346,C0131,Store,Completed,Midwest,2026-04-18,"West",592.0,Captured,592.00
+O00347,C0065,Partner,Completed,West,2026-01-04,"South",542.0,Captured,542.00
+O00348,C0143,Online,Completed,Northeast,2026-08-31,"West",774.0,Captured,774.00
+O00349,C0147,Store,Completed,South,2026-01-06,"West",946.5,Captured,946.50
+O00350,C0022,Partner,Completed,Midwest,2026-05-23,"N. East",182.0,Captured,182.00
+O00351,C0021,Online,Cancelled,West,2026-09-23,"north east",0,Pending,260.55
+O00352,C0131,Store,Completed,Northeast,2026-03-30,"West",53.0,Captured,53.00
+O00353,C0016,Partner,Completed,South,2026-06-05,"N. East",73.5,Captured,73.50
+O00354,C0030,Online,Completed,Midwest,2026-07-16,"Midwest",217.5,Captured,217.50
+O00355,C0086,Store,Completed,West,2026-02-10,"Midwest",644.0,Captured,644.00
+O00356,C0026,Partner,Completed,Northeast,2026-03-22,"Midwest",1043.0,Captured,1043.00
+O00357,C0028,Online,Completed,South,2026-04-10,"Northeast",692.5,Captured,692.50
+O00358,C0072,Store,Completed,Midwest,2026-07-14,"Northeast",796.0,Captured,796.00
+O00359,C0078,Partner,Completed,West,2026-08-15,"Midwest",1032.0,Captured,1032.00
+O00360,C0028,Online,Completed,Northeast,2026-05-23,"Northeast",276.3,Captured,276.30
+O00361,C0145,Store,Completed,South,2026-09-05,"South",231.0,Captured,231.00
+O00362,C0023,Partner,Completed,Midwest,2026-02-24,"north east",467.5,Captured,467.50
+O00363,C0147,Online,Completed,West,2026-02-01,"West",269.0,Captured,269.00
+O00364,C0058,Store,Cancelled,Northeast,2026-07-02,"Midwest",0,Pending,483.50
+O00365,C0053,Partner,Completed,South,2026-01-27,"South",516.0,Captured,516.00
+O00366,C0072,Online,Completed,Midwest,2026-04-02,"Northeast",501.5,Captured,501.50
+O00367,C0034,Store,Completed,West,2026-02-24,"Midwest",402.0,Captured,402.00
+O00368,C0100,Partner,Completed,Northeast,2026-01-03,"Northeast",538.0,Captured,538.00
+O00369,C0014,Online,Completed,South,2026-03-20,"N. East",415.8,Captured,415.80
+O00370,C0045,Store,Completed,Midwest,2026-08-26,"South",430.5,Captured,430.50
+O00371,C0096,Partner,Completed,West,2026-01-14,"Northeast",326.5,Captured,326.50
+O00372,C0062,Online,Completed,Northeast,2026-06-27,"Midwest",390.0,Captured,390.00
+O00373,C0117,Store,Completed,South,2026-06-18,"South",904.5,Captured,904.50
+O00374,C0091,Partner,Completed,Midwest,2026-05-29,"West",73.5,Captured,73.50
+O00375,C0049,Online,Completed,West,2026-01-01,"South",144.0,Captured,144.00
+O00376,C0121,Store,Completed,Northeast,2026-06-11,"South",337.0,Captured,337.00
+O00377,C0067,Partner,Cancelled,South,2026-09-12,"West",0,Pending,1337.50
+O00378,C0115,Online,Completed,Midwest,2026-04-24,"West",143.1,Captured,143.10
+O00379,C0141,Store,Completed,West,2026-06-06,"South",138.5,Captured,138.50
+O00380,C0065,Partner,Completed,Northeast,2026-09-07,"South",777.0,Captured,777.00
+O00381,C0147,Online,Completed,South,2026-07-04,"West",519.0,Captured,519.00
+O00382,C0086,Store,Completed,Midwest,2026-06-30,"Midwest",768.5,Captured,768.50
+O00383,C0086,Partner,Completed,West,2026-09-11,"Midwest",1290.0,Captured,1290.00
+O00384,C0032,Online,Completed,Northeast,2026-05-26,"Northeast",653.5,Captured,653.50
+O00385,C0096,Store,Completed,South,2026-03-24,"Northeast",138.5,Captured,138.50
+O00386,C0042,Partner,Completed,Midwest,2026-01-01,"Midwest",592.0,Captured,592.00
+O00387,C0134,Online,Completed,West,2026-08-31,"Midwest",1053.45,Captured,1053.45
+O00388,C0053,Store,Completed,Northeast,2026-03-24,"South",494.5,Captured,494.50
+O00389,C0087,Partner,Completed,South,2026-02-28,"West",418.5,Captured,418.50
+O00390,C0132,Online,Cancelled,Midwest,2026-07-01,"Northeast",0,Pending,508.00
+O00391,C0120,Store,Completed,West,2026-05-18,"Northeast",407.5,Captured,407.50
+O00392,C0085,Partner,Completed,Northeast,2026-03-22,"South",383.0,Captured,383.00
+O00393,C0037,Online,Completed,South,2026-01-19,"South",809.5,Captured,809.50
+O00394,C0135,Store,Completed,Midwest,2026-01-15,"West",802.5,Captured,802.50
+O00395,C0023,Partner,Completed,West,2026-08-10,"north east",220.0,Captured,220.00
+O00396,C0114,Online,Completed,Northeast,2026-06-22,"Midwest",1569.15,Captured,1569.15
+O00397,C0086,Store,Completed,South,2026-07-01,"Midwest",597.5,Captured,597.50
+O00398,C0140,Partner,Completed,Midwest,2026-07-07,"Northeast",745.5,Captured,745.50
+O00399,C0032,Online,Completed,West,2026-06-28,"Northeast",842.0,Captured,842.00
+O00400,C0032,Store,Completed,Northeast,2026-05-31,"Northeast",770.0,Captured,770.00
+O00401,C0045,Partner,Completed,South,2026-03-13,"South",787.5,Captured,787.50
+O00402,C0093,Online,Completed,Midwest,2026-04-09,"South",225.5,Captured,225.50
+O00403,C0017,Store,Cancelled,West,2026-04-13,"north east",0,Pending,535.50
+O00404,C0041,Partner,Completed,Northeast,2026-02-10,"South",595.0,Captured,595.00
+O00405,C0002,Online,Completed,South,2026-08-07,"N. East",700.2,Captured,700.20
+O00406,C0059,Store,Completed,Midwest,2026-09-05,"West",767.5,Captured,767.50
+O00407,C0037,Partner,Completed,West,2026-01-25,"South",639.5,Captured,639.50
+O00408,C0125,Online,Completed,Northeast,2026-06-14,"South",815.0,Captured,815.00
+O00409,C0094,Store,Completed,South,2026-04-05,"Midwest",273.5,Captured,273.50
+O00410,C0120,Partner,Completed,Midwest,2026-05-24,"Northeast",121.0,Captured,121.00
+O00411,C0009,Online,Completed,West,2026-02-17,"north east",1028.0,Captured,1028.00
+O00412,C0072,Store,Completed,Northeast,2026-01-25,"Northeast",337.0,Captured,337.00
+O00413,C0034,Partner,Completed,South,2026-06-19,"Midwest",790.5,Captured,790.50
+O00414,C0126,Online,Completed,Midwest,2026-09-27,"Midwest",146.7,Captured,146.70
+O00415,C0114,Store,Completed,West,2026-05-30,"Midwest",45.0,Captured,45.00
+O00416,C0060,Partner,Cancelled,Northeast,2026-09-23,"Northeast",0,Pending,337.00
+O00417,C0078,Online,Completed,South,2026-04-26,"Midwest",24.5,Captured,24.50
+O00418,C0005,Store,Completed,Midwest,2026-01-13,"north east",399.5,Captured,399.50
+O00419,C0053,Partner,Completed,West,2026-09-16,"South",220.0,Captured,220.00
+O00420,C0084,Online,Completed,Northeast,2026-05-03,"Northeast",562.5,Captured,562.50
+O00421,C0134,Store,Completed,South,2026-01-06,"Midwest",220.0,Captured,220.00
+O00422,C0050,Partner,Completed,Midwest,2026-04-14,"Midwest",182.0,Captured,182.00
+O00423,C0132,Online,Completed,West,2026-09-27,"Northeast",817.65,Captured,817.65
+O00424,C0055,Store,Completed,Northeast,2026-06-10,"West",942.5,Captured,942.50
+O00425,C0023,Partner,Completed,South,2026-01-03,"north east",455.0,Captured,455.00
+O00426,C0029,Online,Completed,Midwest,2026-05-14,"South",745.5,Captured,745.50
+O00427,C0028,Store,Completed,West,2026-04-12,"Northeast",1006.5,Captured,1006.50
+O00428,C0144,Partner,Completed,Northeast,2026-08-11,"Northeast",556.0,Captured,556.00
+O00429,C0117,Online,Cancelled,South,2026-09-26,"South",0,Pending,481.00
+O00430,C0026,Store,Completed,Midwest,2026-09-20,"Midwest",210.5,Captured,210.50
+O00431,C0144,Partner,Completed,West,2026-06-04,"Northeast",557.0,Captured,557.00
+O00432,C0120,Online,Completed,Northeast,2026-05-08,"Northeast",441.45,Captured,441.45
+O00433,C0116,Store,Completed,South,2026-08-13,"Northeast",100.5,Captured,100.50
+O00434,C0019,Partner,Completed,Midwest,2026-09-22,"north east",68.0,Captured,68.00
+O00435,C0044,Online,Completed,West,2026-04-01,"Northeast",1056.5,Captured,1056.50
+O00436,C0044,Store,Completed,Northeast,2026-02-12,"Northeast",315.0,Captured,315.00
+O00437,C0047,Partner,Completed,South,2026-06-12,"West",407.5,Captured,407.50
+O00438,C0145,Online,Completed,Midwest,2026-06-16,"South",472.5,Captured,472.50
+O00439,C0087,Store,Completed,West,2026-02-06,"West",295.0,Captured,295.00
+O00440,C0071,Partner,Completed,Northeast,2026-09-11,"West",740.0,Captured,740.00
+O00441,C0010,Online,Completed,South,2026-01-06,"N. East",567.0,Captured,567.00
+O00442,C0098,Store,Cancelled,Midwest,2026-02-09,"Midwest",0,Pending,705.00
+O00443,C0087,Partner,Completed,West,2026-06-24,"West",182.0,Captured,182.00
+O00444,C0039,Online,Completed,Northeast,2026-01-19,"West",713.0,Captured,713.00
+O00445,C0145,Store,Completed,South,2026-04-20,"South",102.0,Captured,102.00
+O00446,C0013,Partner,Completed,Midwest,2026-04-27,"north east",478.0,Captured,478.00
+O00447,C0020,Online,Completed,West,2026-05-01,"N. East",125.0,Captured,125.00
+O00448,C0006,Store,Completed,Northeast,2026-04-26,"N. East",933.0,Captured,933.00
+O00449,C0035,Partner,Completed,South,2026-08-29,"West",198.5,Captured,198.50
+O00450,C0150,Online,Completed,Midwest,2026-02-02,"Midwest",322.65,Captured,322.65
+O00451,C0012,Store,Completed,West,2026-07-15,"N. East",755.5,Captured,755.50
+O00452,C0122,Partner,Completed,Northeast,2026-02-22,"Midwest",531.0,Captured,531.00
+O00453,C0118,Online,Completed,South,2026-06-14,"Midwest",474.0,Captured,474.00
+O00454,C0031,Store,Completed,Midwest,2026-08-27,"West",170.0,Captured,170.00
+O00455,C0036,Partner,Cancelled,West,2026-03-04,"Northeast",0,Pending,694.00
+O00456,C0049,Online,Completed,Northeast,2026-06-04,"South",542.0,Captured,542.00
+O00457,C0136,Store,Completed,South,2026-05-13,"Northeast",1306.5,Captured,1306.50
+O00458,C0124,Partner,Completed,Midwest,2026-05-04,"Northeast",370.0,Captured,370.00
+O00459,C0023,Online,Completed,West,2026-01-25,"north east",418.05,Captured,418.05
+O00460,C0019,Store,Completed,Northeast,2026-06-26,"north east",250.0,Captured,250.00
+O00461,C0048,Partner,Completed,South,2026-04-06,"Northeast",740.5,Captured,740.50
+O00462,C0071,Online,Completed,Midwest,2026-03-06,"West",720.0,Captured,720.00
+O00463,C0058,Store,Completed,West,2026-08-10,"Midwest",369.5,Captured,369.50
+O00464,C0048,Partner,Completed,Northeast,2026-01-28,"Northeast",136.0,Captured,136.00
+O00465,C0028,Online,Completed,South,2026-03-12,"Northeast",125.0,Captured,125.00
+O00466,C0126,Store,Completed,Midwest,2026-07-30,"Midwest",610.0,Captured,610.00
+O00467,C0146,Partner,Completed,West,2026-04-15,"Midwest",672.5,Captured,672.50
+O00468,C0138,Online,Cancelled,Northeast,2026-07-11,"Midwest",0,Pending,523.35
+O00469,C0044,Store,Completed,South,2026-08-06,"Northeast",201.0,Captured,201.00
+O00470,C0036,Partner,Completed,Midwest,2026-08-05,"Northeast",774.0,Captured,774.00
+O00471,C0006,Online,Completed,West,2026-02-16,"N. East",43.5,Captured,43.50
+O00472,C0013,Store,Completed,Northeast,2026-03-12,"north east",288.0,Captured,288.00
+O00473,C0144,Partner,Completed,South,2026-06-16,"Northeast",315.0,Captured,315.00
+O00474,C0143,Online,Completed,Midwest,2026-02-28,"West",927.5,Captured,927.50
+O00475,C0139,Store,Completed,West,2026-09-02,"West",326.0,Captured,326.00
+O00476,C0023,Partner,Completed,Northeast,2026-05-13,"north east",301.5,Captured,301.50
+O00477,C0029,Online,Completed,South,2026-02-18,"South",110.25,Captured,110.25
+O00478,C0037,Store,Completed,Midwest,2026-02-01,"South",542.0,Captured,542.00
+O00479,C0090,Partner,Completed,West,2026-09-04,"Midwest",49.0,Captured,49.00
+O00480,C0053,Online,Completed,Northeast,2026-06-24,"South",405.0,Captured,405.00
+O00481,C0056,Store,Cancelled,South,2026-08-02,"Northeast",0,Pending,265.00
+O00482,C0010,Partner,Completed,Midwest,2026-04-05,"N. East",744.5,Captured,744.50
+O00483,C0131,Online,Completed,West,2026-04-21,"West",737.5,Captured,737.50
+O00484,C0063,Store,Completed,Northeast,2026-04-29,"West",358.5,Captured,358.50
+O00485,C0020,Partner,Completed,South,2026-02-02,"N. East",136.0,Captured,136.00
+O00486,C0102,Online,Completed,Midwest,2026-08-24,"Midwest",156.6,Captured,156.60
+O00487,C0067,Store,Completed,West,2026-07-10,"West",720.0,Captured,720.00
+O00488,C0047,Partner,Completed,Northeast,2026-03-30,"West",527.0,Captured,527.00
+O00489,C0024,Online,Completed,South,2026-03-20,"N. East",490.5,Captured,490.50
+O00490,C0013,Store,Completed,Midwest,2026-06-26,"north east",942.5,Captured,942.50
+O00491,C0128,Partner,Completed,West,2026-03-22,"Northeast",299.0,Captured,299.00
+O00492,C0118,Online,Completed,Northeast,2026-02-06,"Midwest",119.5,Captured,119.50
+O00493,C0013,Store,Completed,South,2026-07-09,"north east",401.0,Captured,401.00
+O00494,C0039,Partner,Cancelled,Midwest,2026-01-25,"West",0,Pending,341.00
+O00495,C0127,Online,Completed,West,2026-04-19,"West",259.2,Captured,259.20
+O00496,C0127,Store,Completed,Northeast,2026-07-23,"West",201.0,Captured,201.00
+O00497,C0058,Partner,Completed,South,2026-02-26,"Midwest",330.0,Captured,330.00
+O00498,C0049,Online,Completed,Midwest,2026-02-22,"South",409.0,Captured,409.00
+O00499,C0080,Store,Completed,West,2026-02-25,"Northeast",130.5,Captured,130.50
+O00500,C0069,Partner,Completed,Northeast,2026-09-11,"South",1270.0,Captured,1270.00
+O00501,C0049,Online,Completed,South,2026-03-08,"South",369.5,Captured,369.50
+O00502,C0143,Store,Completed,Midwest,2026-09-01,"West",485.0,Captured,485.00
+O00503,C0062,Partner,Completed,West,2026-08-13,"Midwest",1005.0,Captured,1005.00
+O00504,C0087,Online,Completed,Northeast,2026-07-27,"West",518.4,Captured,518.40
+O00505,C0003,Store,Completed,South,2026-08-22,"north east",383.5,Captured,383.50
+O00506,C0043,Partner,Completed,Midwest,2026-06-28,"West",407.5,Captured,407.50
+O00507,C0070,Online,Cancelled,West,2026-02-15,"Midwest",0,Pending,223.00
+O00508,C0129,Store,Completed,Northeast,2026-04-29,"South",793.0,Captured,793.00
+O00509,C0112,Partner,Completed,South,2026-02-20,"Northeast",1313.0,Captured,1313.00
+O00510,C0015,Online,Completed,Midwest,2026-02-23,"north east",1029.5,Captured,1029.50
+O00511,C0137,Store,Completed,West,2026-06-25,"South",289.5,Captured,289.50
+O00512,C0037,Partner,Completed,Northeast,2026-06-17,"South",170.0,Captured,170.00
+O00513,C0133,Online,Completed,South,2026-07-10,"South",279.0,Captured,279.00
+O00514,C0085,Store,Completed,Midwest,2026-06-20,"South",301.5,Captured,301.50
+O00515,C0123,Partner,Completed,West,2026-01-30,"West",1138.0,Captured,1138.00
+O00516,C0027,Online,Completed,Northeast,2026-01-09,"West",387.0,Captured,387.00
+O00517,C0146,Store,Completed,South,2026-04-28,"Midwest",187.5,Captured,187.50
+O00518,C0117,Partner,Completed,Midwest,2026-04-16,"South",460.5,Captured,460.50
+O00519,C0133,Online,Completed,West,2026-06-10,"South",443.0,Captured,443.00
+O00520,C0016,Store,Cancelled,Northeast,2026-08-05,"N. East",0,Pending,846.00
+O00521,C0043,Partner,Completed,South,2026-08-12,"West",911.5,Captured,911.50
+O00522,C0004,Online,Completed,Midwest,2026-02-20,"N. East",160.2,Captured,160.20
+O00523,C0026,Store,Completed,West,2026-02-21,"Midwest",212.0,Captured,212.00
+O00524,C0139,Partner,Completed,Northeast,2026-06-02,"West",361.5,Captured,361.50
+O00525,C0138,Online,Completed,South,2026-09-05,"Midwest",444.0,Captured,444.00
+O00526,C0102,Store,Completed,Midwest,2026-02-26,"Midwest",462.0,Captured,462.00
+O00527,C0086,Partner,Completed,West,2026-03-19,"Midwest",747.0,Captured,747.00
+O00528,C0115,Online,Completed,Northeast,2026-03-04,"West",888.0,Captured,888.00
+O00529,C0108,Store,Completed,South,2026-06-14,"Northeast",774.0,Captured,774.00
+O00530,C0017,Partner,Completed,Midwest,2026-06-30,"north east",927.5,Captured,927.50
+O00531,C0086,Online,Completed,West,2026-01-08,"Midwest",217.8,Captured,217.80
+O00532,C0021,Store,Completed,Northeast,2026-07-07,"north east",787.5,Captured,787.50
+O00533,C0044,Partner,Cancelled,South,2026-03-24,"Northeast",0,Pending,619.50
+O00534,C0063,Online,Completed,Midwest,2026-04-22,"West",841.0,Captured,841.00
+O00535,C0064,Store,Completed,West,2026-07-10,"Northeast",45.0,Captured,45.00
+O00536,C0091,Partner,Completed,Northeast,2026-04-05,"West",631.5,Captured,631.50
+O00537,C0079,Online,Completed,South,2026-02-12,"West",320.5,Captured,320.50
+O00538,C0106,Store,Completed,Midwest,2026-01-07,"Midwest",458.0,Captured,458.00
+O00539,C0036,Partner,Completed,West,2026-09-26,"Northeast",417.0,Captured,417.00
+O00540,C0143,Online,Completed,Northeast,2026-01-18,"West",831.15,Captured,831.15
+O00541,C0002,Store,Completed,South,2026-03-27,"N. East",593.5,Captured,593.50
+O00542,C0062,Partner,Completed,Midwest,2026-02-08,"Midwest",312.5,Captured,312.50
+O00543,C0150,Online,Completed,West,2026-07-04,"Midwest",815.0,Captured,815.00
+O00544,C0145,Store,Completed,Northeast,2026-06-29,"South",119.5,Captured,119.50
+O00545,C0141,Partner,Completed,South,2026-06-02,"South",835.0,Captured,835.00
+O00546,C0126,Online,Cancelled,Midwest,2026-06-26,"Midwest",0,Pending,489.00
+O00547,C0021,Store,Completed,West,2026-07-07,"north east",944.0,Captured,944.00
+O00548,C0053,Partner,Completed,Northeast,2026-05-25,"South",293.5,Captured,293.50
+O00549,C0077,Online,Completed,South,2026-02-17,"South",453.6,Captured,453.60
+O00550,C0026,Store,Completed,Midwest,2026-05-18,"Midwest",87.0,Captured,87.00
+O00551,C0140,Partner,Completed,West,2026-05-31,"Northeast",293.5,Captured,293.50
+O00552,C0150,Online,Completed,Northeast,2026-06-28,"Midwest",500.0,Captured,500.00
+O00553,C0109,Store,Completed,South,2026-08-10,"South",891.0,Captured,891.00
+O00554,C0019,Partner,Completed,Midwest,2026-06-01,"north east",265.0,Captured,265.00
+O00555,C0131,Online,Completed,West,2026-05-18,"West",505.5,Captured,505.50
+O00556,C0127,Store,Completed,Northeast,2026-07-23,"West",100.5,Captured,100.50
+O00557,C0091,Partner,Completed,South,2026-09-01,"West",34.0,Captured,34.00
+O00558,C0044,Online,Completed,Midwest,2026-07-28,"Northeast",629.55,Captured,629.55
+O00559,C0068,Store,Cancelled,West,2026-08-10,"Northeast",0,Pending,1504.50
+O00560,C0076,Partner,Completed,Northeast,2026-05-23,"Northeast",421.0,Captured,421.00
+O00561,C0136,Online,Completed,South,2026-01-04,"Northeast",1370.0,Captured,1370.00
+O00562,C0060,Store,Completed,Midwest,2026-02-14,"Northeast",323.5,Captured,323.50
+O00563,C0130,Partner,Completed,West,2026-07-14,"Midwest",383.0,Captured,383.00
+O00564,C0026,Online,Completed,Northeast,2026-06-17,"Midwest",531.0,Captured,531.00
+O00565,C0003,Store,Completed,South,2026-04-12,"north east",236.5,Captured,236.50
+O00566,C0060,Partner,Completed,Midwest,2026-04-03,"Northeast",178.0,Captured,178.00
+O00567,C0040,Online,Completed,West,2026-07-05,"Northeast",117.45,Captured,117.45
+O00568,C0040,Store,Completed,Northeast,2026-02-23,"Northeast",265.0,Captured,265.00
+O00569,C0049,Partner,Completed,South,2026-01-21,"South",375.0,Captured,375.00
+O00570,C0023,Online,Completed,Midwest,2026-08-17,"north east",540.5,Captured,540.50
+O00571,C0052,Store,Completed,West,2026-01-31,"Northeast",794.5,Captured,794.50
+O00572,C0128,Partner,Cancelled,Northeast,2026-09-17,"Northeast",0,Pending,190.50
+O00573,C0124,Online,Completed,South,2026-06-08,"Northeast",43.5,Captured,43.50
+O00574,C0103,Store,Completed,Midwest,2026-09-15,"West",436.0,Captured,436.00
+O00575,C0029,Partner,Completed,West,2026-01-24,"South",892.5,Captured,892.50
+O00576,C0056,Online,Completed,Northeast,2026-03-28,"Northeast",398.7,Captured,398.70
+O00577,C0109,Store,Completed,South,2026-06-27,"South",174.0,Captured,174.00
+O00578,C0046,Partner,Completed,Midwest,2026-04-13,"Midwest",582.5,Captured,582.50
+O00579,C0010,Online,Completed,West,2026-09-01,"N. East",517.5,Captured,517.50
+O00580,C0140,Store,Completed,Northeast,2026-07-03,"Northeast",1147.5,Captured,1147.50
+O00581,C0066,Partner,Completed,South,2026-05-15,"Midwest",236.5,Captured,236.50
+O00582,C0053,Online,Completed,Midwest,2026-04-21,"South",368.5,Captured,368.50
+O00583,C0105,Store,Completed,West,2026-03-24,"South",656.0,Captured,656.00
+O00584,C0058,Partner,Completed,Northeast,2026-09-19,"Midwest",212.0,Captured,212.00
+O00585,C0137,Online,Cancelled,South,2026-06-15,"South",0,Pending,252.00
+O00586,C0123,Store,Completed,Midwest,2026-05-12,"West",201.0,Captured,201.00
+O00587,C0093,Partner,Completed,West,2026-05-20,"South",832.5,Captured,832.50
+O00588,C0122,Online,Completed,Northeast,2026-09-12,"Midwest",170.0,Captured,170.00
+O00589,C0114,Store,Completed,South,2026-06-01,"Midwest",835.0,Captured,835.00
+O00590,C0127,Partner,Completed,Midwest,2026-05-04,"West",880.0,Captured,880.00
+O00591,C0117,Online,Completed,West,2026-06-13,"South",760.5,Captured,760.50
+O00592,C0096,Store,Completed,Northeast,2026-06-30,"Northeast",980.5,Captured,980.50
+O00593,C0069,Partner,Completed,South,2026-03-04,"South",1069.0,Captured,1069.00
+O00594,C0141,Online,Completed,Midwest,2026-09-10,"South",156.6,Captured,156.60
+O00595,C0149,Store,Completed,West,2026-05-19,"South",625.0,Captured,625.00
+O00596,C0116,Partner,Completed,Northeast,2026-09-21,"Northeast",463.0,Captured,463.00
+O00597,C0046,Online,Completed,South,2026-02-28,"Midwest",579.0,Captured,579.00
+O00598,C0147,Store,Cancelled,Midwest,2026-07-25,"West",0,Pending,787.50
+O00599,C0021,Partner,Completed,West,2026-03-20,"north east",694.0,Captured,694.00
+O00600,C0122,Online,Completed,Northeast,2026-06-13,"Midwest",125.0,Captured,125.00
