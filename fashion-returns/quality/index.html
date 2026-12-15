@@ -60,7 +60,7 @@ section{overflow-x:auto}@media(max-width:560px){main{padding:12px}section{paddin
 <tr><td><code>stores</code></td><td>one store</td><td><code>store_id</code></td><td class="n">0</td><td class="n">0</td><td class="ok">✓</td></tr>
 <tr><td><code>regional_targets</code></td><td>one target per region per month</td><td><code>month + region</code></td><td class="n">0</td><td class="n">0</td><td class="ok">✓</td></tr>
 </tbody></table>
-<p style="margin:10px 0 0"><b>order_lines contradicts its grain.</b> 12 line_ids appear twice, and both copies are identical in every column (0 conflicting): an exact double load, not two different lines. The grain stays "one line per line_id"; SILVER will keep one copy and report the 12 removed rows. order_id + product_id is not a key: after removing the copies, 12 orders still have the same product on two separate lines, which is legitimate.</p></section>
+<p style="margin:10px 0 0"><b>order_lines contradicts its grain.</b> 12 line_ids appear twice, and both copies are identical in every column (0 conflicting): an exact double load, not two different lines. The grain stays "one line per line_id"; SILVER will keep one copy and report the 12 removed rows. order_id + product_id is not a key: after removing the copies, 12 order + product pairs still appear on two separate lines, which is legitimate.</p></section>
 <section aria-labelledby="next"><h2 id="next">Quality dashboard · coming next</h2><div class="grid">
 <div class="slot" style="border-style:solid;border-color:#1a7f37"><b>01 · Know your dataset ✓</b><a href="#map">Dataset map</a> · <a href="#types">types</a> · <a href="#grain">grain &amp; keys</a> above</div>
 <div class="slot"><b>02 · Relationships &amp; integrity</b>orphan keys, duplicates, join checks</div>

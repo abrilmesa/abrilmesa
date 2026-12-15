@@ -23,7 +23,7 @@ Screenshot `01-sql-key-checks.png`: `line_id` has **1,201 rows and only 1,189 di
 The drill-down (query 2 in `verify.sql`) explains them:
 - 12 `line_id`s appear exactly **twice**. Their copies are **identical in every column** (0 conflicting), and `select distinct *` returns 1,189 rows.
 - **Meaning:** the grain "one line per `line_id`" is right, and the data breaks it with **exact duplicate rows**, most likely a double load. The fix (later, in SILVER) is to keep one copy, count the removed rows as a quality KPI, and leave RAW unchanged.
-- **Why not `order_id + product_id`?** Even after removing the exact copies, 12 orders contain the same product on two different lines. That is a legitimate case (the same product added twice), so this composite is **not** a valid key. `line_id` stays the key.
+- **Why not `order_id + product_id`?** Even after removing the exact copies, 12 order + product pairs still appear on two different lines. That is a legitimate case (the same product added twice), so this composite is **not** a valid key. `line_id` stays the key.
 
 For the other tables, 0 missing and 0 duplicates supports the proposed grain. Uniqueness alone does not prove meaning, so the descriptions remain *assumptions* based on names and the dictionary.
 
