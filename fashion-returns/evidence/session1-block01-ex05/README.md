@@ -42,3 +42,5 @@ Machine-readable copy: [`data-dictionary.csv`](data-dictionary.csv) · Live: htt
    - *Why it matters:* the same order can fall in different regions depending on the choice, so "actual vs target" by region could change completely. The data shows how much: after mapping the region spellings, only **151 of 575** orders ship to the customer's own region. The schema has three region fields and no rule that connects them to the targets.
 
 *Also open (lower priority):* who owns the 25 orders whose customer is not in `customers` (deleted customers? guest checkout?).
+
+Screenshots of the live page: `01-dictionary-critical-fields.png`, `02-three-open-questions.png`. Queries: `verify.sql`.
