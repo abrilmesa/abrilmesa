@@ -33,8 +33,22 @@ section{overflow-x:auto}@media(max-width:560px){main{padding:12px}section{paddin
 <tr><td><code>regional_targets</code></td><td>Monthly revenue target per region (planning)</td><td class="n">36</td><td>9 months × 4 regions = 36, one row each</td></tr>
 </tbody><tfoot><tr><th>Total</th><th></th><th class="n">2,702</th><th></th></tr></tfoot></table>
 <p style="margin:10px 0 0"><b>Central table: <code>orders</code>.</b> Observed: every order_id used in order_lines (600), payments (600) and returns (35) exists in orders, and orders is the only table that links to customers. <i>Assumption:</i> one order is the core business event (a sale), so lines, payments and returns describe what happened to it. order_lines is larger, but it depends on orders.</p></section>
+<section aria-labelledby="types"><h2 id="types">01 · Data types &amp; meaning</h2>
+<p style="margin:0 0 8px;color:var(--muted);font-size:13px">Every column in <code>raw</code> is stored as TEXT, as it arrived. This compares that storage with the intended business type. SELECT-only profile, 15 Dec 2026. <b>Proposed, not applied</b>: RAW stays unchanged; conversions go to SILVER/GOLD.</p>
+<table><thead><tr><th>Field</th><th>Intended type</th><th>Observed</th><th>Decision</th></tr></thead><tbody>
+<tr><td><code>orders.order_date</code></td><td>Date</td><td>575 ISO · <b>25 “not-a-date”</b></td><td class="ok">Rule 1</td></tr>
+<tr><td><code>order_lines.discount_pct</code></td><td>Fraction 0–1</td><td>0, 0.1 · <b>25 × 1.5</b></td><td class="ok">Rule 2</td></tr>
+<tr><td><code>order_lines.quantity</code></td><td>Integer</td><td>1–5 · <b>30 × -1</b></td><td>Return or error? Flag</td></tr>
+<tr><td>prices, amounts, refunds</td><td>Money numeric(10,2)</td><td>All numeric · 45 payments = 0 (all Pending)</td><td>USD is an assumption</td></tr>
+<tr><td><code>customers.signup_date</code></td><td>Date</td><td>130 ISO · <b>20 NULL</b></td><td>Keep NULL, flag missing</td></tr>
+<tr><td><code>regional_targets.month</code></td><td>Month</td><td>YYYY-MM</td><td>First day of month</td></tr>
+<tr><td>All <code>*_id</code> columns</td><td>Identifier</td><td>Prefix + leading zeros (C0001)</td><td>Keep TEXT</td></tr>
+<tr><td><code>customers.region</code>, <code>products.category</code></td><td>Category</td><td>6 region spellings; “HOME ” with space, “electronic”</td><td>Map to standard values</td></tr>
+</tbody></table>
+<p style="margin:10px 0 0"><b>Rule 1 · order_date → DATE.</b> Trim, accept only YYYY-MM-DD that PostgreSQL validates; otherwise NULL + status flag, keeping the raw text. No format guessing, because a wrong guess moves orders between months. Dry run: 575 ok, 25 flagged.</p>
+<p style="margin:6px 0 0"><b>Rule 2 · discount_pct → fraction 0 ≤ x &lt; 1.</b> 1.5 is ambiguous (150 % is impossible; 1.5 % is a guess), so flag it as out_of_range, keep the raw value, and leave it out of net revenue until the business confirms. Dry run: 1,176 ok, 25 flagged.</p></section>
 <section aria-labelledby="next"><h2 id="next">Quality dashboard · coming next</h2><div class="grid">
-<div class="slot" style="border-style:solid;border-color:#1a7f37"><b>01 · Know your dataset ✓</b><a href="#map">Dataset map</a> above</div>
+<div class="slot" style="border-style:solid;border-color:#1a7f37"><b>01 · Know your dataset ✓</b><a href="#map">Dataset map</a> and <a href="#types">types review</a> above</div>
 <div class="slot"><b>02 · Relationships &amp; integrity</b>orphan keys, duplicates, join checks</div>
 <div class="slot"><b>03 · Profile &amp; improve quality</b>missing values, invalid dates, categories, negatives</div>
 <div class="slot"><b>04 · GOLD &amp; quality dashboard</b>clean, documented tables and quality KPIs</div></div></section>
