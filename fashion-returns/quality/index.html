@@ -20,8 +20,21 @@ section{overflow-x:auto}@media(max-width:560px){main{padding:12px}section{paddin
 <p style="margin:0 0 8px;color:var(--muted);font-size:13px">Schema <code>raw</code>, every column TEXT (malformed values kept), no keys or constraints, edits blocked by trigger, no write grants for runtime roles. Row counts and an MD5 checksum of every table match the source CSVs (checked 8 Dec 2026).</p>
 <table><thead><tr><th>Table</th><th>Grain (to be verified)</th><th class="n">CSV rows</th><th class="n">RAW rows</th><th>Match</th></tr></thead><tbody id="rows"></tbody>
 <tfoot><tr><th>Total</th><th></th><th class="n">2,702</th><th class="n" id="tot">2,702</th><th class="ok">✓</th></tr></tfoot></table></section>
+<section aria-labelledby="map"><h2 id="map">01 · Dataset map</h2>
+<p style="margin:0 0 8px;color:var(--muted);font-size:13px">Read-only queries on <code>raw</code>, 15 Dec 2026. <b>Observed</b> = counted in Supabase. <i>Assumption</i> = inferred from names and the public dictionary, to be confirmed in the next blocks.</p>
+<table><thead><tr><th>Table</th><th>Likely business purpose <i>(assumption)</i></th><th class="n">Rows</th><th>Observed facts</th></tr></thead><tbody>
+<tr><td><code>orders</code> ★</td><td>Order header: one sale, with customer, date, channel, status, region</td><td class="n">600</td><td>600 distinct order_id; dates 2026-01-01 → 2026-09-27 (25 not in YYYY-MM-DD)</td></tr>
+<tr><td><code>order_lines</code></td><td>Items in each order: product, quantity, price, discount</td><td class="n">1,201</td><td>1,189 distinct line_id (12 repeated); covers all 600 orders; 85 product_ids, 60 found in products</td></tr>
+<tr><td><code>payments</code></td><td>Payment event per order: amount, status, method</td><td class="n">600</td><td>600 distinct payment_id; all 600 order_ids exist in orders</td></tr>
+<tr><td><code>returns</code></td><td>Return event: date, reason, refund (not an error in itself)</td><td class="n">35</td><td>35 distinct return_id; all 35 order_ids exist in orders</td></tr>
+<tr><td><code>customers</code></td><td>Customer master: region, segment, signup date</td><td class="n">150</td><td>150 distinct customer_id; orders reference 171 ids, 146 found here</td></tr>
+<tr><td><code>products</code></td><td>Product catalogue: category, list price, unit cost</td><td class="n">60</td><td>60 distinct product_id</td></tr>
+<tr><td><code>stores</code></td><td>Store reference: region and type</td><td class="n">20</td><td>Types Retail / Distribution; no order-to-store key in the data</td></tr>
+<tr><td><code>regional_targets</code></td><td>Monthly revenue target per region (planning)</td><td class="n">36</td><td>9 months × 4 regions = 36, one row each</td></tr>
+</tbody><tfoot><tr><th>Total</th><th></th><th class="n">2,702</th><th></th></tr></tfoot></table>
+<p style="margin:10px 0 0"><b>Central table: <code>orders</code>.</b> Observed: every order_id used in order_lines (600), payments (600) and returns (35) exists in orders, and orders is the only table that links to customers. <i>Assumption:</i> one order is the core business event (a sale), so lines, payments and returns describe what happened to it. order_lines is larger, but it depends on orders.</p></section>
 <section aria-labelledby="next"><h2 id="next">Quality dashboard · coming next</h2><div class="grid">
-<div class="slot"><b>01 · Know your dataset</b>grain, keys and coverage per table</div>
+<div class="slot" style="border-style:solid;border-color:#1a7f37"><b>01 · Know your dataset ✓</b><a href="#map">Dataset map</a> above</div>
 <div class="slot"><b>02 · Relationships &amp; integrity</b>orphan keys, duplicates, join checks</div>
 <div class="slot"><b>03 · Profile &amp; improve quality</b>missing values, invalid dates, categories, negatives</div>
 <div class="slot"><b>04 · GOLD &amp; quality dashboard</b>clean, documented tables and quality KPIs</div></div></section>
