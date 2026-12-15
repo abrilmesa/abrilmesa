@@ -1,0 +1,18 @@
+table,field,meaning,intended_type,business_rule,status,evidence_or_assumption
+orders,order_id,Identifier of one sale (order header),text id (O00001),Unique and not null; key of orders,Confirmed,Ex03: 600 rows / 600 distinct / 0 missing
+orders,customer_id,Customer who placed the order,text id (C0001),Must exist in customers,Confirmed meaning / rule broken,Ex01: 25 order customer_ids not in customers
+orders,order_date,Date of the sale,date (ISO YYYY-MM-DD; no time zone),Valid ISO date else NULL + date_status flag; raw kept,Confirmed meaning,Ex02/Ex04: 575 valid; 25 'not-a-date'
+orders,order_status,Lifecycle state of the order,category {Completed; Cancelled},Cancelled orders excluded from revenue,Unconfirmed (assumption),Data: all 46 Cancelled have a Pending payment; 554 Completed are Captured
+orders,shipping_region,Region the order ships to,category (4 values),One of Northeast/South/Midwest/West,Confirmed values,Clean: 150 orders each
+order_lines,line_id,Identifier of one product line in an order,text id (L000001),Unique; exact duplicate rows removed in SILVER,Confirmed / rule broken,Ex03: 12 line_ids duplicated as exact copies
+order_lines,quantity,Units of the product on the line,integer > 0,Positive integer; -1 flagged not dropped,Unconfirmed for -1,30 rows = -1 (return? correction? error?)
+order_lines,unit_price,Price per unit charged on the line,money numeric(10;2),>= 0; currency USD,Unconfirmed currency,Equals products.list_price on every matched line
+order_lines,discount_pct,Discount as a fraction of the line value,numeric 0 <= x < 1,net = quantity x unit_price x (1 - discount_pct); 1.5 flagged out_of_range,Confirmed for 0 and 0.1,Data: payment amount equals this net total on 527 captured orders; 25 lines = 1.5 do not reconcile
+payments,amount,Money collected for the order,money numeric(10;2),Equals net order total when Captured,Confirmed for clean orders,527 of 554 captured orders reconcile; 45 zero amounts all Pending
+payments,status,State of the payment,category {Captured; Pending},Only Captured counts as cash in,Unconfirmed (assumption),One payment per order (600/600)
+returns,refund_amount,Money refunded for a return,money numeric(10;2),Refund <= order net total; subtracted from net revenue,Unconfirmed (assumption),Dictionary: returns are not errors; 1 refund is larger than its order total
+customers,region,Customer home region,category -> 4 standard values,Map variants (N. East; north east -> Northeast),Unconfirmed mapping,6 spellings observed
+customers,signup_date,Date the customer registered,date,NULL allowed = unknown; never invented,Confirmed meaning,20 NULL
+products,category,Product category,category -> 4 standard values,Trim + case + synonyms (electronic -> Electronics),Unconfirmed mapping,'HOME ' trailing space; 'electronic'
+regional_targets,month + region,Planning target for one region in one month,month (first day) + category,Unique pair; key of the table,Confirmed grain,Ex03: 36 rows / 36 distinct pairs
+regional_targets,revenue_target,Revenue goal for that region and month,money numeric(12;2),Compared with actual revenue for the same month and region,Unconfirmed (unit; currency; gross or net),Integers only
