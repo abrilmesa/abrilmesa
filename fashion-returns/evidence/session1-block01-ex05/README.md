@@ -35,7 +35,7 @@ Machine-readable copy: [`data-dictionary.csv`](data-dictionary.csv) · Live: htt
 
 2. **What do `discount_pct = 1.5` and `quantity = −1` mean?**
    - A 1.5 % discount, a typo for 0.15, or a bad value? A returned unit, a correction, or an entry error?
-   - *Why it matters:* another query cannot settle it. None of the interpretations I tested (1.5 as 0 %, as 1.5 %, quantity as absolute value, or skipping −1 lines) reconciles all 27 affected captured orders with their payments. These lines change net revenue and units sold.
+   - *Why it matters:* another query cannot settle it. None of the interpretations I tested (1.5 as 0 %, as 1.5 %, quantity as absolute value, or skipping −1 lines) reconciles the 27 affected captured orders with their payments. Reading 1.5 as 0 % fits only 5 of the 11 orders with a 1.5 line, and nothing fits the 16 orders with a −1 line. These lines change net revenue and units sold.
 
 3. **Which "region" do the regional targets refer to?**
    - The customer's home region (6 messy spellings), the shipping region (4 clean values), or the store's region (stores have no link to orders)?

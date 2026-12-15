@@ -74,7 +74,7 @@ section{overflow-x:auto}@media(max-width:560px){main{padding:12px}section{paddin
 <h3 style="font-size:15px;margin:14px 0 4px">Three questions the schema cannot answer</h3>
 <ol style="margin:0;padding-left:20px">
 <li><b>What exactly is “revenue”?</b> Gross or net of discount, with or without Cancelled orders (all 46 have a Pending payment), minus refunds, in which currency? Every KPI and the target comparison depend on it.</li>
-<li><b>What do discount 1.5 and quantity −1 mean?</b> Clean orders prove the rule net = qty × price × (1 − discount) (527 / 527 payments reconcile), but none of the interpretations tested reconciles the 27 affected orders. Only the business can say what was intended.</li>
+<li><b>What do discount 1.5 and quantity −1 mean?</b> Clean orders prove the rule net = qty × price × (1 − discount) (527 / 527 payments reconcile), but no single interpretation reconciles the 27 affected orders (reading 1.5 as 0 % fits only 5 of 11; nothing tested fits the −1 lines). Only the business can say what was intended.</li>
 <li><b>Which region do the regional targets refer to?</b> Customer home region, shipping region or store region? Only 151 of 575 orders ship to the customer’s own region, so the choice changes actual-vs-target completely.</li></ol></section>
 <section aria-labelledby="next"><h2 id="next">Quality dashboard · coming next</h2><div class="grid">
 <div class="slot" style="border-style:solid;border-color:#1a7f37"><b>01 · Know your dataset ✓</b><a href="#map">Dataset map</a> · <a href="#types">types</a> · <a href="#grain">grain &amp; keys</a> · <a href="#visual">charts</a> · <a href="#dictionary">dictionary</a> above</div>
