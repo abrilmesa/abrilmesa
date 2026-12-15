@@ -49,4 +49,6 @@ Every `raw` column is stored as **TEXT**. That is on purpose: RAW keeps exactly 
 
 ![Dry run of both rules in the Supabase SQL Editor](01-sql-dry-run-two-rules.png)
 
-The screenshot crops out the dashboard header because it shows the account email. Queries: `verify.sql`.
+Live section on /quality/: `02-quality-types-review.png`.
+
+The SQL screenshot crops out the dashboard header because it shows the account email. Queries: `verify.sql`.
