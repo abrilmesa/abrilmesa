@@ -15,7 +15,8 @@ module.exports=async function handler(req,res){
    service=createSuggestService({services:{trello:()=>createTrelloService(),email:()=>createConnectionService(),github:()=>createGitHubService()}});
   }
   const op=body&&body.operation;
-  const r=op==='check'?await service.check(body):op==='decide'?await service.decide(body,req.headers.authorization):op==='history'?await service.history(req.headers.authorization):{status:400,body:{state:'rejected',message:'Unknown operation.'}};
+  const ip=String(req.headers['x-forwarded-for']||req.socket?.remoteAddress||'anon').split(',')[0].trim();
+  const r=op==='check'?await service.check(body,ip):op==='decide'?await service.decide(body,req.headers.authorization):op==='history'?await service.history(req.headers.authorization):{status:400,body:{state:'rejected',message:'Unknown operation.'}};
   return reply(r.status,r.body);
  }catch{return reply(503,{state:'unavailable',message:'AI suggestions are unavailable. Nothing was run.'});}
 };

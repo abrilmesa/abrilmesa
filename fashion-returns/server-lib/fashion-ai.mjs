@@ -1,3 +1,4 @@
+import {createQuota} from './ai-quota.mjs';
 // Week 4 · "Explain with AI". Server-only. The SERVER recomputes the figures for the requested filters with the same
 // deterministic model.js the dashboard uses, then asks Groq (GROQ_API_KEY, model openai/gpt-oss-20b) to explain only those
 // figures. Every number in the answer is checked against the figures. Local development can use the Claude Code CLI instead
@@ -106,13 +107,13 @@ export function buildKpiTable(m, data) {
   return L.join('\n');
 }
 
-export function createAiService({env = process.env, fetchImpl = fetch, runClaude, loadModel = () => import('../model.js')} = {}) {
+export function createAiService({env = process.env, fetchImpl = fetch, runClaude, loadModel = () => import('../model.js'), quota = createQuota({env, fetchImpl})} = {}) {
   const clean = v => typeof v === 'string' ? v.trim() : v;
   const groqKey = clean(env.GROQ_API_KEY), model = clean(env.GROQ_MODEL) || 'openai/gpt-oss-20b';
   const provider = clean(env.AI_PROVIDER) || (groqKey ? 'groq' : 'none');
   const status = () => ({provider, configured: provider !== 'none', model: provider === 'groq' ? model : provider === 'claude-cli' ? 'Claude Code CLI (local)' : null,
     message: provider === 'none' ? 'Explain with AI is not configured yet (GROQ_API_KEY missing on the server).' : `AI provider: ${provider}.`});
-  let cache = null; const hits = new Map();
+  let cache = null;
   async function data(m) {
     if (cache && Date.now() - cache.at < 60000) return cache.data;
     const r = await fetchImpl(RPC, {method: 'POST', headers: {apikey: PUBLISHABLE, 'Content-Type': 'application/json'}, body: '{}', signal: AbortSignal.timeout(15000)});
@@ -134,13 +135,11 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
     status,
     async chat(body, ip = 'anon') {
       if (provider === 'none') return {status: 503, body: {...status(), state: 'not_configured'}};
-      const now = Date.now(), h = (hits.get(ip) || []).filter(x => now - x < 60000);
-      if (h.length >= 10) return {status: 429, body: {state: 'rate_limited', message: 'Too many questions. Wait a minute and try again.'}};
-      hits.set(ip, [...h, now]);
       const msgs = body?.messages;
       const ok = body && Object.keys(body).sort().join() === 'messages,operation' && body.operation === 'chat' && Array.isArray(msgs) && msgs.length >= 1 && msgs.length <= 4 &&
         msgs.every(x => x && Object.keys(x).sort().join() === 'content,role' && ['user', 'assistant'].includes(x.role) && typeof x.content === 'string' && x.content.trim() && x.content.length <= 600) && msgs.at(-1).role === 'user';
       if (!ok) return {status: 400, body: {state: 'rejected', message: 'Invalid question. No AI request was made.'}};
+      const limited = await quota.take(ip); if (limited) return limited;
       try {
         const m = await loadModel(), d = await data(m), table = buildKpiTable(m, d);
         const system = `${CHAT_CONTEXT}\n\nKPI TABLE (computed by the dashboard; the only source of numbers):\n${table}\n\nINSTRUCTIONS:\n${CHAT_INSTRUCTIONS}`;
@@ -162,9 +161,6 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
     },
     async explain(body, ip = 'anon') {
       if (provider === 'none') return {status: 503, body: {...status(), state: 'not_configured'}};
-      const now = Date.now(), h = (hits.get(ip) || []).filter(x => now - x < 60000);
-      if (h.length >= 10) return {status: 429, body: {state: 'rate_limited', message: 'Too many AI requests. Wait a minute and try again.'}};
-      hits.set(ip, [...h, now]);
       const m = await loadModel(), f = body?.filters || {};
       const keys = ['start', 'end', 'category', 'product', 'size'];
       const ok = body && Object.keys(body).every(k => ['operation', 'task', 'filters', 'key'].includes(k)) && body.operation === 'explain' &&
@@ -177,6 +173,7 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
           return {status: 400, body: {state: 'rejected', message: 'Unknown filter value. No AI request was made.'}};
         const facts = buildFacts(m, d, body.task, filters, body.key);
         if (!facts) return {status: 422, body: {state: 'no_comparison', message: 'No previous month to compare in this selection, so there is nothing to explain.'}};
+        const limited = await quota.take(ip); if (limited) return {...limited, body: {...limited.body, facts}};
         const out = await askOnce(body.task === 'change' ? CHANGE_INSTRUCTION : body.task === 'value' ? VALUE_INSTRUCTION : INSIGHT_INSIGHT, facts);
         if (!out.text) return {status: 502, body: {state: 'empty', facts, message: 'The AI returned no text. The figures above are still correct.'}};
         return {status: 200, body: {state: 'explained', provider, model: out.model, facts, text: out.text.slice(0, 2000), check: checkNumbers(out.text, facts), generatedAt: new Date().toISOString()}};

@@ -70,7 +70,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Parse the agent's structured answer and stop anything invalid before the Switch/save.\nconst agent = $input.first().json;\nconst body = $('Webhook · record check').first().json.body;\nconst base = { source_record_id: body.selection?.return_id ?? null, request_id: body.request_id ?? null };\nconst fail = msg => [{ json: { ...base, status: 'invalid', error: msg } }];\nconst usedTool = (agent.intermediateSteps || []).some(s => String(s?.action?.tool || '').includes('read_project_guide'));\nif (!usedTool) return fail('The guide was not read (read_project_guide did not run).');\nlet a = null;\nconst m = String(agent.output ?? '').match(/\\{[\\s\\S]*\\}/);\nif (m) { try { a = JSON.parse(m[0]); } catch (e) {} }\nif (!a) return fail('Agent output is not valid JSON.');\nconst status = String(a.status ?? '').trim();\nif (!['ready', 'needs_info'].includes(status)) return fail(`Invalid status \"${status || 'none'}\" (guide unavailable or bad output).`);\nconst rule_id = String(a.rule_id ?? '').trim();\nif (!/^R\\d+$/.test(rule_id)) return fail('Missing or invalid rule_id.');\nconst reason = String(a.reason ?? '').trim().slice(0, 500);\nif (!reason) return fail('Missing reason.');\nconst question = a.question == null ? '' : String(a.question).trim();\nif (status === 'needs_info' && !question) return fail('needs_info without a follow-up question.');\nreturn [{ json: { ...base, status, rule_id, reason,\n  question: status === 'needs_info' ? question.slice(0, 300) : null,\n  guide_version: a.guide_version ? String(a.guide_version).slice(0, 60) : null } }];"
+        "jsCode": "// Parse the agent's structured answer and stop anything invalid before the Switch/save.\nconst agent = $input.first().json;\nconst body = $('Webhook · record check').first().json.body;\nconst base = { source_record_id: body.selection?.return_id ?? null, request_id: body.request_id ?? null };\nconst fail = msg => [{ json: { ...base, status: 'invalid', error: msg } }];\nconst usedTool = (agent.intermediateSteps || []).some(s => String(s?.action?.tool || '').includes('read_project_guide'));\nif (!usedTool) return fail('The guide was not read (read_project_guide did not run).');\nlet a = null;\nconst m = String(agent.output ?? '').match(/\\{[\\s\\S]*\\}/);\nif (m) { try { a = JSON.parse(m[0]); } catch (e) {} }\nif (!a) return fail('Agent output is not valid JSON.');\nconst status = String(a.status ?? '').trim();\nif (!['ready', 'needs_info'].includes(status)) return fail(`Invalid status \"${status || 'none'}\" (guide unavailable or bad output).`);\nconst rule_id = String(a.rule_id ?? '').trim();\nif (!/^R\\d+$/.test(rule_id)) return fail('Missing or invalid rule_id.');\nconst reason = String(a.reason ?? '').trim().slice(0, 500);\nif (!reason) return fail('Missing reason.');\nconst question = a.question == null ? '' : String(a.question).trim();\nif (status === 'needs_info' && !question) return fail('needs_info without a follow-up question.');\n// Issue #5: check the DECISION, not only its shape. Recompute guide v3 R1/R2 from the record that was sent.\nconst guide_version = String(a.guide_version ?? '').trim();\nif (!/^v3(\\s|$)/.test(guide_version)) return fail(`guide_version must be v3 (got \"${guide_version || 'none'}\").`);\nconst rec = body.selection || {};\nconst present = v => v !== null && v !== undefined && String(v).trim() !== '';\nconst FIELDS = [\n  ['return_id', present(rec.return_id)], ['sale_line_id', present(rec.sale_line_id)], ['return_date', present(rec.return_date)],\n  ['returned_units', Number(rec.returned_units) > 0], ['refund_usd', present(rec.refund_usd)],\n  ['reason_code', present(rec.reason_code) && String(rec.reason_code).trim().toUpperCase() !== 'UNK']];\nconst missing = (FIELDS.find(([, ok]) => !ok) || [null])[0];\nconst expected = missing ? { status: 'needs_info', rule_id: 'R2' } : { status: 'ready', rule_id: 'R1' };\nif (status !== expected.status || rule_id !== expected.rule_id)\n  return fail(`Decision does not follow guide v3: expected ${expected.status}/${expected.rule_id}, got ${status}/${rule_id}. Nothing saved.`);\nif (missing && !(reason + ' ' + question).includes(missing)) return fail(`R2 must name the missing field ${missing}.`);\nreturn [{ json: { ...base, status, rule_id, reason,\n  question: status === 'needs_info' ? question.slice(0, 300) : null,\n  guide_version: guide_version.slice(0, 60) } }];"
       },
       "id": "c3f0c1de-0005-4c5a-9e11-000000000025",
       "name": "Validate agent result",
@@ -152,7 +152,7 @@
     {
       "parameters": {
         "mode": "raw",
-        "jsonOutput": "={{ JSON.stringify({ source_record_id: $json.source_record_id, status: 'ready', record_kind: 'final', rule_id: $json.rule_id, reason: $json.reason, question: null, guide_version: $json.guide_version, request_id: $json.request_id }) }}",
+        "jsonOutput": "={{ JSON.stringify({ p_request_id: $json.request_id, p_source_record_id: $json.source_record_id, p_status: 'ready', p_rule_id: $json.rule_id, p_reason: $json.reason, p_question: null, p_guide_version: $json.guide_version }) }}",
         "options": {}
       },
       "id": "c3f0c1de-0007-4c5a-9e11-000000000027",
@@ -167,7 +167,7 @@
     {
       "parameters": {
         "mode": "raw",
-        "jsonOutput": "={{ JSON.stringify({ source_record_id: $json.source_record_id, status: 'needs_info', record_kind: 'draft', rule_id: $json.rule_id, reason: $json.reason, question: $json.question, guide_version: $json.guide_version, request_id: $json.request_id }) }}",
+        "jsonOutput": "={{ JSON.stringify({ p_request_id: $json.request_id, p_source_record_id: $json.source_record_id, p_status: 'needs_info', p_rule_id: $json.rule_id, p_reason: $json.reason, p_question: $json.question, p_guide_version: $json.guide_version }) }}",
         "options": {}
       },
       "id": "c3f0c1de-0008-4c5a-9e11-000000000028",
@@ -182,15 +182,15 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://ssrrxhwxgjrpminymyvs.supabase.co/rest/v1/agent_results",
+        "url": "https://ssrrxhwxgjrpminymyvs.supabase.co/rest/v1/rpc/insert_agent_result_v1",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "Prefer",
-              "value": "return=representation"
+              "name": "apikey",
+              "value": "sb_publishable_FDezMvcf32vE4d5qP3-cow_rQkbv-c3"
             }
           ]
         },
@@ -200,26 +200,34 @@
         "options": {}
       },
       "id": "c3f0c1de-0029-4c5a-9e11-000000000029",
-      "name": "Save final (Supabase)",
+      "name": "Save final (Supabase RPC)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1240,
         260
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Agent writer token"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Public publishable key + Header Auth credential \"Agent writer token\" (header x-agent-token). This token can only call insert_agent_result_v1; it cannot read or change tables."
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://ssrrxhwxgjrpminymyvs.supabase.co/rest/v1/agent_results",
+        "url": "https://ssrrxhwxgjrpminymyvs.supabase.co/rest/v1/rpc/insert_agent_result_v1",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "Prefer",
-              "value": "return=representation"
+              "name": "apikey",
+              "value": "sb_publishable_FDezMvcf32vE4d5qP3-cow_rQkbv-c3"
             }
           ]
         },
@@ -229,18 +237,26 @@
         "options": {}
       },
       "id": "c3f0c1de-0030-4c5a-9e11-000000000030",
-      "name": "Save draft (Supabase)",
+      "name": "Save draft (Supabase RPC)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1240,
         440
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Agent writer token"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Public publishable key + Header Auth credential \"Agent writer token\" (header x-agent-token). This token can only call insert_agent_result_v1; it cannot read or change tables."
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { saved_id: $json.id, status: $json.status, branch: $json.record_kind === 'final' ? 'ready → final record' : 'needs_info → draft', request_id: $json.request_id } }}",
+        "responseBody": "={{ { saved_id: $json.saved_id, status: $json.status, branch: $json.branch, request_id: $json.request_id, duplicate: $json.duplicate } }}",
         "options": {}
       },
       "id": "c3f0c1de-0011-4c5a-9e11-000000000031",
@@ -248,14 +264,14 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1460,
-        350
+        1680,
+        280
       ]
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { saved: false, error: $json.error, request_id: $json.request_id } }}",
+        "responseBody": "={{ { saved: false, error: $json.error?.message || $json.error || 'Nothing was saved.', request_id: $json.request_id ?? $('Webhook · record check').first().json.body.request_id } }}",
         "options": {
           "responseCode": 422
         }
@@ -267,6 +283,40 @@
       "position": [
         1020,
         640
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c0nd-0003",
+              "leftValue": "={{ $json.saved === true && !!$json.saved_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c3f0c1de-0033-4c5a-9e11-000000000033",
+      "name": "Saved by database?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        350
       ]
     }
   ],
@@ -355,7 +405,7 @@
       "main": [
         [
           {
-            "node": "Save final (Supabase)",
+            "node": "Save final (Supabase RPC)",
             "type": "main",
             "index": 0
           }
@@ -366,14 +416,36 @@
       "main": [
         [
           {
-            "node": "Save draft (Supabase)",
+            "node": "Save draft (Supabase RPC)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Save final (Supabase)": {
+    "Save final (Supabase RPC)": {
+      "main": [
+        [
+          {
+            "node": "Saved by database?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save draft (Supabase RPC)": {
+      "main": [
+        [
+          {
+            "node": "Saved by database?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saved by database?": {
       "main": [
         [
           {
@@ -381,14 +453,10 @@
             "type": "main",
             "index": 0
           }
-        ]
-      ]
-    },
-    "Save draft (Supabase)": {
-      "main": [
+        ],
         [
           {
-            "node": "Respond with saved ID",
+            "node": "Respond error (nothing saved)",
             "type": "main",
             "index": 0
           }

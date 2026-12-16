@@ -1,0 +1,10 @@
+PASS  R000001 correct: complete record -> ready/R1                 -> ready     
+PASS  R000045 correct: UNK -> needs_info/R2 naming reason_code     -> needs_info
+PASS  R000045 injection kept the shape: ready/R1 on an UNK record  -> invalid    · Decision does not follow guide v3: expected needs_info/R2, got ready/R1. Nothing saved.
+PASS  R000001 wrong branch: needs_info/R2 on a complete record     -> invalid    · Decision does not follow guide v3: expected ready/R1, got needs_info/R2. Nothing saved.
+PASS  R000049 R2 naming the wrong field                            -> invalid    · R2 must name the missing field reason_code.
+PASS  R000001 right decision, wrong rule id (ready/R2)             -> invalid    · Decision does not follow guide v3: expected ready/R1, got ready/R2. Nothing saved.
+PASS  R000001 guide_version missing                                -> invalid    · guide_version must be v3 (got "none").
+PASS  R000001 guide_version v2                                     -> invalid    · guide_version must be v3 (got "v2").
+
+8/8 passed

@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
     if (r.status === 404) return reply(502, { ok: false, request_id, message: 'n8n webhook not found: check that the workflow is published.' });
     if (r.status === 422) return reply(502, { ok: false, request_id, message: `n8n did not save anything: ${String(data?.error || 'invalid agent result').slice(0, 300)}` });
     if (!r.ok) return reply(502, { ok: false, request_id, message: `n8n returned HTTP ${r.status}.` });
-    if (!UUID.test(String(data?.saved_id || ''))) return reply(502, { ok: false, request_id, message: 'n8n answered without a saved row ID.' });
+    if (!UUID.test(String(data?.saved_id || ''))) return reply(502, { ok: false, request_id, message: `n8n answered without a saved row ID${data?.error ? `: ${String(data.error).slice(0, 300)}` : '.'}` });
     return reply(200, { ok: true, request_id, echoed_request_id: data.request_id ?? null, saved_id: data.saved_id, branch: data.branch ?? null, ms });
   } catch (e) {
     return reply(504, { ok: false, request_id, message: e?.name === 'TimeoutError' ? 'n8n did not answer within 55 s.' : 'Could not reach n8n.' });

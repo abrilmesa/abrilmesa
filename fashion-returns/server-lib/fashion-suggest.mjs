@@ -1,3 +1,4 @@
+import {createQuota} from './ai-quota.mjs';
 // Week 4 · "AI proposes, you approve". Server-only.
 // 1) RULE (deterministic, every dashboard load): for the last month of the selected period, a category's unit return rate is
 //    more than 15% above its average for the previous three months (returned ÷ sold, pooled).
@@ -51,7 +52,7 @@ export function alertFacts(h) {
   ];
 }
 
-export function createSuggestService({env = process.env, fetchImpl = fetch, loadModel = () => import('../model.js'), services = {}} = {}) {
+export function createSuggestService({env = process.env, fetchImpl = fetch, loadModel = () => import('../model.js'), services = {}, quota = createQuota({env, fetchImpl})} = {}) {
   const clean = v => typeof v === 'string' ? v.trim() : v;
   const groqKey = clean(env.GROQ_API_KEY), model = clean(env.GROQ_MODEL) || 'openai/gpt-oss-20b', phrase = env.LAB_ACCESS_KEY, sbKey = clean(env.SUPABASE_SECRET_KEY);
   const sign = p => createHmac('sha256', `ai-suggest:${phrase}`).update(JSON.stringify(p)).digest('hex');
@@ -105,7 +106,7 @@ Reply with JSON only: {"action": one of ${Object.keys(ACTIONS).map(k => `"${k}"`
   }
 
   return {
-    async check(body) {
+    async check(body, ip = 'anon') {
       const m = await loadModel();
       if (!body || Object.keys(body).some(k => !['operation', 'end', 'category'].includes(k)) || !m.MONTHS.includes(body.end) || typeof (body.category ?? '') !== 'string')
         return {status: 400, body: {state: 'rejected', message: 'Invalid request.'}};
@@ -116,6 +117,7 @@ Reply with JSON only: {"action": one of ${Object.keys(ACTIONS).map(k => `"${k}"`
       if (!groqKey) return {status: 200, body: {rule, proposalError: 'AI not configured (GROQ_API_KEY missing).'}};
       const key = `${rule.hit.month}|${rule.hit.category}`, cached = proposals.get(key);
       let proposal = cached && Date.now() - cached.at < 10 * 60000 ? cached.p : null;
+      if (!proposal) { const limited = await quota.take(ip); if (limited) return {status: 200, body: {rule, proposalError: limited.body.message}}; }
       try { if (!proposal) { proposal = await propose(rule.hit); proposals.set(key, {at: Date.now(), p: proposal}); } }
       catch (e) { return {status: 200, body: {rule, proposalError: e.providerStatus === 429 ? 'The free Groq plan is busy. Reload in about 30 seconds.' : 'The AI could not write a proposal. Nothing was run.'}}; }
       return {status: 200, body: {rule, proposal, signature: sign(proposal)}};

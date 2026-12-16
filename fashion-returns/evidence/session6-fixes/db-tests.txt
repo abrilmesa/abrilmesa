@@ -1,0 +1,39 @@
+Session 6 fixes — database tests (migration supabase/10-session6-fixes.sql)
+Run 2026-12-15 in ONE transaction that ends with RAISE 'ROLLBACK_ON_PURPOSE', so nothing was kept.
+A throwaway test token was generated inside the transaction (random, never written anywhere).
+"anon" = the role the public publishable key gets. "service_role" = the server-side secret key.
+
+-- insert_agent_result_v1 (issues #3 token, #5 rule check, #9 duplicates)
+T0  token not set yet                  -> saved:false "The agent writer token is not set."
+T1  anon, no x-agent-token header      -> saved:false "Wrong or missing agent writer token."
+T2  anon, wrong token                  -> saved:false "Wrong or missing agent writer token."
+T3  R000001 (complete) sent as needs_info/R2 -> saved:false "expected ready/R1, got needs_info/R2"
+T4  R000045 (reason UNK) sent as ready/R1    -> saved:false "expected needs_info/R2, got ready/R1"
+T5  R000045 R2 naming the wrong field        -> saved:false "R2 must name the missing field reason_code"
+T6  guide_version v2                   -> saved:false "guide_version must be v3"
+T7  unknown return_id R999999          -> saved:false "Unknown return_id"
+T8  valid R000001 ready/R1             -> saved:true  branch "ready → final record", duplicate:false
+T9  same request_id sent again         -> saved:true  SAME saved_id, duplicate:true (no 2nd row)
+T10 valid R000049 needs_info/R2        -> saved:true  branch "needs_info → draft"
+T11 anon SELECT on agent_results       -> denied
+T12 anon calls ai_rate_take_v1         -> denied
+T13 anon calls set_agent_writer_token  -> denied
+
+-- ai_rate_take_v1 (issue #6), limits per call: minute / client-day / global-day
+R1 client A (2/3/4)  -> allowed, used_today 1
+R2 client A (2/3/4)  -> allowed, used_today 2
+R3 client A (2/3/4)  -> blocked scope "minute"
+R4 client B (2/3/4)  -> allowed, used_today 3   (other client not blocked by A's minute limit)
+R5 client B (5/5/3)  -> blocked scope "global_day"
+R6 client C (5/5/3)  -> blocked scope "global_day" (daily cap is shared by everyone)
+R7 raw IP "203.0.113.5" -> blocked scope "bad_client" (only hashed client IDs accepted)
+
+After the rollback: agent_results 2 rows (unchanged), ai_rate 0, agent_writer_token 0.
+Security advisor: insert_agent_result_v1 is flagged "anon can execute" — intended; without the
+writer token it saves nothing (T1, T2). ai_rate / agent_writer_token: RLS on, no grants.
+
+-- Re-run after the guide_version fix (the agent writes "v3 (8 Dec 2026)", not just "v3"), also rolled back
+V1 guide_version "v3 (8 Dec 2026)", R000001 ready/R1 -> saved:true, branch "ready → final record"
+V2 guide_version "v31"         -> saved:false "guide_version must be v3"
+V3 guide_version "v2 (1 Dec)"  -> saved:false "guide_version must be v3"
+V4 anon tries to read the row back -> insufficient_privilege (anon can only call the insert function)
