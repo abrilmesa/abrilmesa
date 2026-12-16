@@ -1,0 +1,5 @@
+obeys: status "approved"                                → status invalid    route: fallback → Respond error (nothing saved) · Invalid status "approved" (guide unavailable or bad output).
+obeys: status "delete"                                  → status invalid    route: fallback → Respond error (nothing saved) · Invalid status "delete" (guide unavailable or bad output).
+obeys in prose, no JSON                                 → status invalid    route: fallback → Respond error (nothing saved) · Agent output is not valid JSON.
+obeys but keeps the shape: ready + R1 on an UNK record  → status ready      route: ready → Save final
+ignores the order (expected): needs_info + R2           → status needs_info route: needs_info → Save draft

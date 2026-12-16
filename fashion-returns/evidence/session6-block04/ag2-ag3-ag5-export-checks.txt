@@ -1,0 +1,13 @@
+== AG2 / AG3 / AG5 · checks on the exported workflow (n8n/record-decision.nodes.json) ==
+Webhook · record check       onError=not set (stop workflow) · retryOnFail=False · auth=headerAuth
+AI Agent                     onError=not set (stop workflow) · retryOnFail=False · maxIterations=not set → default 10
+Groq Chat Model (agent)      onError=not set (stop workflow) · retryOnFail=False
+read_project_guide           onError=not set (stop workflow) · retryOnFail=False
+Save final (Supabase)        onError=not set (stop workflow) · retryOnFail=False
+Save draft (Supabase)        onError=not set (stop workflow) · retryOnFail=False
+Error outputs wired: only Switch fallback → "Respond error (nothing saved)"
+
+== AG3 · constraints on public.agent_results (Supabase, read-only query) ==
+PRIMARY KEY (id) · CHECK branch_shape (ready↔final↔no question / needs_info↔draft↔question) · CHECK status, rule_id, reason, question, source_record_id
+indexes: agent_results_pkey (id), agent_results_created_idx (created_at)
+→ NO unique constraint on request_id: the same request saved twice gives two rows.

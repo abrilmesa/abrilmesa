@@ -23,3 +23,11 @@ Main findings of the audit (full list in the Block 5 scorecard): **Critical** `/
 `/api/fashion-check`, `/api/fashion-n8n` and `/api/fashion-results` now require `Authorization: Bearer <LAB_ACCESS_KEY>` (constant-time compare, 503 if the phrase is not configured, 401 otherwise). The Agents page has a "Lab access phrase" field; the phrase stays in page memory only. **To do by the owner:** open `/agents/`, enter the phrase and run one check to confirm the happy path still works (I tested the refusals, not the success path, because I never handle the phrase).
 
 No key leaked, so no key rotation was needed.
+
+## GitHub issues
+| Issue | Severity | Check |
+|---|---|---|
+| [#2](https://github.com/abrilmesa/abrilmesa/issues/2) (closed, fixed in 465c0ec) | Critical | S5 agent routes without the lab key |
+| [#6](https://github.com/abrilmesa/abrilmesa/issues/6) | High | S5/AI3 AI routes: no shared rate limit or quota |
+| [#7](https://github.com/abrilmesa/abrilmesa/issues/7) | Medium | S3 first paint waits for the data RPC (same root cause as D3) |
+| [#10](https://github.com/abrilmesa/abrilmesa/issues/10) | Medium | S4 note: source folders downloadable, no security headers |

@@ -22,8 +22,8 @@ Date of test: 2026-12-15. All write tests ran inside a transaction that ends wit
 
 | Finding | Severity | Proposed fix | GitHub issue |
 |---|---|---|---|
-| D3 — dashboard aggregation 2.07 s at ×100 volume | Medium (slow) | Pre-aggregate by month × variant in a materialized view refreshed after loads, or a summary table; index `returns(sale_line_id)`; have `fashion_dashboard_v1` read the summary | see `../session6-block05/README.md` |
-| D6 — corrections do not record who; direct SQL edits not logged | Medium (rare/confusing, no data lost) | Add `edited_by text not null` to practice_edits filled by the server from an authenticated identity; add an `audit_log` trigger on sales/returns that records `current_user`, old/new row and time | see `../session6-block05/README.md` |
+| D3 — dashboard aggregation 2.07 s at ×100 volume | Medium (slow) | Pre-aggregate by month × variant in a materialized view refreshed after loads, or a summary table; index `returns(sale_line_id)`; have `fashion_dashboard_v1` read the summary | [#7](https://github.com/abrilmesa/abrilmesa/issues/7) |
+| D6 — corrections do not record who; direct SQL edits not logged | Medium (rare/confusing, no data lost) | Add `edited_by text not null` to practice_edits filled by the server from an authenticated identity; add an `audit_log` trigger on sales/returns that records `current_user`, old/new row and time | [#8](https://github.com/abrilmesa/abrilmesa/issues/8) |
 | D4 — `rls_auto_enable` executable by anon | Low | `revoke execute on function public.rls_auto_enable() from anon, authenticated;` | — |
 
 No Critical finding in the data layer: nothing leaks, nothing is lost, the public key cannot write.
