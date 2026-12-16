@@ -21,3 +21,13 @@ L4  GET /  -> 200,  GET /agents/ -> 200,  GET /api/fashion-results without the l
 
 Still open, owner only: set the agent writer token (SQL editor), create the n8n "Agent writer token" credential,
 import n8n/record-decision.nodes.json, then run R000001 / R000045 in /agents/. Until then n8n saves the old way.
+
+2026-12-16 18:57 UTC  Owner set the agent writer token (agent_writer_token.set_at), created the n8n credential
+            and imported the updated workflow.
+L5  /agents/ R000001 (owner, with lab phrase) -> ready · R1 · final record, row e2799e9a-…f58d4, 5647 ms
+    (live-R000001-ready-final.png)
+L6  /agents/ R000045 -> needs_info · R2 · draft, question "What is the reason_code for return_id R000045?",
+    row e72f6e31-…c5e1a, 4836 ms   (live-R000045-needs-info-draft.png)
+L7  Supabase API logs 19:15–19:25 UTC: both saves were "POST | 200 | /rest/v1/rpc/insert_agent_result_v1 | n8n".
+    There was no direct POST to /rest/v1/agent_results, so n8n no longer writes with the service-role key.
+L8  agent_results: 4 rows, 4 distinct request_ids; both new rows match the guide (R000001 complete, R000045 UNK).
