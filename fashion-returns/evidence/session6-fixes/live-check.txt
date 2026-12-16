@@ -1,0 +1,15 @@
+Live check — 2026-12-15
+
+Database (Supabase): migrations "session6_fixes_agent_writer_rate_limit" and "session6_fixes_guide_version_prefix"
+are APPLIED. Checked after applying: agent_results still 2 rows, ai_rate 0, agent_writer_token 0 (token not set yet).
+The live app and the current n8n workflow keep working: the new UNIQUE(request_id) and the new functions do not
+change the old insert path.
+
+Vercel: commit 1724341 was NOT deployed. Vercel answered "Deployment rate limited — retry in 24 hours"
+(Hobby plan daily deployment limit; every push builds 3 projects: abrilmesa, abrilmesa-fashion-returns, hello-world).
+Production still runs 465c0ec (the critical S5 fix). The quota code (#6) goes live with the next deployment.
+
+To do when the limit resets:
+  1. Redeploy abrilmesa-fashion-returns (Vercel → Deployments → Redeploy, or one new push).
+  2. One valid chat question -> ai_rate must show 3 rows (minute, client-day, global-day). An empty question -> 400, no row.
+  3. After the owner sets the agent writer token and imports the n8n export: run R000001 and R000045 in /agents/.
