@@ -1,0 +1,28 @@
+== S5 · each /api/ route: no key, then wrong key (safe bodies only) ==
+record GET read  · no key                                 HTTP 401  {"state":"unauthorized","message":"Enter the correct lab access phrase. No database request was made."}
+record GET read  · wrong key                              HTTP 401  {"state":"unauthorized","message":"Enter the correct lab access phrase. No database request was made."}
+record POST update · no key                               HTTP 401  {"state":"unauthorized","message":"Enter the correct lab access phrase. No database request was made."}
+record POST update · wrong key                            HTTP 401  {"state":"unauthorized","message":"Enter the correct lab access phrase. No database request was made."}
+email POST inspect · no key                               HTTP 401  {"state":"unauthorized","message":"Enter the correct lab access phrase. No provider request was made."}
+email POST inspect · wrong key                            HTTP 401  {"state":"unauthorized","message":"Enter the correct lab access phrase. No provider request was made."}
+trello POST inspect · no key                              HTTP 401  {"state":"unauthorized","message":"Enter the correct lab access phrase. No Trello request was made."}
+trello POST inspect · wrong key                           HTTP 401  {"state":"unauthorized","message":"Enter the correct lab access phrase. No Trello request was made."}
+github POST inspect · no key                              HTTP 401  {"state":"unauthorized","message":"Enter the correct lab access phrase. No GitHub request was made."}
+github POST inspect · wrong key                           HTTP 401  {"state":"unauthorized","message":"Enter the correct lab access phrase. No GitHub request was made."}
+suggest POST history · no key                             HTTP 401  {"state":"unauthorized","message":"Enter the lab access phrase to see the approval log."}
+suggest POST history · wrong key                          HTTP 401  {"state":"unauthorized","message":"Enter the lab access phrase to see the approval log."}
+suggest POST decide · wrong key                           HTTP 401  {"state":"unauthorized","message":"Enter the correct lab access phrase. Nothing was run or logged."}
+results GET (agent rows) · no key                         HTTP 200  {"ok":true,"rows":[{"id":"9d1eccec-669c-452c-8956-2471ffd12ddd","source_record_id":"R000045","status":"needs_info","record_kind":"draft","rule_id":"R2
+check POST (agent, writes) · no key, bad id               HTTP 400  {"ok":false,"message":"Choose one of the listed return records."}
+n8n POST (hello) · no key, empty name                     HTTP 400  {"ok":false,"message":"Enter a project name (1–60 characters)."}
+ai POST explain · no key, bad month                       HTTP 400  {"state":"rejected","message":"Invalid request. No AI request was made."}
+suggest POST check · no key, bad month                    HTTP 400  {"state":"rejected","message":"Invalid request."}
+
+== S5 · AFTER FIX (commit 465c0ec deployed) — valid record id, so without the guard it WOULD run the agent ==
+check POST R000045 · no key                       HTTP 401  {"ok":false,"state":"unauthorized","message":"Enter the correct lab access phrase. Nothing was run or saved."}
+check POST R000045 · wrong key                    HTTP 401  {"ok":false,"state":"unauthorized","message":"Enter the correct lab access phrase. Nothing was run or saved."}
+n8n POST 'Fashion Returns' · no key               HTTP 401  {"ok":false,"state":"unauthorized","message":"Enter the correct lab access phrase. Nothing was run or saved."}
+n8n POST 'Fashion Returns' · wrong key            HTTP 401  {"ok":false,"state":"unauthorized","message":"Enter the correct lab access phrase. Nothing was run or saved."}
+results GET · no key                              HTTP 401  {"ok":false,"state":"unauthorized","message":"Enter the correct lab access phrase. Nothing was run or saved."}
+results GET · wrong key                           HTTP 401  {"ok":false,"state":"unauthorized","message":"Enter the correct lab access phrase. Nothing was run or saved."}
+check POST with Origin: null                       HTTP 403  {"ok":false,"message":"Origin not allowed."}

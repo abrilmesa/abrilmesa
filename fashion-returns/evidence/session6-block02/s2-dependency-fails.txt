@@ -1,0 +1,7 @@
+== S2 · one dependency broken at a time (real handlers, local preview-style run) ==
+Groq key broken  → /api/fashion-ai explain    502 {"state":"provider_failed","providerHttpStatus":401,"message":"The AI did not answer (HTTP 401). The dashboard figures are unaffected."}
+Groq key broken  → /api/fashion-ai chat       502 {"state":"provider_failed","message":"The AI did not answer (HTTP 401). Try again in a moment."}
+Supabase URL broken → /api/fashion-record update 503 {"state":"unavailable","message":"The record service is unavailable. Nothing was saved."}
+Supabase URL broken → /api/fashion-results     504 {"ok":false,"message":"Could not reach Supabase."}
+n8n URL broken   → /api/fashion-n8n           504 {"ok":false,"request_id":"8bbbdd7c-8631-47ce-b195-15478588288a","message":"Could not reach n8n."}
+n8n URL broken   → /api/fashion-check         504 {"ok":false,"request_id":"25e77f8a-d579-4218-aada-b6ee7fc6ae45","message":"Could not reach n8n."}

@@ -1,0 +1,34 @@
+== S3 · load: 10 concurrent connections, 100 requests per page (autocannon -c 10 -a 100 equivalent; npm/npx not installed on this Mac) ==
+date: 2026-12-16 00:18 UTC · read-only pages only
+https://abrilmesa-fashion-returns.vercel.app/
+  100 requests in 0.54 s · 184.9 req/s · 1.10 MB read
+  latency ms  p50 29 · p90 114 · p99 177 · max 177
+  errors 0 · non-2xx 0
+https://abrilmesa-fashion-returns.vercel.app/app.js
+  100 requests in 0.56 s · 178.5 req/s · 13.10 MB read
+  latency ms  p50 32 · p90 123 · p99 200 · max 200
+  errors 0 · non-2xx 0
+https://abrilmesa-fashion-returns.vercel.app/quality/
+  100 requests in 0.64 s · 155.5 req/s · 13.25 MB read
+  latency ms  p50 29 · p90 317 · p99 349 · max 349
+  errors 0 · non-2xx 0
+https://abrilmesa-fashion-returns.vercel.app/agents/
+  100 requests in 0.55 s · 180.6 req/s · 1.38 MB read
+  latency ms  p50 26 · p90 171 · p99 199 · max 199
+  errors 0 · non-2xx 0
+https://abrilmesa-fashion-returns.vercel.app/config.js
+  100 requests in 0.44 s · 229.5 req/s · 0.02 MB read
+  latency ms  p50 25 · p90 125 · p99 158 · max 158
+  errors 0 · non-2xx 0
+Supabase RPC fashion_dashboard_v1 (the dashboard's only data read, publishable key)
+  100 requests in 7.12 s · 14.0 req/s
+  latency ms  p50 639 · p90 1109 · p99 1213 · max 1213
+  errors 0 · non-2xx 0
+
+== S3 · speed in the browser (Largest Contentful Paint, measured with PerformanceObserver on the live page, 1280×860; Lighthouse/npx not available on this Mac) ==
+run 1 (fresh tab)   LCP 2136 ms · FCP 2136 ms · TTFB 31 ms · data RPC 224 ms
+run 2 (fresh frame) LCP  832 ms · CLS 0.013
+run 3 (fresh frame) LCP 2996 ms · CLS 0
+run 4 (fresh frame) LCP 1064 ms · CLS 0
+median LCP ≈ 1.6 s (PASS < 2.5 s) · worst 3.0 s (1 of 4 runs over 2.5 s) · LCP element = text block rendered after the data RPC returns
+RESULT: load PASS (0 errors, 0 non-2xx in 600 requests). Speed AMBER: first paint waits for the Supabase RPC, whose latency rises to p90 1.1 s with 10 users → Medium issue, same root cause as D3.

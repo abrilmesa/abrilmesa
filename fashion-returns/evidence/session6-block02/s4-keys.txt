@@ -1,0 +1,24 @@
+== S4 · key prefixes in what the browser downloads (deployed site, 2026-12-16 00:15 UTC) ==
+/                            HTTP 200   11518 bytes | gsk_/re_/sb_secret_/github_pat_ values: 0 | publishable (public by design): 0
+/app.js                      HTTP 200  137382 bytes | gsk_/re_/sb_secret_/github_pat_ values: 0 | publishable (public by design): 0
+/model.js                    HTTP 200    7576 bytes | gsk_/re_/sb_secret_/github_pat_ values: 0 | publishable (public by design): 0
+/config.js                   HTTP 200     243 bytes | gsk_/re_/sb_secret_/github_pat_ values: 0 | publishable (public by design): 1
+/quality/                    HTTP 200  138905 bytes | gsk_/re_/sb_secret_/github_pat_ values: 0 | publishable (public by design): 0
+/agents/                     HTTP 200   12948 bytes | gsk_/re_/sb_secret_/github_pat_ values: 0 | publishable (public by design): 0
+/agents/records.json         HTTP 200     631 bytes | gsk_/re_/sb_secret_/github_pat_ values: 0 | publishable (public by design): 0
+/server-lib/fashion-ai.mjs   HTTP 200   20218 bytes | gsk_/re_/sb_secret_/github_pat_ values: 0 | publishable (public by design): 1
+/api/fashion-ai              HTTP 200      97 bytes | gsk_/re_/sb_secret_/github_pat_ values: 0 | publishable (public by design): 0
+
+== S4 · git history ==
+commits scanned: 150
+gsk_ real-looking values ever committed: 0
+re_ real-looking values ever committed: 1 → "re_lines_v1_cu…" = part of a SQL identifier (store_re_lines_v1_…), not a Resend key
+sb_secret_ real-looking values ever committed: 0
+github_pat_ real-looking values ever committed: 0
+(only matches: regex patterns, message text and fake test values gsk_fake / gsk_test_fake / sb_secret_fake)
+
+== S4 · in the browser (live page, DevTools equivalent: performance resources + DOM + localStorage) ==
+requests: styles.css, config.js, app.js, model.js, supabase.co/rest/v1/rpc/fashion_dashboard_v1 (publishable key only), /api/fashion-suggest
+secret-prefix values in every same-origin response: 0 · in the DOM: 0 · localStorage keys: none
+RESULT: PASS — no gsk_, re_, sb_secret_ or github_pat_ value in the browser, the deployed files or 150 commits of git history.
+Note (Medium, separate finding): /server-lib/*.mjs, /supabase/*.sql, /n8n/*.json are downloadable as static files (no .vercelignore). No secrets inside, but prompts and SQL are exposed.

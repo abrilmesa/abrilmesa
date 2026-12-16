@@ -1,0 +1,38 @@
+== S1 · boundary values sent straight to the server with curl (no browser form) ==
+-- /api/fashion-ai explain (months must be 2025-10..2026-09, start <= end) --
+valid: 2026-01..2026-06, task value refunds    HTTP 200  {"state":"explained","provider":"groq","model":"openai/gpt-oss-20b","facts":[{"label":"Metric","value":"Refunded amount"
+limit: start = end = 2025-10 (first month)     HTTP 422  {"state":"no_comparison","message":"No previous month to compare in this selection, so there is nothing to explain."}
+out of range: 2025-09                          HTTP 400  {"state":"rejected","message":"Invalid request. No AI request was made."}
+start > end                                    HTTP 400  {"state":"rejected","message":"Invalid request. No AI request was made."}
+nonsense: abc                                  HTTP 400  {"state":"rejected","message":"Invalid request. No AI request was made."}
+empty month                                    HTTP 400  {"state":"rejected","message":"Invalid request. No AI request was made."}
+number instead of text: -1                     HTTP 400  {"state":"rejected","message":"Invalid request. No AI request was made."}
+size 0                                         HTTP 400  {"state":"rejected","message":"Unknown filter value. No AI request was made."}
+unknown category                               HTTP 400  {"state":"rejected","message":"Unknown filter value. No AI request was made."}
+-- /api/fashion-ai chat (1-600 characters, last turn = user) --
+empty question                                 HTTP 400  {"state":"rejected","message":"Invalid question. No AI request was made."}
+601 characters                                 HTTP 429  {"state":"rate_limited","message":"Too many questions. Wait a minute and try again."}
+5 messages (max 4)                             HTTP 429  {"state":"rate_limited","message":"Too many questions. Wait a minute and try again."}
+extra field                                    HTTP 429  {"state":"rate_limited","message":"Too many questions. Wait a minute and try again."}
+not JSON                                       HTTP 503  {"state":"unavailable","message":"The AI service is unavailable. The dashboard figures are unaffected."}
+-- /api/fashion-suggest check --
+end 2025-12 (rule needs >= 2026-01)            HTTP 200  {"rule":{"state":"not_enough_history","message":"The rule needs three earlier months; choose a later end month."}}
+end 999999999                                  HTTP 400  {"state":"rejected","message":"Invalid request."}
+end empty                                      HTTP 400  {"state":"rejected","message":"Invalid request."}
+(the three 429s above: the in-memory limit of 10/min also counts invalid requests — finding A2. Re-run after 70 s below.)
+-- re-run after waiting 70 s --
+601 characters                                 HTTP 400  {"state":"rejected","message":"Invalid question. No AI request was made."}
+5 messages (max 4)                             HTTP 400  {"state":"rejected","message":"Invalid question. No AI request was made."}
+extra field                                    HTTP 400  {"state":"rejected","message":"Invalid question. No AI request was made."}
+not JSON (gives 503, should be 400)            HTTP 503  {"state":"unavailable","message":"The AI service is unavailable. The dashboard figures are unaffected."}
+-- write path /api/fashion-record → SQL function fashion_update_units_sold_v1 (run as the server would, rolled back) --
+new_units=-1        -> invalid  "New units must be an integer from 1 to 20 and differ from 2."
+new_units=0         -> invalid  (same message)
+new_units=21        -> invalid  (same message)
+new_units=999999999 -> invalid  (same message)
+new_units=2 (same)  -> invalid  (same message)
+new_units=3 (valid) -> saved   (rolled back)
+reason ""           -> invalid  "Reason must be 10–500 characters."
+reason "short"      -> invalid  (same message)
+reason 501 chars    -> invalid  (same message)
+reason 38 chars     -> saved   (rolled back)
