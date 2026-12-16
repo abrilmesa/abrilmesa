@@ -1,15 +1,23 @@
-Live check — 2026-12-15
+Live check
 
-Database (Supabase): migrations "session6_fixes_agent_writer_rate_limit" and "session6_fixes_guide_version_prefix"
-are APPLIED. Checked after applying: agent_results still 2 rows, ai_rate 0, agent_writer_token 0 (token not set yet).
-The live app and the current n8n workflow keep working: the new UNIQUE(request_id) and the new functions do not
-change the old insert path.
+2026-12-15  Database migrations applied ("session6_fixes_agent_writer_rate_limit", "session6_fixes_guide_version_prefix").
+            Vercel refused to deploy commit 1724341: "Deployment rate limited — retry in 24 hours" (Hobby daily limit;
+            every push builds 3 projects). Production stayed on 465c0ec (critical S5 fix).
 
-Vercel: commit 1724341 was NOT deployed. Vercel answered "Deployment rate limited — retry in 24 hours"
-(Hobby plan daily deployment limit; every push builds 3 projects: abrilmesa, abrilmesa-fashion-returns, hello-world).
-Production still runs 465c0ec (the critical S5 fix). The quota code (#6) goes live with the next deployment.
+2026-12-16 18:50 UTC  Redeployed with commit 3742747 -> Vercel "Deployment has completed".
+            https://abrilmesa-fashion-returns.vercel.app (no keys used; IP shown only as a hash in the DB)
 
-To do when the limit resets:
-  1. Redeploy abrilmesa-fashion-returns (Vercel → Deployments → Redeploy, or one new push).
-  2. One valid chat question -> ai_rate must show 3 rows (minute, client-day, global-day). An empty question -> 400, no row.
-  3. After the owner sets the agent writer token and imports the n8n export: run R000001 and R000045 in /agents/.
+L1  POST /api/fashion-ai, empty question          -> 400 "Invalid question. No AI request was made."
+    ai_rate rows after L1                          -> 0   (invalid requests use no quota)
+L2  POST /api/fashion-ai, "What was the unit return rate in May 2026?"
+                                                   -> 200 answered by Groq, "25.78 %", numbers check allMatch true
+    ai_rate rows after L2                          -> 3: client-minute 1, client-day 1, global-day 1
+                                                      (client bucket = "m:"/"d:" + 32-hex HMAC, never the raw IP)
+L3  Test of the shared daily cap: global-day counter set to 200 (= AI_DAILY_LIMIT default) in the database,
+    then one valid question                        -> 429 {"scope":"global_day","message":"The demo reached today's
+                                                      shared AI limit. Try again tomorrow; the dashboard figures still work."}
+    Groq was not called; the counter stayed at 200 (a blocked call uses nothing). Counter restored to 1 afterwards.
+L4  GET /  -> 200,  GET /agents/ -> 200,  GET /api/fashion-results without the lab phrase -> 401 (S5 fix still on)
+
+Still open, owner only: set the agent writer token (SQL editor), create the n8n "Agent writer token" credential,
+import n8n/record-decision.nodes.json, then run R000001 / R000045 in /agents/. Until then n8n saves the old way.

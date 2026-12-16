@@ -18,7 +18,7 @@ All data is synthetic lab data. No keys, tokens or webhook URLs appear in this f
 | `db-tests.txt` | Token, rule check, duplicates, permissions and rate limits, run in one transaction that is rolled back on purpose | 20/20 + 4 re-run checks as expected; nothing was kept |
 | `quota-tests.txt` (`quota.local.mjs`) | Quota module and chat wiring, with mocks and no network | 12/12 |
 | `validate-node-tests.txt` (`validate-node.local.mjs`) | The exact code of the updated n8n Validate node on the real records | 8/8 |
-| `live-check.txt` | The deployed app after the push | see file |
+| `live-check.txt` | The deployed app: shared quota counts valid questions only, and the daily cap returns 429 without calling Groq | L1–L4 pass |
 
 ## Steps only the owner can do (secrets are never in chat or in the repo)
 
