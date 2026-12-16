@@ -24,7 +24,8 @@
         "text": "=Supplied selection (one return record):\n{{ JSON.stringify($json.body.selection, null, 2) }}\n\nAnswer with only one JSON object, no other text:\n{\"guide_version\": \"<version line from the guide>\", \"status\": \"ready\" or \"needs_info\", \"rule_id\": \"<the rule that decides it, R1 or R2>\", \"reason\": \"<one short sentence naming the field(s) that support it>\", \"question\": \"<needs_info only: one specific question asking for the missing field of this return_id; null when ready>\"}\nIf the guide cannot be read, answer {\"status\": \"unavailable\"}.",
         "options": {
           "systemMessage": "Read the project guide using the read tool on every run. Apply its named rule to the supplied selection. Return the rule ID, the result and the field or value that supports it. If the guide cannot be read, say the assessment is unavailable.\n\nThen classify the selection with the guide's Outcome section: status ready or needs_info. For needs_info, write one specific question that asks for the missing field.",
-          "returnIntermediateSteps": true
+          "returnIntermediateSteps": true,
+          "maxIterations": 3
         }
       },
       "id": "c3f0c1de-0002-4c5a-9e11-000000000022",
@@ -34,7 +35,12 @@
       "position": [
         240,
         420
-      ]
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "notes": "#9: maxIterations 3 (read guide + answer). #4: retry once after 5 s, then the error output answers 502 with the reason. Nothing is saved."
     },
     {
       "parameters": {
@@ -214,7 +220,10 @@
         }
       },
       "onError": "continueRegularOutput",
-      "notes": "Public publishable key + Header Auth credential \"Agent writer token\" (header x-agent-token). This token can only call insert_agent_result_v1; it cannot read or change tables."
+      "notes": "Public publishable key + Header Auth credential \"Agent writer token\" (header x-agent-token). This token can only call insert_agent_result_v1; it cannot read or change tables.",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -251,7 +260,10 @@
         }
       },
       "onError": "continueRegularOutput",
-      "notes": "Public publishable key + Header Auth credential \"Agent writer token\" (header x-agent-token). This token can only call insert_agent_result_v1; it cannot read or change tables."
+      "notes": "Public publishable key + Header Auth credential \"Agent writer token\" (header x-agent-token). This token can only call insert_agent_result_v1; it cannot read or change tables.",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -318,6 +330,23 @@
         1460,
         350
       ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { saved: false, stage: 'agent', error: 'The AI agent or Groq failed: ' + String($json.error?.message || $json.error || 'unknown error').slice(0, 200) + '. Nothing was saved.', request_id: $('Webhook · record check').first().json.body.request_id } }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "c3f0c1de-0034-4c5a-9e11-000000000034",
+      "name": "Respond error (agent failed)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        700
+      ]
     }
   ],
   "connections": {
@@ -359,6 +388,13 @@
         [
           {
             "node": "Validate agent result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond error (agent failed)",
             "type": "main",
             "index": 0
           }

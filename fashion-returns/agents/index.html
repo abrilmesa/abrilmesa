@@ -85,9 +85,11 @@ if(push)history.pushState(null,'','?result='+x.id);}catch{chk.className='box err
 clog.addEventListener('click',e=>{const a=e.target.closest('[data-open]');if(!a)return;e.preventDefault();openResult(a.dataset.open);});
 $('refresh').onclick=list;window.addEventListener('popstate',()=>{const id=new URLSearchParams(location.search).get('result');if(id)openResult(id,{push:false});});
 cf.addEventListener('submit',async e=>{e.preventDefault();cgo.disabled=true;cgo.textContent='Agent deciding…';chk.className='box';body.innerHTML='<span class="muted">n8n agent reading the guide, routing and saving…</span>';
-try{const r=await fetch('/api/fashion-check',{method:'POST',headers:lab.headers(),body:JSON.stringify({return_id:rec.value})});const d=await r.json().catch(()=>({ok:false,message:'Unexpected response from the server.'}));
-if(d.ok){await openResult(d.saved_id,{via:` · n8n branch <b>${esc(d.branch||'?')}</b> · request_id <code>${esc(d.request_id)}</code> ${d.echoed_request_id===d.request_id?'✓':''} · ${d.ms} ms`});await list();}
-else{chk.className='box err';body.innerHTML=`<p class="res" style="margin:0 0 6px">Nothing saved</p><div>${esc(d.message)}</div>`;}}
+const retry=window.lastTimeout&&window.lastTimeout.return_id===rec.value?window.lastTimeout.request_id:null;
+try{const r=await fetch('/api/fashion-check',{method:'POST',headers:lab.headers(),body:JSON.stringify(retry?{return_id:rec.value,request_id:retry}:{return_id:rec.value})});const d=await r.json().catch(()=>({ok:false,message:'Unexpected response from the server.'}));
+window.lastTimeout=!d.ok&&r.status===504?{return_id:rec.value,request_id:d.request_id}:null;
+if(d.ok){await openResult(d.saved_id,{via:` · n8n branch <b>${esc(d.branch||'?')}</b> · request_id <code>${esc(d.request_id)}</code> ${d.echoed_request_id===d.request_id?'✓':''}${d.duplicate?' · <b>already saved</b> (same request_id, no new row)':''} · ${d.ms} ms`});await list();}
+else{chk.className='box err';body.innerHTML=`<p class="res" style="margin:0 0 6px">Nothing saved</p><div>${esc(d.message)}</div>${window.lastTimeout?'<div>n8n may still finish. Press <b>Check &amp; save</b> again: it reuses the same request_id, so no second row is created.</div>':''}`;}}
 catch{chk.className='box err';body.innerHTML='<p class="res">Nothing saved</p><div>The app server could not be reached.</div>';}
 finally{cgo.disabled=false;cgo.textContent='Check & save';}});
 const start=new URLSearchParams(location.search).get('result');show();list();

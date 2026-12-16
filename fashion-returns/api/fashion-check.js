@@ -25,7 +25,8 @@ module.exports = async function handler(req, res) {
   const record = RECORDS.find(r => r.return_id === String(body?.return_id ?? ''));
   if (!record) return reply(400, { ok: false, message: 'Choose one of the listed return records.' });
 
-  const request_id = crypto.randomUUID();
+  // Issue #9: a retry after a timeout reuses the same request_id, so the database returns the row n8n already saved.
+  const request_id = UUID.test(String(body?.request_id ?? '')) ? String(body.request_id).toLowerCase() : crypto.randomUUID();
   const selection = {
     return_id: record.return_id, sale_line_id: record.sale_line_id, return_date: record.return_date,
     returned_units: record.returned_units, refund_usd: record.refund_usd, reason_code: record.reason_code,
@@ -45,9 +46,9 @@ module.exports = async function handler(req, res) {
     if (r.status === 401 || r.status === 403) return reply(502, { ok: false, request_id, message: 'n8n rejected the request: the header secret does not match.' });
     if (r.status === 404) return reply(502, { ok: false, request_id, message: 'n8n webhook not found: check that the workflow is published.' });
     if (r.status === 422) return reply(502, { ok: false, request_id, message: `n8n did not save anything: ${String(data?.error || 'invalid agent result').slice(0, 300)}` });
-    if (!r.ok) return reply(502, { ok: false, request_id, message: `n8n returned HTTP ${r.status}.` });
+    if (!r.ok) return reply(502, { ok: false, request_id, message: `n8n returned HTTP ${r.status}${data?.error ? `: ${String(data.error).slice(0, 300)}` : '.'}` });
     if (!UUID.test(String(data?.saved_id || ''))) return reply(502, { ok: false, request_id, message: `n8n answered without a saved row ID${data?.error ? `: ${String(data.error).slice(0, 300)}` : '.'}` });
-    return reply(200, { ok: true, request_id, echoed_request_id: data.request_id ?? null, saved_id: data.saved_id, branch: data.branch ?? null, ms });
+    return reply(200, { ok: true, request_id, echoed_request_id: data.request_id ?? null, saved_id: data.saved_id, branch: data.branch ?? null, duplicate: data.duplicate === true, ms });
   } catch (e) {
     return reply(504, { ok: false, request_id, message: e?.name === 'TimeoutError' ? 'n8n did not answer within 55 s.' : 'Could not reach n8n.' });
   }

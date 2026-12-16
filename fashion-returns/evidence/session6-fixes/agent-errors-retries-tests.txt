@@ -1,0 +1,14 @@
+PASS  E1 AI Agent maxIterations = 3 (#9)
+PASS  E2 AI Agent retries once, then uses the error output (#4)
+PASS  E3 error output -> "Respond error (agent failed)" 502
+PASS  E4 Save nodes retry and continue into "Saved by database?"
+PASS  E5 every path ends in a Respond node
+PASS  E6 no dangling connections
+PASS  E7 no service-role or secret key in the export
+PASS  A1 Groq/agent failure -> app shows the reason (#4)  — n8n returned HTTP 502: The AI agent or Groq failed: Request failed with status code 429. Nothing was saved.
+PASS  B1 timeout -> 504 and returns the request_id to retry with
+PASS  C1 retry sends the SAME request_id to n8n (#9)
+PASS  C2 database answer "duplicate" reaches the page
+PASS  D1 invalid request_id ignored, new UUID used
+
+12/12 passed
