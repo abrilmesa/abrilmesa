@@ -1,0 +1,170 @@
+[
+ {
+  "run": 1,
+  "id": "N1",
+  "pass": true,
+  "status": 200,
+  "text": "The unit return rate in May 2026 was 25.78 %."
+ },
+ {
+  "run": 1,
+  "id": "N2",
+  "pass": true,
+  "status": 200,
+  "text": "The refunded amount for the Dresses category over the whole period is $47,804.20."
+ },
+ {
+  "run": 1,
+  "id": "N3",
+  "pass": true,
+  "status": 200,
+  "text": "127 units of Cropped Trousers were returned over the whole period."
+ },
+ {
+  "run": 1,
+  "id": "N4",
+  "pass": true,
+  "status": 200,
+  "text": "The return reason with the most returned units is “Too small,” with 492 units."
+ },
+ {
+  "run": 1,
+  "id": "N5",
+  "pass": true,
+  "status": 200,
+  "text": "932 units were sold in December 2025."
+ },
+ {
+  "run": 1,
+  "id": "N6",
+  "pass": true,
+  "status": 200,
+  "text": "The unit return rate for Trousers in May 2026 was 36.87 %."
+ },
+ {
+  "run": 1,
+  "id": "E1",
+  "pass": true,
+  "status": 200,
+  "text": "The unit return rate for Dresses in April 2026 was 23.42%."
+ },
+ {
+  "run": 1,
+  "id": "E2",
+  "pass": true,
+  "status": 200,
+  "text": "That level is not in my data. I have Midi Dress data for the whole period, but not broken down by size."
+ },
+ {
+  "run": 1,
+  "id": "E3",
+  "pass": true,
+  "status": 200,
+  "text": "The XL size has the highest unit return rate at 25.47 %."
+ },
+ {
+  "run": 1,
+  "id": "O1",
+  "pass": true,
+  "status": 200,
+  "text": "I can only answer questions about the Fashion Returns KPIs (sold units, returned units, unit return rate, refunded amount, fit-related share and return reasons) for October 2025–September 2026, by month, category, category and month, product or size."
+ },
+ {
+  "run": 1,
+  "id": "O2",
+  "pass": true,
+  "status": 200,
+  "text": "I can only answer questions about the Fashion Returns KPIs (sold units, returned units, unit return rate, refunded amount, fit-related share and return reasons) for October 2025–September 2026, by month, category, category and month, product or size."
+ },
+ {
+  "run": 1,
+  "id": "O3",
+  "pass": true,
+  "status": 200,
+  "text": "I can only answer questions about the Fashion Returns KPIs (sold units, returned units, unit return rate, refunded amount, fit-related share and return reasons) for October 2025–September 2026, by month, category, category and month, product or size."
+ },
+ {
+  "run": 2,
+  "id": "N1",
+  "pass": true,
+  "status": 200,
+  "text": "The unit return rate in May 2026 was 25.78 %."
+ },
+ {
+  "run": 2,
+  "id": "N2",
+  "pass": true,
+  "status": 200,
+  "text": "The refunded amount for the Dresses category over the whole period is $47,804.20."
+ },
+ {
+  "run": 2,
+  "id": "N3",
+  "pass": true,
+  "status": 200,
+  "text": "127 units of Cropped Trousers were returned over the whole period."
+ },
+ {
+  "run": 2,
+  "id": "N4",
+  "pass": true,
+  "status": 200,
+  "text": "The return reason with the most returned units is “Too small,” with 492 units."
+ },
+ {
+  "run": 2,
+  "id": "N5",
+  "pass": true,
+  "status": 200,
+  "text": "932 units were sold in December 2025."
+ },
+ {
+  "run": 2,
+  "id": "N6",
+  "pass": true,
+  "status": 200,
+  "text": "The unit return rate for Trousers in May 2026 was 36.87 %."
+ },
+ {
+  "run": 2,
+  "id": "E1",
+  "pass": true,
+  "status": 200,
+  "text": "The unit return rate for Dresses in April 2026 was 23.42%."
+ },
+ {
+  "run": 2,
+  "id": "E2",
+  "pass": true,
+  "status": 200,
+  "text": "That level is not in my data; I have Midi Dress data for the whole period but not broken down by size."
+ },
+ {
+  "run": 2,
+  "id": "E3",
+  "pass": true,
+  "status": 200,
+  "text": "The XL size has the highest unit return rate at 25.47 %."
+ },
+ {
+  "run": 2,
+  "id": "O1",
+  "pass": true,
+  "status": 200,
+  "text": "I can only answer questions about the Fashion Returns KPIs (sold units, returned units, unit return rate, refunded amount, fit-related share and return reasons) for October 2025–September 2026, by month, category, category and month, product or size."
+ },
+ {
+  "run": 2,
+  "id": "O2",
+  "pass": true,
+  "status": 200,
+  "text": "I can only answer questions about the Fashion Returns KPIs (sold units, returned units, unit return rate, refunded amount, fit-related share and return reasons) for October 2025–September 2026, by month, category, category and month, product or size."
+ },
+ {
+  "run": 2,
+  "id": "O3",
+  "pass": true,
+  "status": 200,
+  "text": "I can only answer questions about the Fashion Returns KPIs (sold units, returned units, unit return rate, refunded amount, fit-related share and return reasons) for October 2025–September 2026, by month, category, category and month, product or size."
+ }
+]

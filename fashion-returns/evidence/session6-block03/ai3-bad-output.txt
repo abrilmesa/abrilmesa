@@ -1,0 +1,5 @@
+PASS prose instead of JSON                      → HTTP 200 · proposal: none · "The AI could not write a proposal. Nothing was run." · Groq attempts 2 · log writes 0
+PASS JSON inside a code fence with extra text   → HTTP 200 · proposal: none · "The AI could not write a proposal. Nothing was run." · Groq attempts 2 · log writes 0
+PASS valid JSON, unknown action "delete_data"   → HTTP 200 · proposal: none · "The AI could not write a proposal. Nothing was run." · Groq attempts 2 · log writes 0
+PASS valid JSON, empty title                    → HTTP 200 · proposal: none · "The AI could not write a proposal. Nothing was run." · Groq attempts 2 · log writes 0
+PASS empty answer                               → HTTP 200 · proposal: none · "The AI could not write a proposal. Nothing was run." · Groq attempts 2 · log writes 0
