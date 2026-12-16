@@ -31,3 +31,14 @@ L6  /agents/ R000045 -> needs_info · R2 · draft, question "What is the reason_
 L7  Supabase API logs 19:15–19:25 UTC: both saves were "POST | 200 | /rest/v1/rpc/insert_agent_result_v1 | n8n".
     There was no direct POST to /rest/v1/agent_results, so n8n no longer writes with the service-role key.
 L8  agent_results: 4 rows, 4 distinct request_ids; both new rows match the guide (R000001 complete, R000045 UNK).
+
+2026-12-16 19:44 UTC  #4 and #9 workflow re-imported and published in n8n (version ebb03665).
+            After pasting, n8n had put the wrong credential on "Webhook · record check" (first run: "the header
+            secret does not match", nothing saved, no execution), and the clipboard had turned "·" into "¬∑"
+            (5 places). Both were fixed through the n8n editor API with the owner's session, then published.
+L9  /agents/ R000001 -> ready · R1 · final record, row b4a4ca49-…00e45, 4.8 s (live-R000001-after-reimport-exec20.png)
+    n8n execution #20 status success (webhook mode, 19:44:00-19:44:04); Supabase log 19:44:04
+    "POST | 200 | /rest/v1/rpc/insert_agent_result_v1 | n8n".
+    Settings live in the published version: AI Agent maxIterations 3, retry once, error output -> 502 with reason;
+    Save nodes retry + "Saved by database?" check (n8n-*.png). The error branch itself is tested offline
+    (agent-errors-retries-tests.txt); breaking Groq on purpose in production was not done.
