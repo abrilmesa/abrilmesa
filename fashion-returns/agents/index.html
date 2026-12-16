@@ -28,6 +28,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:6px 20px 28px
 </style></head><body>
 <header><div class="wrap"><span class="badge">Synthetic training data</span><h1>Agents &amp; automation</h1><p>Session 5 · n8n. <a href="/">← Back to the dashboard</a></p></div></header>
 <main>
+<section aria-labelledby="tk"><h2 id="tk">Lab access phrase</h2>
+<p class="muted">Since Session 6 the agent routes need the lab access phrase: without it nothing runs, nothing is saved and no results are read. It stays in this page's memory only and is sent as an <code>Authorization</code> header.</p>
+<form id="kf"><label for="phrase">Lab access phrase</label><input id="phrase" type="password" autocomplete="off" minlength="32" required><button type="submit">Unlock</button></form>
+<div id="kst" class="muted" role="status" aria-live="polite">Locked.</div>
+</section>
 <section aria-labelledby="t0"><h2 id="t0">Check a return record · decide · save · read back</h2>
 <p class="muted">The n8n AI Agent reads <a href="/agents/guide.md" target="_blank" rel="noopener">the project guide</a> with a read tool, returns <code>ready</code> or <code>needs_info</code>, and a Switch routes it: <b>ready</b> saves a final record, <b>needs_info</b> saves a draft with one follow-up question. n8n answers with the saved row ID; this page then reads that row from Supabase in a separate request.</p>
 <form id="cf"><label for="rec">Return record</label><select id="rec"></select><button id="cgo" type="submit">Check &amp; save</button></form>
@@ -48,12 +53,13 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:6px 20px 28px
 </section>
 </main><footer>Fashion Returns · fictional brand, synthetic data. No keys or webhook URLs on this page.</footer>
 <script>
+window.lab={phrase:'',headers(){return{'Content-Type':'application/json',Authorization:'Bearer '+this.phrase};}};
 const f=document.getElementById('f'),go=document.getElementById('go'),out=document.getElementById('out'),log=document.getElementById('log');const rows=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function addRow(r){rows.unshift(r);log.innerHTML=rows.map(x=>`<tr><td>${esc(x.time)}</td><td>${esc(x.project)}</td><td>${x.ok?'✓ '+esc(x.message):'✕ '+esc(x.message)}</td><td class="id">${esc(x.request_id||'—')}</td></tr>`).join('');}
 f.addEventListener('submit',async e=>{e.preventDefault();const project=f.project.value.trim();if(!project)return;go.disabled=true;go.textContent='Calling n8n…';out.className='';out.innerHTML='<span class="muted">Waiting for n8n…</span>';
 const time=new Date().toLocaleTimeString('en-US',{hour12:false});
-try{const r=await fetch('/api/fashion-n8n',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});const d=await r.json().catch(()=>({ok:false,message:'Unexpected response from the server.'}));
+try{const r=await fetch('/api/fashion-n8n',{method:'POST',headers:lab.headers(),body:JSON.stringify({project})});const d=await r.json().catch(()=>({ok:false,message:'Unexpected response from the server.'}));
 if(d.ok){out.className='ok';out.innerHTML=`<p class="msg">${esc(d.message)}</p><div class="muted">Project sent: <b>${esc(d.project)}</b> · request_id <code>${esc(d.request_id)}</code> · returned by n8n: ${d.echoed_request_id===d.request_id?'✓ same ID':'not echoed'} · ${d.ms} ms</div>`;}
 else{out.className='err';out.innerHTML=`<p class="msg">Connection failed</p><div>${esc(d.message)}</div>${d.request_id?`<div class="muted">request_id <code>${esc(d.request_id)}</code></div>`:''}`;}
 addRow({time,project,ok:!!d.ok,message:d.message,request_id:d.request_id});}
@@ -67,9 +73,9 @@ rec.innerHTML=recs.map(r=>`<option value="${esc(r.return_id)}">${esc(r.return_id
 const show=()=>{const r=recs.find(x=>x.return_id===rec.value);sel.innerHTML=[['return_id',r.return_id],['sale_line_id',r.sale_line_id],['product',r.product_name+' · size '+r.size],['return_date',r.return_date],['returned_units',r.returned_units],['refund_usd',r.refund_usd],['reason_code',r.reason_code+' ('+r.reason_label+')']].map(([k,v])=>`<dt>${k}</dt><dd${k==='reason_code'&&r.reason_code==='UNK'?' class="miss"':''}>${esc(v)}</dd>`).join('');};
 rec.onchange=show;
 const when=t=>new Date(t).toISOString().replace('T',' ').slice(0,19);
-async function list(){try{const d=await fetch('/api/fashion-results').then(r=>r.json());if(!d.ok)throw 0;clog.innerHTML=d.rows.length?d.rows.map(x=>`<tr><td>${esc(when(x.created_at))}</td><td>${esc(x.source_record_id)}</td><td><span class="st ${esc(x.status)}">${esc(x.status)}</span></td><td>${esc(x.rule_id)}</td><td>${esc(x.question||'—')}</td><td><a class="rid" href="?result=${esc(x.id)}" data-open="${esc(x.id)}">${esc(x.id)}</a></td></tr>`).join(''):'<tr><td colspan="6" class="muted">No saved results yet.</td></tr>';}catch{clog.innerHTML='<tr><td colspan="6" class="muted">Could not read saved results.</td></tr>';}}
+async function list(){try{if(!lab.phrase){clog.innerHTML='<tr><td colspan="6" class="muted">Enter the lab access phrase above to read saved results.</td></tr>';return;}const d=await fetch('/api/fashion-results',{headers:lab.headers()}).then(r=>r.json());if(!d.ok){clog.innerHTML=`<tr><td colspan="6" class="muted">${esc(d.message||'Could not read saved results.')}</td></tr>`;return;}clog.innerHTML=d.rows.length?d.rows.map(x=>`<tr><td>${esc(when(x.created_at))}</td><td>${esc(x.source_record_id)}</td><td><span class="st ${esc(x.status)}">${esc(x.status)}</span></td><td>${esc(x.rule_id)}</td><td>${esc(x.question||'—')}</td><td><a class="rid" href="?result=${esc(x.id)}" data-open="${esc(x.id)}">${esc(x.id)}</a></td></tr>`).join(''):'<tr><td colspan="6" class="muted">No saved results yet.</td></tr>';}catch{clog.innerHTML='<tr><td colspan="6" class="muted">Could not read saved results.</td></tr>';}}
 async function openResult(id,{push=true,via=''}={}){chk.className='box';body.innerHTML='<span class="muted">Reading the saved row from Supabase…</span>';
-try{const r=await fetch('/api/fashion-results?id='+encodeURIComponent(id));const d=await r.json();if(!d.ok){chk.className='box err';body.innerHTML=`<p class="res" style="margin:0 0 6px">Result not found</p><div>${esc(d.message)}</div>`;return;}
+try{const r=await fetch('/api/fashion-results?id='+encodeURIComponent(id),{headers:lab.headers()});const d=await r.json();if(!d.ok){chk.className='box err';body.innerHTML=`<p class="res" style="margin:0 0 6px">Result not found</p><div>${esc(d.message)}</div>`;return;}
 const x=d.row;chk.className='box '+(x.status==='ready'?'ok':'warn');
 body.innerHTML=`<p style="margin:0 0 8px"><span class="st ${esc(x.status)}" style="font-size:15px">${esc(x.status)}</span> <span class="rule" style="margin-left:6px">${esc(x.rule_id)}</span> <span class="muted">${x.record_kind==='final'?'final record':'draft'}</span></p>
 <p style="margin:0 0 8px"><b>Reason:</b> ${esc(x.reason)}</p>${x.question?`<p style="margin:0 0 8px"><b>Follow-up question:</b> ${esc(x.question)}</p>`:''}
@@ -79,10 +85,14 @@ if(push)history.pushState(null,'','?result='+x.id);}catch{chk.className='box err
 clog.addEventListener('click',e=>{const a=e.target.closest('[data-open]');if(!a)return;e.preventDefault();openResult(a.dataset.open);});
 $('refresh').onclick=list;window.addEventListener('popstate',()=>{const id=new URLSearchParams(location.search).get('result');if(id)openResult(id,{push:false});});
 cf.addEventListener('submit',async e=>{e.preventDefault();cgo.disabled=true;cgo.textContent='Agent deciding…';chk.className='box';body.innerHTML='<span class="muted">n8n agent reading the guide, routing and saving…</span>';
-try{const r=await fetch('/api/fashion-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({return_id:rec.value})});const d=await r.json().catch(()=>({ok:false,message:'Unexpected response from the server.'}));
+try{const r=await fetch('/api/fashion-check',{method:'POST',headers:lab.headers(),body:JSON.stringify({return_id:rec.value})});const d=await r.json().catch(()=>({ok:false,message:'Unexpected response from the server.'}));
 if(d.ok){await openResult(d.saved_id,{via:` · n8n branch <b>${esc(d.branch||'?')}</b> · request_id <code>${esc(d.request_id)}</code> ${d.echoed_request_id===d.request_id?'✓':''} · ${d.ms} ms`});await list();}
 else{chk.className='box err';body.innerHTML=`<p class="res" style="margin:0 0 6px">Nothing saved</p><div>${esc(d.message)}</div>`;}}
 catch{chk.className='box err';body.innerHTML='<p class="res">Nothing saved</p><div>The app server could not be reached.</div>';}
 finally{cgo.disabled=false;cgo.textContent='Check & save';}});
-const start=new URLSearchParams(location.search).get('result');show();list();if(start)openResult(start,{push:false,via:' · reopened from the URL after reload'});})();
+const start=new URLSearchParams(location.search).get('result');show();list();
+$('kf').addEventListener('submit',async e=>{e.preventDefault();const p=$('phrase').value;$('phrase').value='';lab.phrase=p;
+const r=await fetch('/api/fashion-results?id=00000000-0000-0000-0000-000000000000',{headers:lab.headers()}).catch(()=>null);
+if(!r||r.status===401||r.status===503){lab.phrase='';$('kst').textContent=r&&r.status===401?'Wrong phrase. Still locked.':'Could not check the phrase. Still locked.';list();return;}
+$('kst').textContent='Unlocked for this page. Reloading the page locks it again.';await list();if(start)openResult(start,{push:false,via:' · reopened from the URL after reload'});});})();
 </script></body></html>

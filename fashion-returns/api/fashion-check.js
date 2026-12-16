@@ -2,6 +2,7 @@
 // returns ready or needs_info, a Switch routes it, n8n saves the row in Supabase and answers with the saved row ID.
 // The app then reads that row separately through /api/fashion-results. Webhook URL and secret stay in server env vars.
 const crypto = require('node:crypto');
+const { labGuard, badOrigin } = require('../server-lib/lab-auth.js');
 const RECORDS = require('../agents/records.json');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,7 +16,8 @@ module.exports = async function handler(req, res) {
   const url = process.env.N8N_CHECK_URL || (process.env.N8N_HELLO_URL || '').replace(/fashion-hello\/?$/, 'fashion-check');
   if (req.method === 'GET') return reply(200, { configured: Boolean(url && secret) });
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return reply(405, { ok: false, message: 'Use POST.' }); }
-  if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) return reply(403, { ok: false, message: 'Origin not allowed.' });
+  if (badOrigin(req)) return reply(403, { ok: false, message: 'Origin not allowed.' });
+  const denied = labGuard(req); if (denied) return reply(denied.status, denied.body);
   if (!url || !secret) return reply(503, { ok: false, message: 'n8n is not configured on the server.' });
 
   let body = req.body;

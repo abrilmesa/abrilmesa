@@ -1,6 +1,7 @@
 // Session 5 · Block 01: "Test connection" → n8n Hello World and back.
 // The webhook URL and header secret live only in Vercel server env vars (N8N_HELLO_URL, N8N_HELLO_SECRET).
 const crypto = require('node:crypto');
+const { labGuard, badOrigin } = require('../server-lib/lab-auth.js');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -11,7 +12,8 @@ module.exports = async function handler(req, res) {
   const url = process.env.N8N_HELLO_URL, secret = process.env.N8N_HELLO_SECRET;
   if (req.method === 'GET') return reply(200, { configured: Boolean(url && secret) });
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return reply(405, { ok: false, message: 'Use POST.' }); }
-  if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) return reply(403, { ok: false, message: 'Origin not allowed.' });
+  if (badOrigin(req)) return reply(403, { ok: false, message: 'Origin not allowed.' });
+  const denied = labGuard(req); if (denied) return reply(denied.status, denied.body);
   if (!url || !secret) return reply(503, { ok: false, message: 'n8n is not configured on the server (missing N8N_HELLO_URL or N8N_HELLO_SECRET).' });
 
   let body = req.body;

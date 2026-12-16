@@ -1,6 +1,7 @@
 // Session 5 · Block 03: read saved agent results back from Supabase (separate from the n8n call).
 // Server-only: uses the existing SUPABASE_SECRET_KEY in Vercel. Read-only, one table, fixed columns.
 // GET ?id=<uuid> → one row · GET (no id) → the 10 most recent rows.
+const { labGuard } = require('../server-lib/lab-auth.js');
 const DEFAULT_URL = 'https://ssrrxhwxgjrpminymyvs.supabase.co';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const COLS = 'id,source_record_id,status,record_kind,rule_id,reason,question,guide_version,request_id,created_at';
@@ -11,6 +12,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   const reply = (status, body) => { res.statusCode = status; res.end(JSON.stringify(body)); };
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return reply(405, { ok: false, message: 'Use GET.' }); }
+  const denied = labGuard(req); if (denied) return reply(denied.status, denied.body);
   const base = process.env.SUPABASE_URL || DEFAULT_URL, key = process.env.SUPABASE_SECRET_KEY;
   if (!key || !/^sb_secret_/.test(key)) return reply(503, { ok: false, message: 'Supabase is not configured on the server.' });
 
