@@ -141,3 +141,13 @@ Checked 2026-12-01: 1 issue (#1, open), **0 pull requests**. Diagram: `screensho
 4. Branch + PR "Fixes #1": per-cohort audited deltas from the RPC (new migration) + per-cohort check in `validate()`; the reproducer must print "rejected" and `edge-cases.local.mjs` must still pass.
 5. Review by another person: diff, migration SQL, grants unchanged (service_role only), frozen totals unchanged, no secrets.
 6. Verify on the Vercel preview (live data still loads: 22.88%, XL 46.67%), merge, re-check production, then close #1. Rollback = revert the PR.
+
+## Update 2026-12-16 · the workflow in Checkpoint 6 was followed to the end
+
+2. ✅ Investigated: three questions answered in https://github.com/abrilmesa/abrilmesa/issues/1#issuecomment-7793627923 (gap real via `postgres` only; options A/B/C compared; A+B+C recommended).
+3. ✅ Decision gate: worth fixing (it changes cohort rates the decisions rest on).
+4. ✅ Branch `fix/issue-1-per-cohort-validation` + PR https://github.com/abrilmesa/abrilmesa/pull/14 (migration 12 + per-cohort check in `validate()`). Reproducer prints **rejected**; `edge-cases.local.mjs` 7/7; new `issue1-per-cohort.local.mjs` 13/13.
+5. Review: self-review of diff, migration SQL and grants (no peer reviewer available; labelled honestly). Grants on `public.sales` unchanged; the new table has no API grants.
+6. ✅ Vercel preview checked, merged (`11ee42c`), production re-checked (22.88%, XL 46.67%, e2e 19/19), then #1 closed. Rollback = revert the PR (the DB fields are additive).
+
+Evidence: `../issue1-fix/`.

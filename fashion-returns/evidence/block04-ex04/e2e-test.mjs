@@ -66,13 +66,14 @@ await send('Fetch.disable');
 
 // 6. Keyboard: Tab to a record ID, Enter opens panel, focus visible
 r = await ev(`$$('#rec-q').focus(); return document.activeElement.id;`);
-for (let i = 0; i < 6; i++) await key('Tab', 'Tab', 9);
+// Tab until a record ID is focused (max 12). Was a fixed 6×Tab; the records toolbar later gained 'Copy share link' and a focusable table region.
+let tabs = 0; for (; tabs < 12; tabs++) { await key('Tab', 'Tab', 9); if ((await ev(`return document.activeElement.className;`)) === 'rec-id') { tabs++; break; } }
 r = await ev(`let tries=0; while(!document.activeElement.matches('[data-rec-open]')&&tries<15){document.activeElement.blur?.(); tries++; break;} return {tag:document.activeElement.tagName, cls:document.activeElement.className, text:document.activeElement.textContent.slice(0,20), outline:getComputedStyle(document.activeElement).outlineStyle+' '+getComputedStyle(document.activeElement).outlineWidth};`);
 const focusedId = r.cls === 'rec-id';
 if (!focusedId) { await ev(`document.querySelector('[data-rec-open]').focus();`); }
 await key('Enter', 'Enter', 13); await sleep(2000);
 const k = await ev(`return {panel:$$('#rec-panel').innerText.slice(0,40), focus:document.activeElement.id||document.activeElement.className, outline:(()=>{const b=document.querySelector('[data-rec-open]');b.focus();const s=getComputedStyle(b);return s.outlineStyle+' '+s.outlineWidth+' '+s.outlineColor;})()};`);
-check('Keyboard: Tab reaches a record ID button', focusedId, `after 6×Tab from search: ${r.tag}.${r.cls} "${r.text}"`);
+check('Keyboard: Tab reaches a record ID button', focusedId, `after ${tabs}×Tab from search: ${r.tag}.${r.cls} "${r.text}"`);
 check('Keyboard: Enter opens the record panel', /^S\d{6}/.test(k.panel), k.panel.replace(/\n/g, ' '));
 check('Keyboard: visible focus on record ID', !/none/.test(k.outline), k.outline);
 

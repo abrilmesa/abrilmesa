@@ -14,3 +14,5 @@ The protected actions (record correction, email/Trello/GitHub, approvals) need t
 
 **Limitations:** synthetic data; reasons are customer-selected; issue #1 (portfolio-level validation) is open; record table scrolls sideways on phones; pilot impact is an assumption.
 **AI decision I changed:** early analysis (with AI) treated Cropped Trousers XL (46.67%) as the headline "sizing problem", and a Trello card and AI insight were built on it. When I asked the AI to challenge it with equivalent periods, XL's gap fell from +27.72 pp to +2.17 pp between halves. I demoted it and made the Dresses "Too small" pattern (z = 4.3, all 5 sizes, 168 records) the first action.
+
+**Update 2026-12-16 · issue #1 fixed.** Investigation answered on the issue, fix shipped as separate PR #14 (merged `11ee42c`): frozen v1.1 line snapshot + per-cohort audited deltas in `fashion_dashboard_v1` + per-cohort check in `validate()`. Reproducer now prints **rejected**; live values unchanged (22.88%, XS 32.56%, XL 46.67%); e2e 19/19 on production; #1 closed after verification. Evidence: `../issue1-fix/`.

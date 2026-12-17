@@ -110,3 +110,5 @@ Diagram: `screenshots/5-automation-design.png`. Based on the verified Trello act
 - **Human approval:** the automation only prepares an editable draft; a person must review and confirm. The create step uses the existing path (fixed list, request marker, already_created, unknown → check before retry).
 - **Observable result:** card URL + request ID in a run log and a daily summary (found / skipped / drafted / approved / dismissed).
 - **Dry run (read-only, 2026-12-01):** 120 cohorts checked → 2 match: Cropped Trousers XL 46.67% (21/45) → skipped (card 3DNvpBU4 exists); Relaxed Trousers XS 55.88% (19/34, product 32.28%) → would be 1 draft. Nothing was scheduled or created.
+
+**Update 2026-12-16:** issue #1 has since been fixed and closed (PR #14). Its snapshot figures (22.88%, 46.67%, 1 edit) still match live data, because the fix changed validation only, not the data. Evidence: `../issue1-fix/`.

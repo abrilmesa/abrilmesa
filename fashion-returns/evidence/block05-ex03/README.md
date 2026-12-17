@@ -17,3 +17,5 @@ Scorecard: `quality-review.html` / `screenshots/0-quality-review.png` (0 missing
 **Walkthrough:** self, labelled; no peer was available. Task: "Which dress problem should I act on first, and which records support it?" Overview → Findings → "168 return records" → strip 168 = parent ✓ → Back. Run as a scripted click-through on the live app.
 **Remaining limitations:** issue #1 (validation checks portfolio totals only) is still open; reasons are customer-selected; the record table scrolls sideways on phones; the pilot impact is an assumption.
 **Next improvement:** per-cohort validation (fix issue #1 in a separate reviewed change), then stacked record cards on phones.
+
+**Update 2026-12-16 · issue #1 fixed.** Investigation answered on the issue, fix shipped as separate PR #14 (merged `11ee42c`): frozen v1.1 line snapshot + per-cohort audited deltas in `fashion_dashboard_v1` + per-cohort check in `validate()`. Reproducer now prints **rejected**; live values unchanged (22.88%, XS 32.56%, XL 46.67%); e2e 19/19 on production; #1 closed after verification. Evidence: `../issue1-fix/`.
