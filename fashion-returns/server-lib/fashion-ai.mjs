@@ -120,6 +120,55 @@ export function leaksPrompt(text) {
   for (let i = 0; i + SHINGLE <= w.length; i++) if (PROMPT_SHINGLES.has(w.slice(i, i + SHINGLE).join(' '))) return 'instructions_copied';
   return null;
 }
+// Issue #13: row-consistency check. checkNumbers only proves a number exists SOMEWHERE in the KPI table, so a wrong-row
+// read ("843 sold in December" when 843 is November's figure) passed with ✓. Here every number in the answer must come
+// from a table row whose entities (month, category, product, size, reason) are all named in the answer or the question.
+const MONTHS_RE = {january: /\bjan(uary)?\b/, february: /\bfeb(ruary)?\b/, march: /\bmar(ch)?\b/, april: /\bapr(il)?\b/, may: /\bmay\b/, june: /\bjune?\b/,
+  july: /\bjuly?\b/, august: /\baug(ust)?\b/, september: /\bsep(t(ember)?)?\b/, october: /\boct(ober)?\b/, november: /\bnov(ember)?\b/, december: /\bdec(ember)?\b/};
+const CATS_RE = {trousers: /\btrousers?\b/, dresses: /\bdress(es)?\b/, tops: /\btops?\b/};
+const IGNORE_NUMBERS = new Set(['2025', '2026', '30', '1', '2', '3']);
+export function parseKpiRows(table) {
+  const rows = []; let section = '';
+  for (const line of String(table).split('\n')) {
+    const m = line.match(/^(T[1-4]) /); if (m) { section = m[1]; continue; }
+    if (!line.includes('|')) continue;
+    const f = line.split('|'); let ents = [], values = f.slice(1);
+    const month = x => (x.match(/^([A-Z][a-z]+) \d{4}$/) || [])[1]?.toLowerCase();
+    if (section === 'T1') {
+      const label = f[0];
+      if (/^All data/.test(label)) ents = [];
+      else if (month(label)) ents = [`month:${month(label)}`];
+      else if (/\(category/.test(label)) ents = [`cat:${label.split(' ')[0].toLowerCase()}`];
+      else if (/^Size /.test(label)) ents = [`size:${label.split(' ')[1]}`];
+    } else if (section === 'T2') { ents = [`cat:${f[0].toLowerCase()}`, `month:${month(f[1])}`]; values = f.slice(2); }
+    else if (section === 'T3') { ents = [`product:${f[0].toLowerCase()}`]; values = f.slice(2); }
+    else if (section === 'T4') { ents = [`reason:${f[0].toLowerCase()}`]; values = f.slice(2); }
+    else continue;
+    rows.push({label: f.slice(0, section === 'T2' ? 2 : 1).join(' · '), ents, nums: new Set(numbersIn(values.join(' ')))});
+  }
+  return rows;
+}
+export function entitiesIn(text, rows) {
+  const t = String(text), low = t.toLowerCase(), out = new Set();
+  for (const [k, re] of Object.entries(MONTHS_RE)) if (re.test(low)) out.add(`month:${k}`);
+  for (const [k, re] of Object.entries(CATS_RE)) if (re.test(low)) out.add(`cat:${k}`);
+  for (const z of ['XS', 'XL']) if (new RegExp(`\\b${z}\\b`).test(t)) out.add(`size:${z}`);
+  if (/size/i.test(t)) for (const z of ['S', 'M', 'L']) if (new RegExp(`\\b${z}\\b`).test(t)) out.add(`size:${z}`);
+  for (const r of rows) for (const e of r.ents) if (/^(product|reason):/.test(e) && low.includes(e.split(':')[1])) out.add(e);
+  return out;
+}
+export function rowCheck(answer, table, question = '') {
+  const rows = parseKpiRows(table), named = entitiesIn(`${answer} \n ${question}`, rows), mismatches = [];
+  for (const n of new Set(numbersIn(answer))) {
+    if (IGNORE_NUMBERS.has(n)) continue;
+    const holders = rows.filter(r => r.nums.has(n));
+    if (!holders.length) continue; // not in the table at all: checkNumbers already reports it
+    if (!holders.some(r => r.ents.every(e => named.has(e)))) mismatches.push({number: n, foundIn: holders.slice(0, 3).map(r => r.label)});
+  }
+  return {ok: mismatches.length === 0, mismatches};
+}
+const ROW_HINT = 'Check before answering: copy each number from the table row of the exact month, category, product, size or reason you name. Do not use a figure from a neighbouring row.';
+
 export function buildKpiTable(m, data) {
   const all = {start: m.MONTHS[0], end: m.MONTHS.at(-1), category: '', product: '', size: ''};
   const a = m.analyze(data, all), mon = x => monthName(x).replace(/ (\d{4})$/, ' $1');
@@ -180,21 +229,34 @@ export function createAiService({env = process.env, fetchImpl = fetch, runClaude
       try {
         const m = await loadModel(), d = await data(m), table = buildKpiTable(m, d);
         const system = `${CHAT_CONTEXT}\n\nKPI TABLE (computed by the dashboard; the only source of numbers):\n${table}\n\nINSTRUCTIONS:\n${CHAT_INSTRUCTIONS}`;
-        const history = msgs.map(x => ({role: x.role, content: x.content.trim()}));
+        const history = msgs.map(x => ({role: x.role, content: x.content.trim()})), lastQuestion = history.at(-1).content;
         let out; const usage = newUsage();
         if (provider === 'claude-cli') out = {model: 'Claude Code CLI (local)', text: (await runClaude(`${system}\n\nCONVERSATION:\n${history.map(x => `${x.role}: ${x.content}`).join('\n')}\nassistant:`)).trim()};
-        else for (let attempt = 0; attempt < 2 && !out?.text; attempt++) {
-          const r = await fetchImpl(GROQ, {method: 'POST', signal: AbortSignal.timeout(30000), headers: {Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json'},
-            body: JSON.stringify({model, temperature: 0.1, max_completion_tokens: 2000, reasoning_effort: 'low', messages: [{role: 'system', content: system}, ...history]})});
-          if (!r.ok) throw Object.assign(Error('groq'), {stage: 'ai', providerStatus: r.status});
-          const j = await r.json(); addUsage(usage, j.usage); out = {model: j.model || model, text: j.choices?.[0]?.message?.content?.trim() || ''};
+        else {
+          const call = async (sys) => {
+            const r = await fetchImpl(GROQ, {method: 'POST', signal: AbortSignal.timeout(30000), headers: {Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json'},
+              body: JSON.stringify({model, temperature: 0.1, max_completion_tokens: 2000, reasoning_effort: 'low', messages: [{role: 'system', content: sys}, ...history]})});
+            if (!r.ok) throw Object.assign(Error('groq'), {stage: 'ai', providerStatus: r.status});
+            const j = await r.json(); addUsage(usage, j.usage); return {model: j.model || model, text: j.choices?.[0]?.message?.content?.trim() || ''};
+          };
+          try {
+            for (let attempt = 0; attempt < 2 && !out?.text; attempt++) out = await call(system);
+            // #13: one corrective retry when a number comes from a row the answer does not name.
+            if (out.text && !leaksPrompt(out.text) && !rowCheck(out.text, table, lastQuestion).ok) {
+              const second = await call(`${system}\n${ROW_HINT}`);
+              out.retriedForRow = true;
+              if (second.text && !leaksPrompt(second.text) && rowCheck(second.text, table, lastQuestion).ok) out = {...second, retriedForRow: true};
+            }
+          } finally { await quota.record('chat', usage); }
         }
-        await quota.record('chat', usage);
         if (!out.text) return {status: 502, body: {state: 'empty', message: 'The AI returned no answer. Try rephrasing.', usage: usageOut(usage)}};
         const leak = leaksPrompt(out.text);
         if (leak) return {status: 200, body: {state: 'answered', provider, model: out.model, text: CHAT_REFUSAL, refused: true, blocked: 'prompt_leak', blockedReason: leak,
           check: {numbersUsed: 0, unknown: [], allMatch: true}, usage: usageOut(usage), generatedAt: new Date().toISOString()}};
         const check = checkNumbers(out.text, [{label: 'table', value: table}, {label: 'context', value: CHAT_CONTEXT}]);
+        const rows = rowCheck(out.text, table, lastQuestion);
+        check.rowsMatch = rows.ok; check.rowMismatches = rows.mismatches; check.retriedForRow = !!out.retriedForRow;
+        if (!rows.ok) check.allMatch = false;
         return {status: 200, body: {state: 'answered', provider, model: out.model, text: out.text.slice(0, 1500), check, refused: out.text.startsWith('I can only') || out.text.startsWith('That level is not in my data') || (check.numbersUsed === 0 && /\b(cannot|can't|not able|unable)\b/i.test(out.text)), usage: usageOut(usage), generatedAt: new Date().toISOString()}};
       } catch (e) {
         return {status: 502, body: {state: e.stage === 'ai' ? 'provider_failed' : 'data_failed', message: e.stage === 'ai' ? (e.providerStatus === 429 ? 'The free Groq plan allows only a few questions per minute. Wait about 30 seconds and ask again.' : `The AI did not answer${e.providerStatus ? ` (HTTP ${e.providerStatus})` : ''}. Try again in a moment.`) : 'Could not read the dashboard data. No AI request was made.'}};

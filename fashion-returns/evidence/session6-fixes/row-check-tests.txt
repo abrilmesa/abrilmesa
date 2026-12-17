@@ -1,0 +1,16 @@
+PASS  #13 real failure: "843 units were sold in December 2025" is flagged  · [{"number":"843","foundIn":["November 2025"]}]
+PASS  wrong month in a category row (Trousers April figure given for May) is flagged
+PASS  wrong category (Trousers refunds given for Dresses) is flagged
+PASS  wrong reason (Too large count given for Too small) is flagged
+PASS  correct: 932 sold in December 2025
+PASS  correct: abbreviated month in the question ("Dec 2025")
+PASS  correct: comparison of two months
+PASS  correct: total row with no entity named
+PASS  no false positives: 47 recorded PASS answers, 0 flagged
+PASS  every recorded FAIL answer is caught: 1/1
+PASS  end-to-end: answered with HTTP 200  · 200
+PASS  end-to-end: wrong-row answer triggers exactly one corrective retry
+PASS  end-to-end: the corrected answer is returned and marked ✓
+PASS  end-to-end: if the retry is still wrong, ✓ is withheld and the row is named  · [{"number":"843","foundIn":["November 2025"]}]
+
+14/14 passed

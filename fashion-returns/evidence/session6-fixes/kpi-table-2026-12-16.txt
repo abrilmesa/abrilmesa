@@ -1,0 +1,95 @@
+T1 KPIs: scope|sold units|returned units|unit return rate|change vs previous month|refunded amount|fit-related returned units|fit-related share
+All data Oct 2025–Sep 2026|7,256|1,660|22.88%|–|$110,852.40|844|50.84%
+October 2025|607|139|22.90%|–|$9,055.80|70|50.36%
+November 2025|843|200|23.72%|+0.83 pp|$13,588.70|107|53.50%
+December 2025|932|208|22.32%|-1.41 pp|$13,419.70|104|50.00%
+January 2026|487|121|24.85%|+2.53 pp|$7,920.40|58|47.93%
+February 2026|484|120|24.79%|-0.05 pp|$7,922.20|60|50.00%
+March 2026|572|133|23.25%|-1.54 pp|$8,596.60|74|55.64%
+April 2026|541|110|20.33%|-2.92 pp|$7,564.30|65|59.09%
+May 2026|547|141|25.78%|+5.44 pp|$9,624.60|64|45.39%
+June 2026|549|123|22.40%|-3.37 pp|$8,624.70|67|54.47%
+July 2026|635|145|22.83%|+0.43 pp|$9,233.80|66|45.52%
+August 2026|541|113|20.89%|-1.95 pp|$7,641.90|60|53.10%
+September 2026|518|107|20.66%|-0.23 pp|$7,659.70|49|45.79%
+Trousers (category, whole period)|2,434|688|28.27%|–|$47,844.40|338|49.13%
+Dresses (category, whole period)|2,067|526|25.45%|–|$47,804.20|266|50.57%
+Tops (category, whole period)|2,755|446|16.19%|–|$15,203.80|240|53.81%
+Size XS (all products, whole period)|878|208|23.69%|–|$13,919.10|119|57.21%
+Size S (all products, whole period)|1,712|387|22.61%|–|$26,410.80|186|48.06%
+Size M (all products, whole period)|2,170|486|22.40%|–|$32,326.80|242|49.79%
+Size L (all products, whole period)|1,691|374|22.12%|–|$24,562.20|197|52.67%
+Size XL (all products, whole period)|805|205|25.47%|–|$13,633.50|100|48.78%
+
+T2 Category by month: category|month|sold|returned|unit return rate|change vs previous month
+Trousers|October 2025|224|67|29.91%|–
+Trousers|November 2025|296|91|30.74%|+0.83 pp
+Trousers|December 2025|316|87|27.53%|-3.21 pp
+Trousers|January 2026|151|45|29.80%|+2.27 pp
+Trousers|February 2026|161|40|24.84%|-4.96 pp
+Trousers|March 2026|180|45|25.00%|+0.16 pp
+Trousers|April 2026|171|45|26.32%|+1.32 pp
+Trousers|May 2026|179|66|36.87%|+10.56 pp
+Trousers|June 2026|184|53|28.80%|-8.07 pp
+Trousers|July 2026|233|62|26.61%|-2.19 pp
+Trousers|August 2026|164|41|25.00%|-1.61 pp
+Trousers|September 2026|175|46|26.29%|+1.29 pp
+Dresses|October 2025|168|34|20.24%|–
+Dresses|November 2025|235|69|29.36%|+9.12 pp
+Dresses|December 2025|261|65|24.90%|-4.46 pp
+Dresses|January 2026|140|40|28.57%|+3.67 pp
+Dresses|February 2026|147|42|28.57%|0.00 pp
+Dresses|March 2026|153|45|29.41%|+0.84 pp
+Dresses|April 2026|158|37|23.42%|-5.99 pp
+Dresses|May 2026|151|40|26.49%|+3.07 pp
+Dresses|June 2026|158|42|26.58%|+0.09 pp
+Dresses|July 2026|159|35|22.01%|-4.57 pp
+Dresses|August 2026|182|41|22.53%|+0.51 pp
+Dresses|September 2026|155|36|23.23%|+0.70 pp
+Tops|October 2025|215|38|17.67%|–
+Tops|November 2025|312|40|12.82%|-4.85 pp
+Tops|December 2025|355|56|15.77%|+2.95 pp
+Tops|January 2026|196|36|18.37%|+2.59 pp
+Tops|February 2026|176|38|21.59%|+3.22 pp
+Tops|March 2026|239|43|17.99%|-3.60 pp
+Tops|April 2026|212|28|13.21%|-4.78 pp
+Tops|May 2026|217|35|16.13%|+2.92 pp
+Tops|June 2026|207|28|13.53%|-2.60 pp
+Tops|July 2026|243|48|19.75%|+6.23 pp
+Tops|August 2026|195|31|15.90%|-3.86 pp
+Tops|September 2026|188|25|13.30%|-2.60 pp
+
+T3 Products (whole period): product|category|sold|returned|unit return rate|refunded amount|fit-related share
+Cropped Trousers|Trousers|384|127|33.07%|$8,487.00|45.67%
+Wide Leg Trousers|Trousers|323|105|32.51%|$4,944.10|48.57%
+Relaxed Trousers|Trousers|254|82|32.28%|$5,416.50|42.68%
+Linen Trousers|Trousers|296|91|30.74%|$6,920.40|53.85%
+Slip Dress|Dresses|241|68|28.22%|$6,534.00|57.35%
+Midi Dress|Dresses|204|57|27.94%|$5,484.60|52.63%
+Tiered Dress|Dresses|207|57|27.54%|$4,392.40|52.63%
+Shirt Dress|Dresses|296|80|27.03%|$6,915.30|43.75%
+Tapered Trousers|Trousers|178|47|26.40%|$4,111.80|44.68%
+Shift Dress|Dresses|179|46|25.70%|$3,523.40|52.17%
+Straight Trousers|Trousers|467|117|25.05%|$8,879.60|46.15%
+Sleeveless Top|Tops|348|86|24.71%|$2,100.00|58.14%
+Wrap Dress|Dresses|388|93|23.97%|$8,054.50|53.76%
+Cargo Trousers|Trousers|352|82|23.30%|$6,233.10|56.10%
+Knit Dress|Dresses|340|77|22.65%|$8,806.00|48.05%
+Pleated Dress|Dresses|212|48|22.64%|$4,094.00|43.75%
+Ribbed Top|Tops|457|95|20.79%|$3,220.00|46.32%
+Tailored Trousers|Trousers|180|37|20.56%|$2,851.90|64.86%
+Peplum Top|Tops|375|76|20.27%|$3,289.50|52.63%
+Boat Neck Top|Tops|162|27|16.67%|$1,014.00|55.56%
+Long Sleeve Top|Tops|224|29|12.95%|$1,107.60|58.62%
+Button Front Top|Tops|367|47|12.81%|$1,585.50|46.81%
+Crewneck Top|Tops|416|47|11.30%|$1,782.30|59.57%
+V Neck Top|Tops|406|39|9.61%|$1,104.90|61.54%
+
+T4 Return reasons (whole period): reason|group|returned units|share of all returned units
+Too small|Fit|492|29.64%
+Too large|Fit|352|21.20%
+Changed mind|Preference|258|15.54%
+Different from description|Expectations|255|15.36%
+Quality issue|Quality|172|10.36%
+Arrived damaged|Quality|66|3.98%
+Not reported|Unknown|65|3.92%
