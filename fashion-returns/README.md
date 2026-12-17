@@ -1,47 +1,93 @@
 # Fashion Returns Analytics
 
-I’m building this dashboard for my data visualization course to explore retail returns using synthetic sales and returns data. The project is in progress.
+An analytics app that explains **why a fictional fashion brand's products are returned**. You can trace a return rate from the headline KPI down to individual sales lines and return records. Around the dashboard are AI explanations, a chat over the data, actions (email, Trello, GitHub) and an n8n agent.
 
-The notes below document the original Layout A implementation for Block 02, Exercise 02. It uses the frozen v1.1 synthetic data foundation (seed 20261110) for a fictional brand.
+Built for the IE NYC Data Visualization Lab (Sessions 1–6). **All data is synthetic** (frozen foundation v1.1, seed 20261110).
 
-## Data flow
+**Live app:** https://abrilmesa-fashion-returns.vercel.app
 
-Vercel serves the static HTML/CSS/JavaScript in `public`. The browser calls the Supabase Postgres function `fashion_dashboard_v1` with a public publishable key. This read-only function returns month/product/size aggregates from the approved `cohort_context` view and reason aggregates from `return_detail`. No secret or service-role key is used. Base tables remain protected with RLS and revoked public table privileges.
+| Page | What it shows |
+|---|---|
+| [`/`](https://abrilmesa-fashion-returns.vercel.app) | Dashboard: Overview → Products & sizes → Return reasons → Price & discount → Return records |
+| [`/quality/`](https://abrilmesa-fashion-returns.vercel.app/quality/) | Session 1: RAW → SILVER → GOLD data quality dashboard |
+| [`/agents/`](https://abrilmesa-fashion-returns.vercel.app/agents/) | Session 5: n8n agent that checks a return record, decides, saves it to Supabase and reads it back (needs the lab access phrase) |
 
-The original sales grain is preserved by aggregating returns per sales line before joining sales. The API then sums those safe measures into disjoint month/product/size groups. Client filters sum the groups and recompute ratios from numerators and denominators. Refunds are summed as integer cents.
+## Headline numbers (Oct 2025 – Sep 2026 sales cohorts)
 
-## Setup
+| KPI | Value |
+|---|---|
+| Unit return rate | **22.88%** (1,660 / 7,256 sold units) |
+| Returned units | 1,660 |
+| Refunded amount | $110,852.40 (product refunds, not profit loss) |
+| Fit-related share | 50.84% (844 / 1,660) |
+| Reconciliation example | Cropped Trousers XL: 21 / 45 = 46.67%. Dashboard and all 40 underlying sales lines agree. |
 
-1. Run `supabase/05-dashboard-read-api.sql` in the existing fashion-returns project's SQL Editor, after the previously approved source tables and semantic views.
-2. `public/config.js` contains only the project URL and public publishable key. Never substitute a secret/service_role key.
-3. For a standalone Vercel project, import this directory with preset Other, no build/install command, output directory `public`. When added to the existing static repository as `fashion-returns/`, deploy its public files at that path without changing the existing root config.
-4. Locally: `python3 -m http.server 8771 --bind 127.0.0.1 --directory public`, then open http://127.0.0.1:8771/.
+The sold-unit denominator is 7,256, not 7,257, because of one audited practice edit from Session 3 (−1 sold unit). It is logged and shown on screen.
 
-Normal operation always uses Supabase. A missing or failed connection never falls back to example values. The downloadable local package also includes a validated snapshot: `?preview=snapshot` explicitly selects and labels that local preview; it is not included in the production upload.
+## What it does, by session
 
-## Metrics and comparisons
+| Session | Built | Evidence |
+|---|---|---|
+| 1 · Data preparation | RAW import (8 tables, 2,702 rows) → SILVER corrections → GOLD views and contract checks C1–C8 → `/quality/` dashboard | `evidence/session1-*` |
+| 2 · Visualization | Three-level app: overview, product/size and reason diagnosis, price bands, record explorer, findings, what-if, share link and export | `evidence/block02-*` … `block05-*`, `design/` |
+| 3 · Dashboards to action | Email (Resend), a justified numeric change saved to Supabase, Trello card, GitHub issue | `evidence/week03-*` |
+| 4 · Embedding AI | "Explain this value", "Ask your data" chat (Groq) with number checking, and AI suggestions that you approve | `evidence/week04-*` |
+| 5 · Agents | n8n hello-world, agent with a reference file (`agents/guide.md`), decision routing, Supabase write and read-back | `evidence/session5-*`, `n8n/` |
+| 6 · Production | Audit of data, API, AI and agents → NO-GO → fixes → GO. Issues #1–#13 are closed. | `evidence/session6-*`, `evidence/issue1-fix` |
+| Design | Editorial redesign "The Analytics Edit", favicon and share card | `evidence/redesign-editorial` |
 
-Default sales coverage: 2025-10-01 to 2026-09-30. Fixed observation cutoff: 2026-11-09. Foundation validated: 2026-11-10. Fully observed 30-day return window after delivery; returns attributed to original sale month.
+The full list of evidence folders is in [`evidence/README.md`](evidence/README.md).
 
-- Unit return rate = returned units / sold units; default 1660 / 7257 = 22.874466%.
-- Returned units = 1660.
-- Refunded amount = USD 110852.40; product refunds, not profit loss.
-- Fit share = 844 / 1660 = 50.843373%; unknown reasons stay in the denominator.
+## Architecture
 
-Latest selected month is compared with the immediately preceding month under the same product/category/size filters, even if that prior month is outside the selected display range. Its two month labels and denominators are explicit. If either denominator is zero or the previous month is outside coverage, display comparison unavailable. Never invent a target.
+```
+Browser (static HTML/CSS/JS, strict CSP)
+  ├─ Supabase RPC (publishable key, read-only functions; base tables protected by RLS)
+  └─ /api/* Vercel functions ── Groq (AI) · Resend (email) · Trello · GitHub · n8n · Supabase (secret key)
+                                 rate limits + daily AI token budget, lab access phrase on agent routes
+```
 
-The screen distinguishes historical observation cutoff, foundation validation date and last successful API read time. Manual Refresh data rereads the frozen foundation; there is no scheduled source refresh. A failed or partial read leaves the last successfully read validated data visible with a failure message. Client verification rejects changed frozen totals; a new source version needs explicit revalidation before acceptance. This is a client load guard, not production refresh orchestration.
+- **Frontend:** `index.html`, `app.js` (views and SVG charts), `model.js` (metrics and validation), `styles.css`. No build step and no framework.
+- **Validation:** returns are aggregated per sales line before joining to sales, so multi-return lines can't inflate sold units. Ratios are always recomputed from numerators and denominators. On load, `model.js` checks every cohort against the frozen v1.1 fingerprint, and any unaudited change is rejected (issue #1).
+- **Server:** `api/` (thin handlers) and `server-lib/` (logic). Secrets live only in Vercel environment variables, never in the repo or the browser.
+- **Database:** SQL migrations in `supabase/` (05 read API → 12 per-cohort validation).
+- **Security headers:** `vercel.json` sets a strict CSP and security headers, and returns 404 for `/server-lib`, `/supabase`, `/n8n`, `/tests`, `/tools` and `/evidence` on the website.
 
-## Working scope
+### Environment variables (names only; values live in Vercel)
 
-Overview, cohort filters, Reset, metric help dialogs, accessible monthly values and first aggregate product/reason breakdown screens work. Category/month selection opens a breakdown with context. Detailed diagnostic interactions and sale-line/return-record screens remain for later blocks. This exercise does not claim that the final three-level app is complete.
+| Area | Variables |
+|---|---|
+| Supabase | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` |
+| AI | `GROQ_API_KEY`, `GROQ_MODEL`, `AI_DAILY_TOKENS`, `AI_PER_MINUTE`, `AI_PER_DAY_CLIENT` |
+| Actions | `RESEND_API_KEY`, `LAB_EMAIL_TO`, `TRELLO_API_KEY`, `TRELLO_TOKEN`, `TRELLO_LIST_ID`, `GITHUB_TOKEN`, `GITHUB_REPO` |
+| Agents | `N8N_HELLO_URL`, `N8N_HELLO_SECRET`, `N8N_CHECK_URL`, `LAB_ACCESS_KEY` |
 
-## Validation
+## Run locally
 
-Live Supabase response reconciles to the preserved source tables for 30 selections: all data; Dresses/M April–September; all 12 months; 15 category/size segments; and an empty inconsistent segment. Integer quantities and cents agree exactly. Duplicate aggregate keys, incomplete snapshots and missing required measures are rejected. October has no prior comparison; September vs August is -0.230875 percentage points. See `validation-results.json` in the downloadable evidence package.
+```bash
+cd fashion-returns && node tools/local-dev.mjs
+```
 
-## Design critique and selected improvement
+This serves the app on port 4320 (or `PORT`) and routes `/api/fashion-ai` locally. For the static pages only, `python3 -m http.server 4318` is enough. Without `/api`, AI suggestions show "The rule check failed."
 
-Three proposed improvements: make the monthly comparison easier to scan; give the refund amount more space; simplify freshness text. Abril selected the first. The implemented comparison panel now separates current month, prior month and percentage-point change, and displays both returned/sold counts and the common comparison basis.
+## Tests
 
-Supabase database-function permission pattern: https://supabase.com/docs/guides/database/functions . Public execution is intentional for these nonconfidential synthetic aggregates only.
+| Test | Command | Result |
+|---|---|---|
+| End-to-end browser test | `node evidence/block04-ex04/e2e-test.mjs <baseUrl> <outDir>` | 19/19 in production. Covers routes, back/reset, reconciliation, empty/error/retry states, keyboard and focus, no horizontal scroll at 390px. |
+| Unit tests with mocked services | `node tests/<name>.local.mjs` | `ai-layer`, `ai-suggest`, `edge-cases`, `issue1-per-cohort` (13/13), `offsetting-change`, `trello-uncertain` |
+
+## Repository map
+
+```
+fashion-returns/
+├─ index.html · app.js · model.js · styles.css · theme-pages.css · config.js
+├─ agents/      Session 5 agent page + reference guide
+├─ quality/     Session 1 data quality dashboard (static GOLD snapshot)
+├─ api/         Vercel functions        server-lib/  server logic
+├─ supabase/    SQL migrations          n8n/         workflow exports
+├─ tests/       offline unit tests      tools/       local dev server
+├─ fonts/       self-hosted Inter + Instrument Serif (OFL)
+├─ design/      wireframes and redesign options
+└─ evidence/    one folder per exercise (see evidence/README.md)
+```
