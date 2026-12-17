@@ -23,8 +23,33 @@ export function validate(data){
   const pe=data.practice_edits||{edit_count:0,eligible_units_delta:0},delta=Number(pe.eligible_units_delta);if(!Number.isInteger(delta)||!Number.isInteger(Number(pe.edit_count))||(delta!==0&&Number(pe.edit_count)<1)||Math.abs(delta)>Number(pe.edit_count)*20)throw Error('Invalid practice-edit summary: load rejected.');
   // Frozen foundation v1.1 totals; sold units may differ ONLY by the audited practice-edit delta reported by the database.
   const total=summarize(data.cohorts);if(total.sales_lines!==6229||total.sold!==7257+delta||total.returned!==1660||total.refundCents!==11085240||total.fit!==844||returned!==total.returned||fit!==total.fit)throw Error('Data does not reconcile to frozen foundation v1.1. Keeping the last validated screen; a changed source requires revalidation.');
+  // Issue #1: the audited delta must sit in the SAME cohort (month × product × size) it explains.
+  const byCohort=auditedDeltas(pe,keys,delta);
+  if(foundationFingerprint(data,byCohort)!==FOUNDATION_V11_FINGERPRINT)throw Error('A cohort changed without an audited edit for that month, product and size. Keeping the last validated screen; a changed source requires revalidation.');
   return data;
 }
+
+// Issue #1 · per-cohort reconciliation against frozen foundation v1.1.
+// The database reports the audited sold-unit delta per cohort (practice_edits.by_cohort) and how many sale lines no audited
+// edit explains (practice_edits.unexplained_lines). validate() removes each audited delta from its own cohort and compares the
+// result with a fingerprint of the frozen v1.1 cohorts and reasons. An integrity check (cyrb53, not cryptographic): a new
+// foundation version must update this constant and public.foundation_v11_sales in one reviewed change.
+export const FOUNDATION_V11_FINGERPRINT='10347a90b39b73-1aa6024aed64d0';
+function auditedDeltas(pe,keys,delta){
+  if(pe.unexplained_lines===undefined||!Number.isInteger(Number(pe.unexplained_lines))||Number(pe.unexplained_lines)!==0)throw Error('The database reports sales lines changed without an audited edit. Keeping the last validated screen.');
+  if(!Array.isArray(pe.by_cohort))throw Error('Invalid practice-edit summary (per-cohort deltas missing): load rejected.');
+  const out=new Map();let sum=0;
+  for(const d of pe.by_cohort){const key=[d.month,d.product_id,d.size].join('|'),v=Number(d.delta);if(!keys.has(key)||out.has(key)||!Number.isInteger(v)||v===0)throw Error('Invalid practice-edit summary (per-cohort deltas): load rejected.');out.set(key,v);sum+=v;}
+  if(sum!==delta||out.size>Math.max(Number(pe.edited_lines)||0,0))throw Error('Per-cohort practice-edit deltas do not add up to the audited total: load rejected.');
+  return out;
+}
+function cyrb53(str,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(16).padStart(14,'0');}
+export function foundationCanonical(data,byCohort=new Map()){
+  const c=data.cohorts.map(r=>{const key=[r.month,r.product_id,r.size].join('|');return [key,r.category,Number(r.sales_lines),Number(r.sold)-(byCohort.get(key)||0),Number(r.returned),Math.round(Number(r.refunds)*100),Number(r.fit)].join('|');}).sort();
+  const q=data.reasons.map(r=>[r.month,r.product_id,r.size,r.reason_code,r.reason_group,Number(r.returned)].join('|')).sort();
+  return c.join('\n')+'\n#\n'+q.join('\n');
+}
+export function foundationFingerprint(data,byCohort){const text=foundationCanonical(data,byCohort);return cyrb53(text,1)+'-'+cyrb53(text,2);}
 
 // Internal benchmark: same product and sale cohort, with selected size excluded.
 export function sizePeerComparison(data,f){

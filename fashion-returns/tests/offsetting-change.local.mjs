@@ -1,6 +1,6 @@
 // REPRODUCER for GitHub issue #1 (Week 3 Exercise 4, optional Checkpoint 5). Reads the public aggregate RPC once,
 // edits an IN-MEMORY copy only (never writes to Supabase). Run from fashion-returns/: node tests/offsetting-change.local.mjs
-// Expected today: "ACCEPTED" (the gap). After a fix it should print "rejected".
+// Before the fix (2026-11-30 → 2026-12-02): "ACCEPTED (gap reproduced)". Since the issue #1 fix (2026-12-16): "rejected".
 import {validate, analyze, MONTHS} from '../model.js';
 const live = await (await fetch('https://ssrrxhwxgjrpminymyvs.supabase.co/rest/v1/rpc/fashion_dashboard_v1',
   {method: 'POST', headers: {apikey: 'sb_publishable_FDezMvcf32vE4d5qP3-cow_rQkbv-c3', 'Content-Type': 'application/json'}, body: '{}'})).json();
