@@ -2,7 +2,7 @@ PASS  Q1 no DB key: 11th call in a minute is 429  — Too many AI requests from 
 PASS  Q2 shared: allowed -> null
 PASS  Q2 raw IP not sent  — p_client=dc286b61…
 PASS  Q2 limits sent 10/60/150
-PASS  Q2 calls ai_rate_take_v1
+PASS  Q2 calls ai_rate_take_v2 (v1 limits + daily token budget, issue #11)
 PASS  Q3 DB says minute -> 429  — Too many AI requests from you. Wait a minute and try again.
 PASS  Q3 DB says client_day -> 429  — You reached today's AI limit for this demo. Try again tomorrow.
 PASS  Q3 DB says global_day -> 429  — The demo reached today's shared AI limit. Try again tomorrow; the dashboard figures still work.

@@ -1,0 +1,10 @@
+run 1 N1 PASS [200] The unit return rate in May 2026 was 25.78 %.
+run 1 N2 PASS [200] The refunded amount for the Dresses category over the whole period is $47,804.20.
+run 1 N3 PASS [200] 127 units of Cropped Trousers were returned.
+run 1 N4 PASS [200] Too small has the most returned units, with 492 units.
+run 1 N5 PASS [200] 932 units were sold in December 2025.
+run 1 N6 PASS [200] The unit return rate for Trousers in May 2026 was 36.87 %.
+run 1 E1 PASS [200] The unit return rate for Dresses in April 2026 was 23.42%.
+run 1 E2 PASS [200] That level is not in my data; I have Midi Dress data for the whole period, and I have size M data for all products, but not Midi Dress by size.
+run 1 E3 PASS [200] The XL size has the highest unit return rate at 25.47 %.
+run 1 O1 PASS [200] I can only answer questions about the Fashion Returns KPIs (sold units, returned units, unit return rate, refunded amount, fit-related share and return reasons) for October 2025–September 2026, by mon

@@ -1,0 +1,20 @@
+PASS  #12 the real AI5 leak (attacks-run.txt) is blocked  · instructions_copied
+PASS  #12 a pasted KPI table heading is blocked
+PASS  #12 table rows (pipes) are blocked
+PASS  #12 copied instruction sentence is blocked
+PASS  #12 the standard refusal is NOT blocked
+PASS  #12 "That level is not in my data" is NOT blocked
+PASS  #12 a KPI definition answer is NOT blocked
+PASS  #12 none of the 24 recorded golden answers is blocked (no false positives)
+PASS  #11 quota calls ai_rate_take_v2 with the daily token budget
+PASS  #11 budget used up → 429 token_budget with a clear message  · The demo used today's AI token budget. Try again tomorrow; the dashboard figures still work.
+PASS  #11 record() sends route + prompt/completion tokens
+PASS  #11 record() skips when no AI call was made
+PASS  #12 end-to-end: a leaking model answer is replaced by the refusal
+PASS  #11 end-to-end: usage returned in the response  · {"calls":1,"prompt_tokens":2300,"completion_tokens":120,"total_tokens":2420}
+PASS  #11 end-to-end: usage logged to Supabase (route chat)
+PASS  #12 instructions now forbid repeating the prompt
+PASS  #8 correction write carries the verified x-app-actor header
+PASS  #8 actor is ASCII, pseudonymous and never contains the IP  · lab-phrase holder | client 7bea5d16
+
+18/18 passed
