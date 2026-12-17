@@ -1,0 +1,7 @@
+PASS 1. Zero denominator: a period/selection with no sold units shows N/A, not 0% or Infinity → sold=0, rate=null, displayed "N/A"
+PASS 2. Returned > sold in a cohort (what units_sold below linked returns would cause) is rejected → rejected: "Inconsistent cohort counts."
+PASS 3. Negative sold units are rejected → rejected: "Invalid sold: load rejected."
+PASS 4. Fractional units are rejected → rejected: "Invalid unit counts."
+PASS 5. Unaudited drift (sold changed with no practice edit logged) is rejected → rejected: "Data does not reconcile to frozen foundation v1.1. Keeping the last validated screen; a changed source requires revalidation."
+PASS 6. Audited delta without any logged edit is rejected → rejected: "Invalid practice-edit summary: load rejected."
+PASS 7. Live data (1 audited edit, −1 sold) is accepted → 1660/7256 = 22.88%

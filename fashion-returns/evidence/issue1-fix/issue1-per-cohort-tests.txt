@@ -1,0 +1,16 @@
+Live practice_edits: {"label":"synthetic practice adjustment","by_cohort":[{"size":"XS","delta":-1,"month":"2025-12","product_id":"P012"}],"edit_count":1,"edited_lines":1,"last_edited_at":"2026-11-29T01:31:09.823835+00:00","unexplained_lines":0,"eligible_units_delta":-1}
+PASS 1. Live response (1 audited edit in its own cohort) is accepted; values unchanged → overall 1660/7256 = 22.88% · Cropped Trousers XS 14/43 = 32.56% · XL 21/45 = 46.67%
+PASS 2. Issue #1 reproducer: -1 Cropped Trousers XL, +1 another cohort, no audit → rejected → rejected: "A cohort changed without an audited edit for that month, product and size. Keeping the last validated screen; a changed source requires revalidation."
+PASS 3. Audited delta moved to the wrong cohort (same total) → rejected → rejected: "A cohort changed without an audited edit for that month, product and size. Keeping the last validated screen; a changed source requires revalidation."
+PASS 4. Database reports unexplained_lines = 1 (direct UPDATE) → rejected → rejected: "The database reports sales lines changed without an audited edit. Keeping the last validated screen."
+PASS 5. unexplained_lines missing (older RPC) → rejected → rejected: "The database reports sales lines changed without an audited edit. Keeping the last validated screen."
+PASS 6. by_cohort missing → rejected → rejected: "Invalid practice-edit summary (per-cohort deltas missing): load rejected."
+PASS 7. by_cohort with an unknown cohort key → rejected → rejected: "Invalid practice-edit summary (per-cohort deltas): load rejected."
+PASS 8. by_cohort with a non-integer delta → rejected → rejected: "Invalid practice-edit summary (per-cohort deltas): load rejected."
+PASS 9. by_cohort sum ≠ eligible_units_delta → rejected → rejected: "Per-cohort practice-edit deltas do not add up to the audited total: load rejected."
+PASS 10. Duplicate by_cohort key → rejected → rejected: "Invalid practice-edit summary (per-cohort deltas): load rejected."
+PASS 11. Offsetting change inside the reasons (returns moved between cohorts) → rejected → rejected: "A cohort changed without an audited edit for that month, product and size. Keeping the last validated screen; a changed source requires revalidation."
+PASS 12. A legitimate new audited edit (simulated: +1 sold in another cohort, reported in by_cohort) → accepted → accepted · overall 1660/7257 = 22.87%
+PASS 13. Fingerprint of (live − audited deltas) equals the frozen v1.1 constant → 10347a90b39b73-1aa6024aed64d0
+
+13/13 passed

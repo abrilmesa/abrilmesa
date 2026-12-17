@@ -1,0 +1,30 @@
+Issue #1 · database tests (Supabase ssrrxhwxgjrpminymyvs, 2026-12-16). Every write ran inside a DO block that ends with
+RAISE EXCEPTION 'ROLLBACK_ON_PURPOSE', so nothing was kept. Read-only checks ran as plain SELECTs.
+
+Grants on public.sales (read-only):
+  postgres      DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE
+  service_role  REFERENCES,TRIGGER,TRUNCATE   (writes only via fashion_update_units_sold_v1, audited in practice_edits)
+  anon / authenticated: none
+State: 6,229 lines · 7,256 units · 1 practice edit (S006132 3 -> 2) · 0 direct sales rows in audit_log.
+
+Migration issue1_per_cohort_validation (fashion-returns/supabase/12-issue1-per-cohort-validation.sql) applied:
+  foundation_v11_sales: 6,229 lines · 7,257 units · S006132 = 3 (edit reverted to the first old_value)
+  fashion_dashboard_v1().practice_edits after migration:
+  {"by_cohort":[{"month":"2025-12","product_id":"P012","size":"XS","delta":-1}],"edit_count":1,"edited_lines":1,
+   "unexplained_lines":0,"eligible_units_delta":-1, ...}
+
+T1 direct offsetting UPDATE as postgres (S001053 -1, S000001 +1): unexplained_lines=2, eligible_units_delta=-1,
+   by_cohort=[{"size": "XS", "delta": -1, "month": "2025-12", "product_id": "P012"}]   -> client rejects (unexplained_lines <> 0)
+T2 snapshot UPDATE blocked: foundation_v11_sales is frozen (foundation v1.1); create a new foundation version instead
+T3 anon read blocked: permission denied for table foundation_v11_sales
+T3b service_role read blocked: permission denied for table foundation_v11_sales
+T4 after revert in same transaction: unexplained_lines=0
+T5 audited edit via fashion_update_units_sold_v1 as service_role (S000001 2 -> 3): state=saved, unexplained_lines=0,
+   eligible_units_delta=0, by_cohort=[{"size":"XS","delta":-1,"month":"2025-12","product_id":"P012"},
+                                      {"size":"M","delta":1,"month":"2026-04","product_id":"P003"}]   -> audited path still works
+(all rolled back: ROLLBACK_ON_PURPOSE)
+
+Independent cross-check of the frozen fingerprint:
+  DB  : md5 of canonical v1.1 cohorts rebuilt from foundation_v11_sales + reasons = f76dc1555a5cc9008cb56c40ea4238d0 (1,365 cohorts, 7,257 sold, 1,429 reason rows)
+  Node: md5 of foundationCanonical(live RPC, minus audited by_cohort deltas)       = f76dc1555a5cc9008cb56c40ea4238d0
+  -> identical, so FOUNDATION_V11_FINGERPRINT = 10347a90b39b73-1aa6024aed64d0 (cyrb53 x2 of the same text) is the frozen v1.1 baseline.
