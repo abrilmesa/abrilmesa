@@ -33,7 +33,8 @@ All data is synthetic lab data. No keys, tokens or webhook URLs appear in this f
 | `agent-errors-retries-tests.txt` (`agent-errors-retries.local.mjs`) | #4/#9: export settings and wiring, plus `fashion-check` with a simulated n8n (failure reason, timeout, retry with the same request_id) | 12/12 |
 | `db-tests-medium.txt` | #7/#8/#11/AG6 in the database: audit identity, review rules, token budget, permissions, plus the 100× volume timing. Run in rolled-back transactions. | all as expected; nothing kept |
 | `medium-fixes-tests.txt` (`medium-fixes.local.mjs`) | #12 leak filter (blocks the real AI5 leak with no false positives on the golden answers), #11 usage and budget, #8 actor header. Mocks only, no network. | 18/18 |
-| `live-check-medium.txt` | Deployed site: headers, 404s, golden set twice, AI5 attack, usage and review | see file |
+| `live-check-medium.txt` | Deployed site: headers, 404 responses, the AI5 attack, token usage and the review route | all pass: AI5 refused, 7 source paths return 404, 9 needed files return 200 |
+| `golden-after-medium-fixes.txt` (`golden-after-fixes.mjs`) | The 12 golden cases, run twice, paced 22 s apart | run 1 **12/12**, run 2 **11/12**. N5 gave November's 843 for December: a row misread that the number check cannot catch. New issue #13 (Medium). |
 | `live-check.txt` | The deployed app: shared quota counts valid questions only, and the daily cap returns 429 without calling Groq | L1–L8 pass (L5–L6 with screenshots `live-R000001-ready-final.png`, `live-R000045-needs-info-draft.png`) |
 
 ## Steps only the owner can do (secrets are never in chat or in the repo)
