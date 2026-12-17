@@ -1,0 +1,19 @@
+Supabase secret key rotation · 2026-12-16 (New York) / 2026-12-17 UTC
+Why: before fix #3, n8n held a Supabase secret key. Rotating means no old copy of a secret key works anywhere.
+No key value appears in this file, the repo, the chat or any screenshot.
+
+Steps (keys typed only by the owner in Supabase and Vercel):
+1. Supabase → API Keys → new secret key "vercel202612" created by the owner.
+2. Vercel → SUPABASE_SECRET_KEY edited by the owner (Vercel API: updatedAt after the change).
+3. Production redeployed after the edit: deployment dpl_4g8Z5MQzbN6o6ajhoey57JABM4dR, state READY.
+4. Check on production (/agents/, lab phrase): list loads; R000001 → Check & save → ready · R1 · final record,
+   row 040ec5ac-43b4-4f50-b53f-c41f87ff15f3, 5058 ms (live-R000001-after-key-rotation.png).
+   Supabase API logs, 2026-12-17 03:04 UTC:
+     03:04:37 POST 200 /rest/v1/rpc/insert_agent_result_v1   (n8n: publishable key + agent writer token)
+     03:04:38 GET  200 /rest/v1/agent_results?…id=eq.040ec5ac…  (app server: new secret key)
+     03:04:38 GET  200 /rest/v1/agent_results?…order=created_at.desc&limit=10
+5. Old secret keys "default" (old Vercel key) and "n8n_agent_results" (the key n8n held before #3) deleted by the owner.
+   Remaining secret keys: vercel202612 only.
+
+Also changed on 2026-12-16: AI_DAILY_TOKENS = 400000 in Vercel (production + preview), redeployed; the chat answered
+again right after ("932 units were sold in December 2025.", row check ✓, 3,231 tokens).

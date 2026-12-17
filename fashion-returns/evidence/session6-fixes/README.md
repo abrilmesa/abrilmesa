@@ -54,3 +54,8 @@ All data is synthetic lab data. No keys, tokens or webhook URLs appear in this f
      2. Put the new key in Vercel `SUPABASE_SECRET_KEY` and redeploy.
      3. Delete the old key.
 4. **Check it.** In `/agents/`, enter the lab phrase and run R000001 (expected: ready → final) and R000045 (expected: needs_info → draft).
+
+## Owner steps completed (16 Dec 2026)
+
+- **Supabase secret key rotated.** A new key is in Vercel and production was redeployed. Checked live: n8n saved R000001 and the app read it back with the new key. The old `default` and `n8n_agent_results` keys are deleted. See `key-rotation.txt` and `live-R000001-after-key-rotation.png`.
+- **`AI_DAILY_TOKENS` = 400000** is set in Vercel. The chat answered again right after the redeploy.
