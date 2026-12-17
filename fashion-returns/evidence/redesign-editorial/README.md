@@ -69,3 +69,13 @@ Importing a full framework (Tabler/Basecoat) would have meant rewriting `app.js`
 - `mobile/`: the editorial theme at 390px
 
 No keys, phrases, webhook URLs or personal data appear in any screenshot. All data is synthetic.
+
+## Follow-up · favicon and share preview (PR #16)
+
+| Item | Files / tags |
+|---|---|
+| Favicon | `FR.` monogram in ink and sienna: `favicon.ico` (16/32/48), `favicon-32.png`, `apple-touch-icon.png` |
+| Share card | `og-image.png`, 1200×630 (copy: `share-preview.png`) |
+| Tags | `description`, Open Graph and Twitter card tags on `/`, `/agents/` and `/quality/` |
+
+All four files return 200 in production. The end-to-end test passes 19/19 in production after the deploy.
