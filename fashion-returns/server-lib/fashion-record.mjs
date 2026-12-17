@@ -19,9 +19,9 @@ export function createRecordService({env = process.env, fetchImpl = fetch} = {})
     const supplied = typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7) : '';
     return Buffer.byteLength(supplied) === Buffer.byteLength(phrase) && timingSafeEqual(Buffer.from(supplied), Buffer.from(phrase));
   };
-  const rpc = async (fn, args) => {
+  const rpc = async (fn, args, actor) => {
     const r = await fetchImpl(`${url}/rest/v1/rpc/${fn}`, {method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
-      headers: {apikey: key, 'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(args)});
+      headers: {apikey: key, 'Content-Type': 'application/json', Accept: 'application/json', ...(actor ? {'x-app-actor': actor} : {})}, body: JSON.stringify(args)});
     if (!r.ok) throw Object.assign(Error('Supabase rejected the request'), {providerStatus: r.status});
     return r.json();
   };
@@ -43,7 +43,7 @@ export function createRecordService({env = process.env, fetchImpl = fetch} = {})
       const lines = await rpc('fashion_sale_lines_v1', {p_product_id: query.product, p_size: query.size, p_start: `${query.start}-01`, p_end: last});
       return {status: 200, body: {state: 'read', lines}};
     },
-    async update(body, auth) {
+    async update(body, auth, actor = 'lab-phrase holder | client unknown') {
       const g = guard(auth); if (g) return g;
       const keys = ['operation', 'sale_line_id', 'expected_units', 'expected_revision', 'new_units', 'reason'];
       if (!body || Object.keys(body).sort().join() !== [...keys].sort().join() || body.operation !== 'update_units_sold' ||
@@ -51,7 +51,7 @@ export function createRecordService({env = process.env, fetchImpl = fetch} = {})
         typeof body.reason !== 'string')
         return {status: 400, body: {state: 'rejected', message: 'Invalid update request. Nothing was saved.'}};
       const result = await rpc('fashion_update_units_sold_v1', {p_sale_line_id: body.sale_line_id, p_expected_units: body.expected_units,
-        p_expected_revision: body.expected_revision, p_new_units: body.new_units, p_reason: body.reason});
+        p_expected_revision: body.expected_revision, p_new_units: body.new_units, p_reason: body.reason}, actor);
       const code = {saved: 200, conflict: 409, invalid: 422, not_found: 404}[result?.state] || 502;
       return {status: code, body: result};
     }

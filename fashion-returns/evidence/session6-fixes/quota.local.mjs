@@ -13,7 +13,7 @@ const FAKE = 'sb_secret_' + 'x'.repeat(30);
   ok('Q2 shared: allowed -> null', r === null);
   ok('Q2 raw IP not sent', !sent.o.body.includes('203.0.113.5') && /^[0-9a-f]{32}$/.test(b.p_client), `p_client=${b.p_client.slice(0, 8)}…`);
   ok('Q2 limits sent 10/60/150', b.p_per_minute === 10 && b.p_per_day_client === 60 && b.p_per_day_global === 150);
-  ok('Q2 calls ai_rate_take_v1', sent.url.endsWith('/rpc/ai_rate_take_v1')); }
+  ok('Q2 calls ai_rate_take_v2 (v1 limits + daily token budget, issue #11)', sent.url.endsWith('/rpc/ai_rate_take_v2')); }
 // Q3 each blocked scope -> 429 with its own message
 for (const scope of ['minute', 'client_day', 'global_day']) {
   const q = createQuota({env: {SUPABASE_SECRET_KEY: FAKE}, fetchImpl: async () => ({ok: true, json: async () => ({allowed: false, scope})})});

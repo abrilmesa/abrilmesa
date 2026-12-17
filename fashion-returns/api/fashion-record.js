@@ -15,6 +15,6 @@ module.exports=async function handler(req,res){
   let raw;if(req.body!==undefined)raw=typeof req.body==='string'?req.body:JSON.stringify(req.body);else{let chunks=[],n=0;for await(const chunk of req){n+=chunk.length;if(n>4096)return reply(413,{state:'rejected',message:'Request too large.'});chunks.push(chunk);}raw=Buffer.concat(chunks).toString('utf8');}
   if(Buffer.byteLength(raw)>4096)return reply(413,{state:'rejected',message:'Request too large.'});
   let body;try{body=JSON.parse(raw);}catch{return reply(400,{state:'rejected',message:'Invalid JSON.'});}
-  const r=await service.update(body,req.headers.authorization);return reply(r.status,r.body);
+  const {actorFor}=require('../server-lib/lab-auth.js');const r=await service.update(body,req.headers.authorization,actorFor(req));return reply(r.status,r.body);
  }catch{return reply(503,{state:'unavailable',message:'The record service is unavailable. Nothing was saved.'});}
 };

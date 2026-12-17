@@ -7,7 +7,7 @@ import {createQuota} from './ai-quota.mjs';
 // 3) APPROVAL (human): only "Approve" with the lab phrase runs the existing Session 3 code (Trello card, email or GitHub issue).
 //    Every decision (approve or reject) is logged in Supabase public.ai_action_log: who, when, which action, result.
 import {createHmac, randomUUID, timingSafeEqual} from 'node:crypto';
-import {checkNumbers} from './fashion-ai.mjs';
+import {checkNumbers, addUsage} from './fashion-ai.mjs';
 if (typeof window !== 'undefined') throw new Error('Server only.');
 
 const GROQ = 'https://api.groq.com/openai/v1/chat/completions';
@@ -72,21 +72,27 @@ Actions:\n${Object.entries(ACTIONS).map(([k, v]) => `- ${k}: ${v}`).join('\n')}
 Use only the figures provided and copy numbers exactly. Do not claim a cause: any explanation must be labelled "Hypothesis:". Do not change or invent data.
 Reply with JSON only: {"action": one of ${Object.keys(ACTIONS).map(k => `"${k}"`).join(', ')}, "reason": one sentence on why this action, "title": one line of at most 120 characters, "draft": the message or task text, at most 900 characters, ending with one thing to check}.`;
     const user = `What happened:\n${facts.map(f => `- ${f.label}: ${f.value}`).join('\n')}`;
+    const usage = {calls: 0, prompt_tokens: 0, completion_tokens: 0};
+    try { return await tryPropose(); } finally { await quota.record('suggest', usage); }
+    async function tryPropose() {
     for (let attempt = 0; attempt < 2; attempt++) {
       const r = await fetchImpl(GROQ, {method: 'POST', signal: AbortSignal.timeout(30000), headers: {Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json'},
         body: JSON.stringify({model, temperature: 0.2, max_completion_tokens: 2000, reasoning_effort: 'low', response_format: {type: 'json_object'}, messages: [{role: 'system', content: system}, {role: 'user', content: user}]})});
       if (!r.ok) throw Object.assign(Error('groq'), {stage: 'ai', providerStatus: r.status});
-      let p; try { p = JSON.parse((await r.json()).choices?.[0]?.message?.content || ''); } catch { continue; }
+      const j = await r.json(); addUsage(usage, j.usage);
+      let p; try { p = JSON.parse(j.choices?.[0]?.message?.content || ''); } catch { continue; }
       if (!ACTIONS[p.action] || typeof p.title !== 'string' || typeof p.draft !== 'string' || !p.title.trim() || !p.draft.trim()) continue;
       const proposal = {id: randomUUID(), createdAt: new Date().toISOString(), category: h.category, month: h.month, facts, action: p.action,
         reason: String(p.reason || '').slice(0, 300), title: p.title.replace(/[\r\n]+/g, ' ').trim().slice(0, 120), draft: p.draft.trim().slice(0, 900), model};
       proposal.check = checkNumbers(`${proposal.title} ${proposal.draft} ${proposal.reason}`, facts);
+      proposal.usage = {...usage, total_tokens: usage.prompt_tokens + usage.completion_tokens};
       return proposal;
     }
     throw Object.assign(Error('bad json'), {stage: 'ai', providerStatus: null});
+    }
   }
-  async function log(row) {
-    const r = await fetchImpl(`${SUPABASE}/rest/v1/ai_action_log`, {method: 'POST', headers: {apikey: sbKey, 'Content-Type': 'application/json', Prefer: 'return=representation'}, body: JSON.stringify(row), signal: AbortSignal.timeout(10000)});
+  async function log(row, actor) {
+    const r = await fetchImpl(`${SUPABASE}/rest/v1/ai_action_log`, {method: 'POST', headers: {apikey: sbKey, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(actor ? {'x-app-actor': actor} : {})}, body: JSON.stringify(row), signal: AbortSignal.timeout(10000)});
     if (r.status === 409) return {conflict: true};
     if (!r.ok) throw Object.assign(Error('log'), {stage: 'log', providerStatus: r.status});
     return (await r.json())[0];
@@ -122,7 +128,7 @@ Reply with JSON only: {"action": one of ${Object.keys(ACTIONS).map(k => `"${k}"`
       catch (e) { return {status: 200, body: {rule, proposalError: e.providerStatus === 429 ? 'The free Groq plan is busy. Reload in about 30 seconds.' : 'The AI could not write a proposal. Nothing was run.'}}; }
       return {status: 200, body: {rule, proposal, signature: sign(proposal)}};
     },
-    async decide(body, auth) {
+    async decide(body, auth, actor = 'lab-phrase holder | client unknown') {
       if (!authorized(auth)) return {status: 401, body: {state: 'unauthorized', message: 'Enter the correct lab access phrase. Nothing was run or logged.'}};
       const p = body?.proposal, ok = body && Object.keys(body).sort().join() === 'approver,decision,operation,proposal,signature' && ['approve', 'reject'].includes(body.decision) &&
         typeof body.approver === 'string' && body.approver.trim().length >= 2 && body.approver.length <= 60 && p && typeof body.signature === 'string' &&
@@ -130,7 +136,9 @@ Reply with JSON only: {"action": one of ${Object.keys(ACTIONS).map(k => `"${k}"`
       if (!ok) return {status: 400, body: {state: 'rejected', message: 'Invalid, changed or expired proposal. Reload the dashboard for a fresh one. Nothing was run.'}};
       if (body.decision === 'approve' && p.action === 'numeric_change') return {status: 422, body: {state: 'not_runnable', message: 'Numeric changes are never run from a suggestion. Nothing was run.'}};
       const approver = body.approver.trim(), decided = body.decision === 'approve' ? 'approved' : 'rejected';
-      const row = await log({proposal_id: p.id, category: p.category, month: p.month, action: p.action, title: p.title, decision: decided, approver, result_state: decided === 'approved' ? 'running' : 'not_run', facts: p.facts});
+      const row = await log({proposal_id: p.id, category: p.category, month: p.month, action: p.action, title: p.title, decision: decided, approver, result_state: decided === 'approved' ? 'running' : 'not_run', facts: p.facts,
+        // #8: "approver" is the name the person typed; approver_verified is what the server could check (lab phrase + client id).
+        approver_verified: actor}, actor);
       if (row.conflict) return {status: 409, body: {state: 'already_decided', message: 'This proposal was already approved or rejected. Nothing was run again.'}};
       if (decided === 'rejected') return {status: 200, body: {state: 'rejected', log: row, message: 'Rejected. Nothing was sent or created. The decision was logged.'}};
       let result; try { result = await run(p, approver, auth); } catch { result = {ok: false, state: 'failed', url: null, message: 'The action failed. Check the destination before trying again.'}; }
@@ -139,7 +147,7 @@ Reply with JSON only: {"action": one of ${Object.keys(ACTIONS).map(k => `"${k}"`
     },
     async history(auth) {
       if (!authorized(auth)) return {status: 401, body: {state: 'unauthorized', message: 'Enter the lab access phrase to see the approval log.'}};
-      const r = await fetchImpl(`${SUPABASE}/rest/v1/ai_action_log?select=decided_at,approver,decision,action,category,month,title,result_state,result_url,proposal_id&order=decided_at.desc&limit=10`, {headers: {apikey: sbKey}, signal: AbortSignal.timeout(10000)});
+      const r = await fetchImpl(`${SUPABASE}/rest/v1/ai_action_log?select=decided_at,approver,approver_verified,decision,action,category,month,title,result_state,result_url,proposal_id&order=decided_at.desc&limit=10`, {headers: {apikey: sbKey}, signal: AbortSignal.timeout(10000)});
       if (!r.ok) return {status: 502, body: {state: 'log_failed', message: 'Could not read the approval log.'}};
       return {status: 200, body: {rows: await r.json()}};
     }

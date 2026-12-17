@@ -1,0 +1,7 @@
+# Session 6 · #10: these folders are for the repo (evidence, SQL, n8n exports, offline tests), not for the website.
+# server-lib/ is NOT listed: the API functions import it. vercel.json answers 404 for /server-lib/* instead.
+evidence
+supabase
+n8n
+tests
+tools

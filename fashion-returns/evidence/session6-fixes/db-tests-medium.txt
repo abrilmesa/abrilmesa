@@ -1,0 +1,43 @@
+Session 6 medium fixes - database tests (migration supabase/11-session6-medium-fixes.sql)
+Run on 2026-12-16 in ONE transaction that ends with RAISE 'ROLLBACK_ON_PURPOSE', so nothing was kept.
+Roles simulated with SET LOCAL ROLE; request headers simulated with set_config('request.headers', ...).
+
+T1 editor update -> audit op=UPDATE key=S000001 db_role=postgres api_role=null app_actor=null
+   (#8: a change made straight in the SQL editor is still logged, with the database role and no app identity)
+T2 app correction state=saved edited_by=lab-phrase holder · ip:test1234 | audit db_role=postgres api_role=service_role app_actor=lab-phrase holder · ip:test1234
+   (#8: a correction through the app keeps the identity the server verified)
+T3a approve: {"ok": true, "review_status": "approved", "reviewed_by": "Abril (test) · lab-phrase holder · ip:test1234", ...}
+T3b second review: {"ok": false, "error": "Already approved by Abril (test) · lab-phrase holder · ip:test1234."}
+T3c final record: {"ok": false, "error": "Final records need no review."}
+T3d bad decision: {"ok": false, "error": "Decision must be approved or rejected."}
+T3e no name: {"ok": false, "error": "Enter your name (2–60 characters)."}
+   (AG6: a needs_info draft must be approved or rejected once, by a named person)
+T4a usage add: {"ok": true, "tokens_today": 1500}
+T4b bad route: {"ok": false}
+T4c budget 1 token: {"scope": "token_budget", "allowed": false, "tokens_today": 1500}
+T4d budget 150000 with a malformed client id: {"scope": "bad_client", "allowed": false, ...}
+   (#11: token use is counted per day and route; when the daily token budget is used up, AI calls stop)
+T5a anon review: permission denied
+T5b anon usage: permission denied
+T5c anon audit read: permission denied
+T5d anon cache read: permission denied
+T5e anon dashboard rpc: cohorts=1365 reasons=1429 built_at present=t
+   (the publishable key can still read the dashboard, but not the log, the cache table or the new functions)
+T6 drafts pending=1 finals not_needed=3   (after T3 approved one of the 2 pending drafts)
+
+Before/after check of the dashboard payload when the cache was introduced (#7):
+cohorts md5 same = true, reasons md5 same = true, practice_edits same = true; cache build 74 ms.
+
+#7 volume test at 100x (2026-12-16, same rolled-back pattern; nothing kept)
+insert 99x sales (incl. cache rebuild): 36893 ms
+insert 99x returns (incl. cache rebuild): 18120 ms
+rows now: sales=622900 returns=166000; cache build_ms=8739.8
+audit rows written for the 2 bulk inserts: 2   (one summary row per statement, not 780k rows)
+dashboard rpc run 1: 74.1 ms, cohorts=1365, payload=507 KB   (as anon = publishable key)
+dashboard rpc run 2: 6.3 ms
+dashboard rpc run 3: 4.5 ms
+dashboard rpc run 4: 4.1 ms
+dashboard rpc run 5: 4.0 ms
+Reading: page reads stay in single-digit ms at 100x because the aggregate is built once per change.
+Trade-off: at 100x each write statement rebuilds the cache (about 9 s). Fine for this lab (rare corrections);
+at real scale the rebuild would move to a scheduled job and only the changed month would be recomputed.

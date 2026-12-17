@@ -32,33 +32,7 @@ section{overflow-x:auto}@media(max-width:560px){main{padding:12px}section{paddin
 <h3 style="font-size:15px;margin:16px 0 4px">5 · Every check: initial → corrected → unresolved (all data)</h3>
 <div style="overflow-x:auto"><table style="font-size:13px" id="v5"></table></div>
 </section>
-<script>
-(async()=>{const D=await (await fetch('gold_snapshot.json',{cache:'no-store'})).json();
-const A='#2f5d8a',AM='#c58a00',AL='#c9d5e2',f=n=>n.toLocaleString('en-US'),m=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),p=(a,b)=>b?(100*a/b).toFixed(1)+' %':'–';
-const O=D.orders.map(r=>({id:r[0],ch:r[1],rg:r[2],mo:r[3],dv:r[4],ps:r[5],cap:+r[6],lr:r[7]==null?null:+r[7],rv:+r[8],fl:r[9],dup:+r[10],ck:r[11],pay:+r[12]}));
-const sCh=document.getElementById('fCh'),sRg=document.getElementById('fRg');
-const tile=(t,v,s)=>`<div style="border:1px solid var(--line);border-radius:8px;padding:10px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><div style="font-size:22px;font-weight:700">${v}</div><div style="font-size:12px;color:var(--muted)">${s}</div></div>`;
-function bars(rows,max,w=300,lw=170){const bh=18,g=10;let s=`<svg viewBox="0 0 ${lw+w+120} ${rows.length*(bh+g)+6}" width="100%" role="img">`;rows.forEach((r,i)=>{const y=3+i*(bh+g),bw=r.v>0?Math.max(3,r.v/max*w):0;s+=`<text x="${lw-8}" y="${y+13}" text-anchor="end" font-size="12" fill="#2b2833">${r.l}</text>`;if(bw)s+=`<rect x="${lw}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${r.c}"><title>${r.t}</title></rect>`;s+=`<text x="${lw+bw+6}" y="${y+13}" font-size="12" font-weight="700" fill="#2b2833">${r.lab}</text>`});return s+'</svg>'}
-function render(){const ch=sCh.value,rg=sRg.value;const F=O.filter(o=>(ch==='All'||o.ch===ch)&&(rg==='All'||o.rg===rg));const n=F.length;
-const unres=o=>!o.dv||o.fl||!o.ck;const anyI=o=>unres(o)||o.dup>0;
-const cap=F.filter(o=>o.ps==='Captured');const clean=F.filter(o=>o.dv&&!o.fl);
-document.getElementById('fNote').textContent=`Filter: channel = ${ch}, customer region = ${rg} · ${f(n)} of 600 orders`;
-document.getElementById('kpis').innerHTML=tile('Orders in filter',f(n),'of 600 in GOLD')+tile('Orders with ≥1 issue',f(F.filter(anyI).length),p(F.filter(anyI).length,n)+' of '+f(n))+tile('Still unresolved',f(F.filter(unres).length),p(F.filter(unres).length,n)+' of '+f(n)+' · bad date, flagged line or unknown customer')+tile('Clean for metrics',f(clean.length),p(clean.length,n)+' of '+f(n))+tile('Captured cash',m(cap.reduce((a,o)=>a+o.cap,0)),f(cap.length)+' Captured payments');
-const types=[['Duplicate lines removed',o=>o.dup>0,A],['Unknown customer',o=>!o.ck,AM],['Unparseable order date',o=>!o.dv,AM],['Flagged line (qty<0 / disc>1)',o=>o.fl,AM]];
-document.getElementById('v1').innerHTML=bars(types.map(([l,fn,c])=>{const k=F.filter(fn).length;return{l,v:k,c,lab:`${f(k)} / ${f(n)} · ${p(k,n)}`,t:`${l}: ${k} of ${n} orders`}}),Math.max(1,...types.map(([l,fn])=>F.filter(fn).length)),240,190);
-const rawOk=cap.filter(o=>Math.abs(o.rv-o.pay)<=0.01).length,goldOk=cap.filter(o=>o.lr!=null&&Math.abs(o.lr-o.pay)<=0.01).length,goldEx=cap.filter(o=>o.lr==null).length;
-const rawNeg=F.filter(o=>o.rv<0).length,goldNeg=F.filter(o=>o.lr!=null&&o.lr<0).length;
-document.getElementById('v2').innerHTML=bars([{l:'RAW · reconciles',v:rawOk,c:AL,lab:`${f(rawOk)} / ${f(cap.length)} · ${p(rawOk,cap.length)}`,t:`RAW line value = payment for ${rawOk} of ${cap.length} Captured orders`},{l:'GOLD · reconciles',v:goldOk,c:A,lab:`${f(goldOk)} / ${f(cap.length)} · ${p(goldOk,cap.length)}`,t:`GOLD line revenue = payment for ${goldOk} of ${cap.length}`},{l:'GOLD · excluded (flagged)',v:goldEx,c:AM,lab:`${f(goldEx)} / ${f(cap.length)}`,t:`${goldEx} Captured orders excluded from line revenue`},{l:'GOLD · mismatches',v:cap.length-goldOk-goldEx,c:'#b42318',lab:`${f(cap.length-goldOk-goldEx)}`,t:'mismatches'}],Math.max(1,cap.length),240,190)+`<p style="margin:4px 0 0;font-size:13px">Negative order values: RAW <b>${f(rawNeg)}</b> → GOLD metric <b>${f(goldNeg)}</b> (of ${f(n)} orders).</p>`;
-const months=[...new Set(O.map(o=>o.mo).filter(Boolean))].sort();months.push(null);const W=440,H=150,bw=W/months.length;let mx=Math.max(1,...months.map(mo=>F.filter(o=>o.mo===mo).length));
-let s=`<svg viewBox="0 0 ${W+20} ${H+40}" width="100%" role="img"><line x1="10" x2="${W+10}" y1="${H+5}" y2="${H+5}" stroke="#cfc9d4"/>`;months.forEach((mo,i)=>{const M=F.filter(o=>o.mo===mo),u=M.filter(unres).length,x=10+i*bw,h=M.length/mx*(H-20),hu=u/mx*(H-20);const lab=mo?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+mo.slice(5)-1]:'No date';
-s+=`<rect x="${x+3}" y="${H+5-h}" width="${bw-6}" height="${h}" rx="3" fill="${AL}"><title>${lab}: ${M.length} orders, ${u} unresolved (${p(u,M.length)})</title></rect>`;if(hu)s+=`<rect x="${x+3}" y="${H+5-hu}" width="${bw-6}" height="${hu}" rx="3" fill="${AM}"><title>${lab}: ${u} of ${M.length} unresolved</title></rect>`;
-s+=`<text x="${x+bw/2}" y="${H+20}" text-anchor="middle" font-size="11" fill="#6b6576">${lab}</text><text x="${x+bw/2}" y="${H+33}" text-anchor="middle" font-size="10" fill="#2b2833">${u}/${M.length}</text>`});
-document.getElementById('v3').innerHTML=s+'</svg>'}
-document.getElementById('v4').innerHTML='<table style="font-size:12px">'+D.contract.map(c=>`<tr><td>${c[3]?'<span class="ok">✓ pass</span>':'<b style="color:#b42318">✗ fail</b>'}</td><td><b>${c[0]}</b><br><span style="color:var(--muted)">${c[1]}</span></td><td class="n">${c[2]}</td></tr>`).join('')+'</table>';
-document.getElementById('v5').innerHTML='<thead><tr><th>#</th><th>Issue</th><th>Denominator</th><th class="n">Initial</th><th class="n">Corrected</th><th class="n">Unresolved</th><th>Treatment</th></tr></thead><tbody>'+D.checks.map(c=>`<tr><td>${c[0]}</td><td><b>${c[2]}</b><br><span style="color:var(--muted);font-size:12px">${c[1]}</span></td><td>${f(c[4])} ${c[3]}</td><td class="n">${f(c[5])} · ${p(c[5],c[4])}</td><td class="n" style="color:${c[6]?'#2f5d8a':'#b9b4c2'};font-weight:700">${f(c[6])}</td><td class="n" style="color:${c[7]?'#9a6700':'#b9b4c2'};font-weight:700">${f(c[7])}</td><td style="font-size:12px">${c[8]}</td></tr>`).join('')+'</tbody>';
-sCh.onchange=sRg.onchange=render;document.getElementById('fReset').onclick=()=>{sCh.value='All';sRg.value='All';render()};
-const q=new URLSearchParams(location.search);if(q.get('channel'))sCh.value=q.get('channel');if(q.get('region'))sRg.value=q.get('region');render();})();
-</script>
+<script src="/quality/charts.js"></script>
 
 <section aria-labelledby="raw"><h2 id="raw">RAW layer · imported unchanged</h2>
 <p style="margin:0 0 8px;color:var(--muted);font-size:13px">Schema <code>raw</code>, every column TEXT (malformed values kept), no keys or constraints, edits blocked by trigger, no write grants for runtime roles. Row counts and an MD5 checksum of every table match the source CSVs (checked 8 Dec 2026).</p>
@@ -361,7 +335,4 @@ ELSE "Outside domain" END</code></p><p style="margin:6px 0 0">On RAW labels the 
 <div class="slot" style="border-style:solid;border-color:#1a7f37"><b>04 · GOLD &amp; quality dashboard ✓</b><a href="#dashboard">Dashboard</a> · <a href="#contract">contract</a> · <a href="#gold">GOLD build</a> · <a href="#reconcile">reconciliation</a> · <a href="#newbatch">new data</a></div>
 <div class="slot" style="border-style:solid;border-color:#1a7f37"><b>05 · Go further ✓</b><a href="#b5-ambiguous">Ambiguous cases</a> · <a href="#b5-schema">schema change</a> · <a href="#b5-segment">rules by segment</a> · <a href="#b5-alert">alert</a> · <a href="#b5-idempotent">idempotency</a> · <a href="#b5-defense">defense</a></div></div></section>
 </main><footer>Synthetic, deterministic dataset for IE NYC coursework. No real customers. No keys or credentials on this page.</footer>
-<script>
-const t=[['customers','one customer',150],['products','one product',60],['orders','one order header',600],['order_lines','one order line',1201],['payments','one payment event',600],['returns','one return event',35],['stores','one store',20],['regional_targets','month × region (verify)',36]];
-document.getElementById('rows').innerHTML=t.map(([n,g,c])=>`<tr><td><code>raw.${n}</code></td><td>${g}</td><td class="n">${c.toLocaleString('en-US')}</td><td class="n">${c.toLocaleString('en-US')}</td><td class="ok">✓</td></tr>`).join('');
-</script></body></html>
+<script src="/quality/raw-table.js"></script></body></html>

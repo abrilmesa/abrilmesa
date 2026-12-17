@@ -1,0 +1,3 @@
+// Session 6 · #10: moved out of quality/index.html for the Content-Security-Policy (script-src 'self').
+const t=[['customers','one customer',150],['products','one product',60],['orders','one order header',600],['order_lines','one order line',1201],['payments','one payment event',600],['returns','one return event',35],['stores','one store',20],['regional_targets','month × region (verify)',36]];
+document.getElementById('rows').innerHTML=t.map(([n,g,c])=>`<tr><td><code>raw.${n}</code></td><td>${g}</td><td class="n">${c.toLocaleString('en-US')}</td><td class="n">${c.toLocaleString('en-US')}</td><td class="ok">✓</td></tr>`).join('');
