@@ -1,0 +1,25 @@
+/* Editorial theme for secondary pages (/agents/, /quality/). Same type and palette as styles.css. Loaded after each page's own <style>. */
+@font-face{font-family:"Inter";src:url(/fonts/inter-latin-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif-latin.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--ink:#1f1a17;--muted:#6b625a;--line:#e4dbcf;--accent:#9c4a24;--bg:#f6f1ea;--serif:"Instrument Serif",Georgia,serif}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+header{background:var(--ink)!important;padding:34px 20px 30px!important}
+header p{color:#cbbfb1!important}header a{color:#f0c9ad!important;text-underline-offset:3px}
+h1{font-family:var(--serif);font-weight:400;font-size:52px!important;line-height:1;letter-spacing:-.8px;margin:6px 0 8px!important}
+h2{font-family:var(--serif);font-weight:400;font-size:26px!important;letter-spacing:-.2px;line-height:1.15}
+h3{font-weight:600}
+.badge{background:transparent!important;color:#e2a27f!important;border:1px solid #6a4a39;border-radius:2px!important;text-transform:uppercase;letter-spacing:1.6px;font-size:10.5px!important;font-weight:600!important;padding:5px 9px!important}
+section{background:#fffdf9!important;border:1px solid var(--line)!important;border-radius:4px!important}
+a{color:var(--accent)}
+button{border-radius:2px!important;letter-spacing:.2px}
+input,select,textarea{border-radius:2px!important;border-color:#cdbfae!important}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b5602f!important;outline-offset:3px}
+th{letter-spacing:1px!important;font-weight:600}
+code{background:#f3ebe0!important}
+.slot{border-color:#d8c8b6!important}
+footer{color:var(--muted)}
+@media(max-width:760px){h1{font-size:38px!important}h2{font-size:22px!important}}
+#out{background:#f3ebe0;border-radius:4px}
+button.small{background:transparent;color:#1f1a17;border:1px solid #1f1a17;border-radius:2px}
+button.small:hover{background:#1f1a17;color:#fffdf9}
+select,input{max-width:100%;min-width:0}
